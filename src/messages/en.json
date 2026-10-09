@@ -499,7 +499,8 @@
     "filters": {
       "all": "All",
       "annotatedBtn": "Annotated",
-      "pendingBtn": "Pending"
+      "pendingBtn": "Pending",
+      "disagreeBtn": "Expert and model disagree"
     },
     "table": {
       "filename": "Filename",

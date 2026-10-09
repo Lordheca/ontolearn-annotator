@@ -159,12 +159,12 @@ export type AnnotationWithTypes = {
 
 /** What the UI shows for one image. */
 export type ImageCategories = {
-  expert: { code: string | null; name: string } | null;
+  expert: { id?: string | null; code: string | null; name: string } | null;
   /** The newest ML annotation, labels in rank order. */
   ml: {
     modelVersion: string;
     createdAt: Date;
-    labels: { code: string | null; name: string; confidence: number }[];
+    labels: { id?: string | null; code: string | null; name: string; confidence: number }[];
   } | null;
 };
 
@@ -183,18 +183,23 @@ export function summarizeCategories(annotations: AnnotationWithTypes[]): ImageCa
 
   return {
     expert: expertType
-      ? { code: expertType.classType.code ?? null, name: expertType.classType.name }
+      ? { 
+        id: expertType.classType.id ?? null,
+        code: expertType.classType.code ?? null,
+        name: expertType.classType.name 
+      }
       : null,
     ml: newestMl
       ? {
-          modelVersion: newestMl.modelVersion ?? "",
-          createdAt: new Date(newestMl.createdAt),
-          labels: [...newestMl.annotationTypes].sort(byRank).map((t) => ({
-            code: t.classType.code ?? null,
-            name: t.classType.name,
-            confidence: t.confidence ?? 0,
-          })),
-        }
+        modelVersion: newestMl.modelVersion ?? "",
+        createdAt: new Date(newestMl.createdAt),
+        labels: [...newestMl.annotationTypes].sort(byRank).map((t) => ({
+          id: t.classType.id ?? null,
+          code: t.classType.code ?? null,
+          name: t.classType.name,
+          confidence: t.confidence ?? 0,
+        })),
+      }
       : null,
   };
 }
@@ -223,4 +228,13 @@ export function summarizeFinalCategories(annotations: AnnotationWithTypes[]): Fi
   }
 
   return result;
+}
+
+export function expertMlDisagree(categories: ImageCategories): boolean {
+  const expert = categories.expert;
+  const top = categories.ml?.labels[0];
+  if (!expert || !top) return false;
+
+  if (expert.id && top.id) return expert.id !== top.id;
+  return `${expert.code ?? ""}|${expert.name}` !== `${top.code ?? ""}|${top.name}`;
 }

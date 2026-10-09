@@ -4,6 +4,8 @@ import {
   createMlAnnotation,
   summarizeCategories,
   summarizeFinalCategories,
+  expertMlDisagree,
+  type ImageCategories,
   ExpertAnnotationExistsError,
   type AnnotationWithTypes,
   type PrismaTx,
@@ -138,6 +140,50 @@ describe("summarizeFinalCategories", () => {
   });
 });
 
+describe("expertMlDisagree", () => {
+  type Cat = { id: string | null; code: string | null; name: string };
+  const hexagon: Cat = { id: "class-12", code: "1.2", name: "Hexagon" };
+  const fanHexagon: Cat = { id: "class-13", code: "1.3", name: "Fan-like Hexagon" };
+  const parent: Cat = { id: "class-17", code: "1.7", name: "Singular" };
+  const child: Cat = { id: "class-173", code: "1.7.3", name: "Singular Irregular" };
+
+  const categories = (expert: Cat | null, top: Cat | null): ImageCategories => ({
+    expert,
+    ml: top
+      ? { modelVersion: "epp26-v1", createdAt: new Date("2026-10-02T00:00:00Z"), labels: [{ ...top, confidence: 0.5 }] }
+      : null,
+  });
+
+  it("is false when expert and model give the same class", () => {
+    expect(expertMlDisagree(categories(hexagon, hexagon))).toBe(false);
+  });
+
+  it("is true when they give different classes", () => {
+    expect(expertMlDisagree(categories(hexagon, fanHexagon))).toBe(true);
+  });
+
+  it("treats a parent and its child as different classes", () => {
+    expect(expertMlDisagree(categories(parent, child))).toBe(true);
+  });
+
+  it("is false when either side is missing", () => {
+    expect(expertMlDisagree(categories(null, hexagon))).toBe(false);
+    expect(expertMlDisagree(categories(hexagon, null))).toBe(false);
+    expect(expertMlDisagree(categories(null, null))).toBe(false);
+  });
+
+  it("only looks at the model's first label", () => {
+    const c = categories(hexagon, fanHexagon);
+    c.ml!.labels.push({ ...hexagon, confidence: 0.3 });
+    expect(expertMlDisagree(c)).toBe(true);
+  });
+
+  it("falls back to code and name when ids are missing", () => {
+    const noId = (c: Cat): Cat => ({ ...c, id: null });
+    expect(expertMlDisagree(categories(noId(hexagon), noId(hexagon)))).toBe(false);
+    expect(expertMlDisagree(categories(noId(hexagon), noId(fanHexagon)))).toBe(true);
+  });
+});
 
 describe("createExpertAnnotation", () => {
   it("creates an image-level EXPERT annotation with one rank-1 class", async () => {
@@ -264,7 +310,7 @@ describe("summarizeCategories", () => {
   });
 
   it("returns the expert category", () => {
-    expect(summarizeCategories([user, expert]).expert).toEqual({ code: "1.7.3", name: "Beautiful" });
+    expect(summarizeCategories([user, expert]).expert).toEqual({ id: null, code: "1.7.3", name: "Beautiful" });
   });
 
   it("returns ML labels in rank order, with a null code when the class has none", () => {
@@ -272,9 +318,9 @@ describe("summarizeCategories", () => {
     expect(result.expert).toBeNull();
     expect(result.ml?.modelVersion).toBe("epp26-v1");
     expect(result.ml?.labels).toEqual([
-      { code: "1.7.3", name: "Beautiful", confidence: 0.6 },
-      { code: "1.5", name: "Polygonal", confidence: 0.2 },
-      { code: null, name: "No crystal", confidence: 0.1 },
+      { id: null, code: "1.7.3", name: "Beautiful", confidence: 0.6 },
+      { id: null, code: "1.5", name: "Polygonal", confidence: 0.2 },
+      { id: null, code: null, name: "No crystal", confidence: 0.1 },
     ]);
   });
 

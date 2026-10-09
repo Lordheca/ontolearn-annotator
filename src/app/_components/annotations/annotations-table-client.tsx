@@ -3,11 +3,11 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Search, User, CheckCircle2, Clock, Eye, FileImage } from "lucide-react";
+import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
-import type { ImageCategories, FinalCategory } from "@/lib/annotations"
+import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
 
 // Use Prisma's actual return type structure
 type DataFile = {
@@ -53,7 +53,7 @@ type Props = {
   dataFiles: DataFile[];
 };
 
-type FilterStatus = "all" | "annotated" | "pending";
+type FilterStatus = "all" | "annotated" | "pending" | "disagree";
 type SortField = "name" | "createdAt" | "annotationDate" | "annotationCount";
 type SortOrder = "asc" | "desc";
 
@@ -81,6 +81,8 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
       filtered = filtered.filter((df) => df.annotations.length > 0);
     } else if (filterStatus === "pending") {
       filtered = filtered.filter((df) => df.annotations.length === 0);
+    } else if (filterStatus === "disagree") {
+      filtered = filtered.filter((df) => expertMlDisagree(df.categories));
     }
 
     // Sort
@@ -126,8 +128,9 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
     const annotated = dataFiles.filter((df) => df.annotations.length > 0).length;
     const pending = total - annotated;
     const totalAnnotations = dataFiles.reduce((sum, df) => sum + df.annotations.length, 0);
+    const disagree = dataFiles.filter((df) => expertMlDisagree(df.categories)).length;
 
-    return { total, annotated, pending, totalAnnotations };
+    return { total, annotated, pending, totalAnnotations, disagree };
   }, [dataFiles]);
 
   const handleSort = (field: SortField) => {
@@ -221,7 +224,7 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
           </div>
 
           {/* Status Filter */}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant={filterStatus === "all" ? "default" : "outline"}
               size="sm"
@@ -246,6 +249,15 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
             >
               <Clock className="w-4 h-4 mr-1" />
               {t("filters.pendingBtn")} ({stats.pending})
+            </Button>
+            <Button
+              variant={filterStatus === "disagree" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterStatus("disagree")}
+              className={filterStatus === "disagree" ? "bg-orange-600 hover:bg-orange-700 text-white" : ""}
+            >
+              <AlertTriangle className="w-4 h-4 mr-1" />
+              {t("filters.disagreeBtn")} ({stats.disagree})
             </Button>
           </div>
         </div>
