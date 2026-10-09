@@ -3,11 +3,13 @@ import {
   createExpertAnnotation,
   createMlAnnotation,
   summarizeCategories,
+  summarizeFinalCategories,
   ExpertAnnotationExistsError,
   type AnnotationWithTypes,
   type PrismaTx,
   resolveExpertCode,
 } from "../annotations";
+import { ClassTypesClient } from "@/app/projects/[slug]/settings/class-types/class-types-client";
 
 // In-memory stand-in for the two Prisma calls the helpers make.
 function makeTx() {
@@ -25,6 +27,117 @@ function makeTx() {
   } as unknown as PrismaTx;
   return { tx, rows };
 }
+
+describe("summarizeFinalCategories", () => {
+  const hexagon = { id: "class-12", name: "Hexagon", code: "1.2" };
+  const dendrite = { id: "class-3", name: "Dendrite", code: "3" };
+  const irregular = { id: "class-173", name: "Singular Irregular", code: "1.7.3" };
+
+  const userAnn = (
+    createdAt: string,
+    classTypes: { id?: string; name: string; code?: string | null }[],
+    parentAnnotationId: string | null = null
+  ): AnnotationWithTypes => ({
+    author: "USER",
+    createdAt,
+    parentAnnotationId,
+    annotationTypes: classTypes.map((classType, i) => ({ rank: i + 1, classType })),
+  });
+
+  it("returns an empty list when the image has no human annotation", () => {
+    expect(summarizeFinalCategories([])).toEqual([]);
+    const expert: AnnotationWithTypes = {
+      author: "EXPERT",
+      createdAt: "2026-10-01T00:00:00Z",
+      annotationTypes: [{ rank: 1, classType: hexagon }],
+    };
+    const ml: AnnotationWithTypes = {
+      author: "ML",
+      modelVersion: "epp26-v1",
+      createdAt: "2026-10-02T00:00:00Z",
+      annotationTypes: [{ rank: 1, confidence: 0.7, classType: dendrite }],
+    };
+    expect(summarizeFinalCategories([expert, ml])).toEqual([]);
+  });
+
+  it ("returns the class of a single crystal", () => {
+    expect(summarizeFinalCategories([userAnn("2026-10-03T00:00:00Z", [hexagon])])).toEqual([
+      { id: "class-12", code: "1.2", name: "Hexagon" },
+    ]);
+  });
+
+  it ("lists two crystals of different classes in drawing order, whatever the input order", () => {
+    const first = userAnn("2026-10-03T00:00:00Z", [hexagon]);
+    const second = userAnn("2026-10-03T00:01:00Z", [dendrite]);
+    const expected = [
+      { id: "class-12", code: "1.2", name: "Hexagon" },
+      { id: "class-3", code: "3", name: "Dendrite" },
+    ];
+    expect(summarizeFinalCategories([first, second])).toEqual(expected);
+    expect(summarizeFinalCategories([second, first])).toEqual(expected);
+  });
+  it("does not list sub-section classes", () => {
+    const crystal = userAnn("2026-10-03T00:00:00Z", [irregular]);
+    const sub1 = userAnn("2026-10-03T00:01:00Z", [hexagon], "ann-1");
+    const sub2 = userAnn("2026-10-03T00:02:00Z", [dendrite], "ann-1");
+    expect(summarizeFinalCategories([crystal, sub1, sub2])).toEqual([
+      { id: "class-173", code: "1.7.3", name: "Singular Irregular" },
+    ]);
+  });
+
+  it("lists a class only once when several crystals share it", () => {
+    const result = summarizeFinalCategories([
+      userAnn("2026-10-03T00:00:00Z", [hexagon]),
+      userAnn("2026-10-03T00:01:00Z", [hexagon]),
+      userAnn("2026-10-03T00:02:00Z", [dendrite]),
+    ]);
+    expect(result.map((c) => c.name)).toEqual(["Hexagon", "Dendrite"]);
+  });
+
+  it("uses the rank-1 class of a ranked choice, whatever the stored order", () => {
+    const ranked: AnnotationWithTypes = {
+      author: "USER",
+      createdAt: "2026-10-03T00:00:00Z",
+      parentAnnotationId: null,
+      annotationTypes: [
+        { rank: 2, classType: dendrite },
+        { rank: 1, classType: hexagon },
+      ],
+    };
+    expect(summarizeFinalCategories([ranked])).toEqual([
+      { id: "class-12", code: "1.2", name: "Hexagon" },
+    ]);
+  });
+
+  it("skips a crystal saved without a class", () => {
+    const result = summarizeFinalCategories([
+      userAnn("2026-10-03T00:00:00Z", []),
+      userAnn("2026-10-03T00:01:00Z", [hexagon]),
+    ]);
+    expect(result.map((c) => c.name)).toEqual(["Hexagon"]);
+  });
+
+  it("works when classes have no id or no code", () => {
+    const result = summarizeFinalCategories([
+      userAnn("2026-10-03T00:00:00Z", [{ name: "No crystal" }]),
+      userAnn("2026-10-03T00:01:00Z", [{ name: "No crystal" }]),
+      userAnn("2026-10-03T00:02:00Z", [{ name: "Hexagon", code: "1.2" }]),
+    ]);
+    expect(result).toEqual([
+      { id: null, code: null, name: "No crystal" },
+      { id: null, code: "1.2", name: "Hexagon" },
+    ]);
+  });
+
+  it("does not mutate its input", () => {
+    const second = userAnn("2026-10-03T00:01:00Z", [dendrite]);
+    const first = userAnn("2026-10-03T00:00:00Z", [hexagon]);
+    const input = [second, first];
+    summarizeFinalCategories(input);
+    expect(input).toEqual([second, first]);
+  });
+});
+
 
 describe("createExpertAnnotation", () => {
   it("creates an image-level EXPERT annotation with one rank-1 class", async () => {

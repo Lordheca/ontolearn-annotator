@@ -149,10 +149,11 @@ export type AnnotationWithTypes = {
   author: string;
   modelVersion?: string | null;
   createdAt: Date | string;
+  parentAnnotationId?: string | null;
   annotationTypes: {
     rank: number;
     confidence?: number | null;
-    classType: { name: string; code?: string | null };
+    classType: { id?: string; name: string; code?: string | null };
   }[];
 };
 
@@ -196,4 +197,30 @@ export function summarizeCategories(annotations: AnnotationWithTypes[]): ImageCa
         }
       : null,
   };
+}
+
+export type FinalCategory = { id: string | null; code: string | null; name: string };
+
+export function summarizeFinalCategories(annotations: AnnotationWithTypes[]): FinalCategory[] {
+  const time = (a: AnnotationWithTypes) => new Date(a.createdAt).getTime();
+  const crystals = annotations
+    .filter((a) => a.author === "USER" && !a.parentAnnotationId)
+    .sort((a, b) => time(a) - time(b));
+
+  const seen = new Set<string>();
+  const result: FinalCategory[] = [];
+
+  for (const crystal of crystals) {
+    const top = [...crystal.annotationTypes].sort((a, b) => a.rank - b.rank)[0];
+    if (!top) continue;
+
+    const { id, code, name } = top.classType;
+    const key = id ?? `${code ?? ""}|${name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    result.push({ id: id ?? null, code: code ?? null, name });
+  }
+
+  return result;
 }
