@@ -477,7 +477,11 @@
       "pendingHelp": "The model has not classified this image yet. You can annotate it now.",
       "modelVersion": "Model {version}",
       "agree": "Expert and model agree",
-      "differ": "Expert and model differ"
+      "differ": "Expert and model differ",
+      "expertCategory": "Expert category",
+      "mlSuggestion": "ML suggestion",
+      "finalCategory": "Final category",
+      "mlPending": "Pending"
     },
     "title": "Project Annotations",
     "subtitle": "Manage and review image annotations for {projectName}",
@@ -506,7 +510,11 @@
       "annotators": "Annotators",
       "actions": "Actions",
       "added": "Added {date}",
-      "noAnnotator": "—"
+      "noAnnotator": "—",
+      "expertCategory": "Expert category",
+      "mlSuggestion": "ML suggestion",
+      "finalCategory": "Final category",
+      "mlPending": "Pending"
     },
     "status": {
       "complete": "Complete",

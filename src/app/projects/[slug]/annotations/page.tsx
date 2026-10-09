@@ -5,6 +5,8 @@ import { AnnotationsTableClient } from "@/app/_components/annotations/annotation
 // Goes through the service so a denied project:read becomes null -> notFound(), instead
 // of the unguarded lookup this page used to do.
 import { fetchProject } from "@/services/projects";
+import { summarizeCategories, summarizeFinalCategories } from "@/lib/annotations";
+import { DataFileDestination } from "@prisma/client";
 
 async function fetchDataFiles(projectId: string) {
   return prisma.dataFile.findMany({
@@ -44,10 +46,15 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   // The table's counts, status, authors and previews mean "annotated by a person".
   // Expert and ML annotations are loaded too (the category columns will read them),
   // but are kept out of what the existing table logic sees.
-  const dataFiles = allDataFiles.map((dataFile) => ({
-    ...dataFile,
-    annotations: dataFile.annotations.filter((annotation) => annotation.author === "USER"),
-  }));
+  const dataFiles = allDataFiles.map((dataFile) => {
+    const userAnnotations = dataFile.annotations.filter((annotations) => annotations.author === "USER");
+    return {
+      ...dataFile,
+      annotations: userAnnotations,
+      categories: summarizeCategories(dataFile.annotations),
+      finalCategories: summarizeFinalCategories(userAnnotations),
+    };
+  });
 
   return (
     <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} />

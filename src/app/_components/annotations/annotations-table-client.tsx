@@ -7,6 +7,7 @@ import { Search, User, CheckCircle2, Clock, Eye, FileImage } from "lucide-react"
 import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
+import type { ImageCategories, FinalCategory } from "@/lib/annotations"
 
 // Use Prisma's actual return type structure
 type DataFile = {
@@ -40,7 +41,12 @@ type DataFile = {
     }>;
     areaOfInterest: any;
   }>;
+  categories: ImageCategories;
+  finalCategories: FinalCategory[];
 };
+
+const classLabel = (c: { code: string | null; name: string }) =>
+  c.code ? `${c.code} ${c.name}` : c.name;
 
 type Props = {
   slug: string;
@@ -268,6 +274,15 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {t("table.status")}
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  {t("table.expertCategory")}
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  {t("table.mlSuggestion")}
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  {t("table.finalCategory")}
+                </th>
                 <th
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
                   onClick={() => handleSort("annotationCount")}
@@ -303,6 +318,8 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
                 const annotated = df.annotations.length > 0;
                 const latestDate = getLatestAnnotationDate(df);
                 const annotators = getAnnotators(df);
+                const topMl = df.categories.ml?.labels[0];
+                const finals = df.finalCategories;
 
                 return (
                   <tr key={df.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
@@ -335,6 +352,38 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
                           <Clock className="w-3 h-3 mr-1" />
                           {t("status.pending")}
                         </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                      {df.categories.expert ? (
+                        classLabel(df.categories.expert)
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-500">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      {topMl ? (
+                        <span className="text-gray-900 dark:text-gray-100">
+                          {classLabel(topMl)}
+                          <span className="text-gray-500 dark:text-gray-400">
+                            {" · "}
+                            {Math.round(topMl.confidence * 100)}%
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-500">{t("table.mlPending")}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                      {finals.length > 0 ? (
+                        <span title={finals.map(classLabel).join(", ")}>
+                          {finals.slice(0, 2).map((c) => c.name).join(", ")}
+                          {finals.length > 2 && (
+                            <span className="text-gray-500 dark:text-gray-400"> +{finals.length - 2}</span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-500">—</span>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

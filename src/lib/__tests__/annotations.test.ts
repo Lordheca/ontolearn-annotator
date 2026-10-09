@@ -60,13 +60,13 @@ describe("summarizeFinalCategories", () => {
     expect(summarizeFinalCategories([expert, ml])).toEqual([]);
   });
 
-  it ("returns the class of a single crystal", () => {
+  it("returns the class of a single crystal", () => {
     expect(summarizeFinalCategories([userAnn("2026-10-03T00:00:00Z", [hexagon])])).toEqual([
       { id: "class-12", code: "1.2", name: "Hexagon" },
     ]);
   });
 
-  it ("lists two crystals of different classes in drawing order, whatever the input order", () => {
+  it("lists two crystals of different classes in drawing order, whatever the input order", () => {
     const first = userAnn("2026-10-03T00:00:00Z", [hexagon]);
     const second = userAnn("2026-10-03T00:01:00Z", [dendrite]);
     const expected = [
