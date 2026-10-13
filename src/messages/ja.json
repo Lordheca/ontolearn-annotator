@@ -554,7 +554,9 @@
       "allSelected": "すべてのオプションが選択されました"
     },
     "choice": {
-      "selectLabel": "オプションを選択"
+      "selectLabel": "オプションを選択",
+      "showAllClasses": "すべてのクラスを表示",
+      "keepParent": "{name}（細分類なし）"
     },
     "multiChoice": {
       "addLabel": "クラスを追加",

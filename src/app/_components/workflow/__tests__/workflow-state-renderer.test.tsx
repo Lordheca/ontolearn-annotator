@@ -4,7 +4,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '@/messages/en.json';
-import { WorkflowStateRenderer } from '../workflow-state-renderer';
+import { WorkflowStateRenderer, resolveChoiceOptions } from '../workflow-state-renderer';
+import type { ClassNode } from '@/lib/class-hierarchy';
+import type { ImageClasses } from '@/lib/annotations';
 
 // Annotorious needs browser APIs jsdom lacks; no area step is rendered here.
 vi.mock('@/app/_components/data/image-segmentation', () => ({ ImageSegmentation: () => null }));
@@ -45,5 +47,90 @@ describe('WorkflowStateRenderer', () => {
     rerender(at('ask_more_crystals'));
     expect(screen.getByText('More crystals')).toBeInTheDocument();
     expect(continueButton()).toBeDisabled();
+  });
+});
+
+describe('Choice steps with class hierarchy rules', () => {
+  const tree: ClassNode[] = [
+    { name: 'Hexagon', code: '1.2', parent: null, hasChildren: false },
+    { name: 'Singular Irregular', code: '1.7', parent: null, hasChildren: true },
+    { name: 'Simple Plate', code: '1.7.1', parent: 'Singular Irregular', hasChildren: false },
+    { name: 'Combination', code: '2.1', parent: null, hasChildren: false },
+    { name: 'Multiple Irregulars', code: '2.4', parent: null, hasChildren: true },
+  ];
+  const dataSources = { class_tree: { type: 'static', data: tree } };
+  const classStep = {
+    type: 'choice',
+    name: 'Crystal class',
+    options: { source: 'class_tree', level: 'top', filterByExpert: true },
+  };
+  const refineStep = {
+    type: 'choice',
+    name: 'Refine class',
+    options: { source: 'class_tree', childrenOf: 'crystal.class', includeParent: true },
+  };
+  const classes = (expert: string | null): ImageClasses => ({ expert, suggestions: [] });
+
+  it('filters the class step by the expert class, unless showAll', () => {
+    const context = { data: {}, dataSources };
+    expect(resolveChoiceOptions(classStep, context, classes('Hexagon'), false)).toEqual({
+      options: [
+        { value: 'Hexagon', label: 'Hexagon', keepsParent: false },
+        { value: 'Combination', label: 'Combination', keepsParent: false },
+      ],
+      filtered: true,
+    });
+    expect(
+      resolveChoiceOptions(classStep, context, classes('Simple Plate'), false).options.map((o) => o.value)
+    ).toEqual(['Singular Irregular', 'Multiple Irregulars']);
+    const all = resolveChoiceOptions(classStep, context, classes('Hexagon'), true);
+    expect(all.filtered).toBe(false);
+    expect(all.options).toHaveLength(4);
+  });
+
+  it('lists the parent first in the refinement step, marked as kept', () => {
+    const context = { data: { crystal: { class: 'Singular Irregular' } }, dataSources };
+    expect(resolveChoiceOptions(refineStep, context, classes(null), false).options).toEqual([
+      { value: 'Singular Irregular', label: 'Singular Irregular', keepsParent: true },
+      { value: 'Simple Plate', label: 'Simple Plate', keepsParent: false },
+    ]);
+  });
+
+  it('resolves a step without hierarchy rules as before', () => {
+    const plain = { type: 'choice', name: 'Quality', options: { source: 'quality_levels' } };
+    const context = { data: {}, dataSources: { quality_levels: { type: 'static', data: ['low', 'high'] } } };
+    expect(resolveChoiceOptions(plain, context, classes('Hexagon'), false)).toEqual({
+      options: [
+        { value: 'low', label: 'low' },
+        { value: 'high', label: 'high' },
+      ],
+      filtered: false,
+    });
+  });
+
+  it('offers "Show all classes" only when the list is filtered, and hides it once used', () => {
+    const machineWithClass = { config: { states: { select_crystal_class: { meta: classStep } } } };
+    const renderWith = (imageClasses: ImageClasses) =>
+      render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <WorkflowStateRenderer
+            state={{ value: 'select_crystal_class', context: { data: {}, dataSources } }}
+            machine={machineWithClass}
+            onEvent={() => {}}
+            projectId="project-1"
+            dataFileId="file-1"
+            userId="user-1"
+            imageClasses={imageClasses}
+          />
+        </NextIntlClientProvider>
+      );
+
+    const { unmount } = renderWith(classes(null));
+    expect(screen.queryByRole('button', { name: 'Show all classes' })).not.toBeInTheDocument();
+    unmount();
+
+    renderWith(classes('Hexagon'));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all classes' }));
+    expect(screen.queryByRole('button', { name: 'Show all classes' })).not.toBeInTheDocument();
   });
 });

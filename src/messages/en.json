@@ -582,7 +582,9 @@
       "allSelected": "All options selected"
     },
     "choice": {
-      "selectLabel": "Select an option"
+      "selectLabel": "Select an option",
+      "showAllClasses": "Show all classes",
+      "keepParent": "{name} (no more specific)" 
     },
     "multiChoice": {
       "addLabel": "Add a class",

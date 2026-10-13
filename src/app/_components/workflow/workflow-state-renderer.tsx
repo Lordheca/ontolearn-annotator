@@ -16,6 +16,12 @@ import {
   SelectValue,
 } from '@/app/_components/ui/select';
 import type { ImageClasses } from '@/lib/annotations';
+import {
+  selectClassOptions,
+  usesClassHierarchy,
+  type ClassHierarchyRules,
+  type ClassNode,
+} from '@/lib/class-hierarchy';
 
 // Annotorious/OpenSeadragon rely on browser globals; load client-side only
 const ImageSegmentation = dynamic(
@@ -111,6 +117,70 @@ function findMetadataForState(stateValue: any, config: any): any {
   return null;
 }
 
+const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
+
+export type ChoiceOption = { value: string; label: string; keepsParent?: boolean };
+
+/**
+ * The options of a choice step. A step with class hierarchy rules (level, filterByExpert,
+ * childrenOf, includeParent) reads a class tree and is filtered by the image's expert
+ * class; any other step resolves its options exactly as before.
+ */
+export function resolveChoiceOptions(
+  meta: any,
+  context: any,
+  imageClasses: ImageClasses,
+  showAll: boolean
+): { options: ChoiceOption[]; filtered: boolean } {
+  const rules: ClassHierarchyRules = {
+    level: meta.options?.level,
+    filterByExpert: meta.options?.filterByExpert,
+    childrenOf: meta.options?.childrenOf,
+    includeParent: meta.options?.includeParent,
+  };
+
+  if (usesClassHierarchy(rules)) {
+    const sourceData = meta.options?.source ? context?.dataSources?.[meta.options.source] : undefined;
+    const tree: ClassNode[] =
+      sourceData?.type === 'static' && Array.isArray(sourceData.data) ? sourceData.data : [];
+    const step = selectClassOptions(tree, rules, {
+      expertClass: imageClasses.expert,
+      data: context?.data,
+      showAll,
+    });
+    return {
+      options: step.names.map((name) => ({ value: name, label: name, keepsParent: name === step.keptParent })),
+      filtered: step.filtered,
+    };
+  }
+
+  // Resolve options from dataSources or use static values
+  let options = meta.options?.values || [];
+
+  if (meta.options?.source && context?.dataSources) {
+    const sourceData = context.dataSources[meta.options.source];
+
+    if (sourceData?.type === 'static' && Array.isArray(sourceData.data)) {
+      options = sourceData.data.map((item: any) => {
+        if (typeof item === 'string') {
+          return { value: item, label: item };
+        }
+        // Handle both {value, label} and {id, label} formats
+        return {
+          value: item.value || item.id,
+          label: item.label || item.value || item.id
+        };
+      });
+    } else if (sourceData?.type === 'fetch') {
+      // Fetch type should have been loaded already, but if not, show warning
+      console.warn(`Data source '${meta.options.source}' is of type 'fetch' but data was not pre-loaded`);
+      options = [];
+    }
+  }
+
+  return { options, filtered: false };
+}
+
 interface WorkflowStateRendererProps {
   state: any; // Current XState state
   machine: any; // XState machine definition
@@ -121,7 +191,7 @@ interface WorkflowStateRendererProps {
   imageClasses?: ImageClasses;
 }
 
-export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId }: WorkflowStateRendererProps) {
+export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId, imageClasses = NO_IMAGE_CLASSES }: WorkflowStateRendererProps) {
   const t = useTranslations("Workflow");
   
   if (!state || !machine) {
@@ -170,7 +240,7 @@ export function WorkflowStateRenderer({ state, machine, onEvent, projectId, data
       return <AreaSelectRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} />;
     
     case 'choice':
-      return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
+      return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
     
     case 'multi_choice':
       return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
@@ -399,32 +469,11 @@ function AreaSelectRenderer({ meta, context, onEvent }: { meta: any; context: an
  * Renderer for Single Choice states
  * Displays a dropdown with options from static data or data sources
  */
-function ChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context: any; onEvent: (eventType: string, data?: any) => void; t: any }) {
+function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
   const [selectedValue, setSelectedValue] = useState<string>('');
+  const [showAll, setShowAll] = useState(false);
 
-  // Resolve options from dataSources or use static values
-  let options = meta.options?.values || [];
-  
-  if (meta.options?.source && context.dataSources) {
-    const sourceData = context.dataSources[meta.options.source];
-    
-    if (sourceData?.type === 'static' && Array.isArray(sourceData.data)) {
-      options = sourceData.data.map((item: any) => {
-        if (typeof item === 'string') {
-          return { value: item, label: item };
-        }
-        // Handle both {value, label} and {id, label} formats
-        return {
-          value: item.value || item.id,
-          label: item.label || item.value || item.id
-        };
-      });
-    } else if (sourceData?.type === 'fetch') {
-      // Fetch type should have been loaded already, but if not, show warning
-      console.warn(`Data source '${meta.options.source}' is of type 'fetch' but data was not pre-loaded`);
-      options = [];
-    }
-  }
+  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
 
   const handleSubmit = () => {
     // Send ONLY the raw value - the compiler will handle nesting via storeAs
@@ -449,11 +498,21 @@ function ChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context: any
           <SelectContent>
             {options.map((option: any) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {option.keepsParent ? t("choice.keepParent", { name: option.label }) : option.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {filtered && (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto p-0 text-sm"
+            onClick={() => setShowAll(true)}
+          >
+            {t("choice.showAllClasses")}
+          </Button>
+        )}
       </div>
 
       <Button 
