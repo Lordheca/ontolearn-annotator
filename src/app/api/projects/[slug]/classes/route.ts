@@ -3,6 +3,7 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { PermissionDeniedError, requireRead } from "@/lib/abac-guards";
 import { sortByPosition } from "@/lib/class-types-order";
+import { toClassTree } from "@/lib/class-hierarchy";
 
 export async function GET(
   request: NextRequest,
@@ -26,6 +27,10 @@ export async function GET(
     const excludeList = excludeParam 
       ? excludeParam.split(",").map(item => item.trim())
       : [];
+    
+    // format=tree adds the hierarchy (parent, hasChildren) for the Annotator's class
+    // steps. Without it the response stays a list of names, as every workflow expects.
+    const format = searchParams.get("format");
 
     // Get project by slug
     const project = await db.project.findUnique({
@@ -61,6 +66,10 @@ export async function GET(
         name: "asc",
       },
     });
+
+    if (format === "tree") {
+      return NextResponse.json(toClassTree(classTypes, excludeList));
+    }
 
     // Legend order for imported classes, then the hand-typed ones by name.
     // Filter out excluded types and return as array of strings
