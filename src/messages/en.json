@@ -96,7 +96,11 @@
       "empty": "No data available.",
       "name": "Name",
       "recentData": "Recent Data",
-      "uploadedAt": "Uploaded At"
+      "uploadedAt": "Uploaded At",
+      "expertCategory": "Expert category",
+      "mlSuggestion": "ML suggestion",
+      "finalCategory": "Final category",
+      "mlPending": "Pending"
     }
   },
   "Errors": {
@@ -477,11 +481,7 @@
       "pendingHelp": "The model has not classified this image yet. You can annotate it now.",
       "modelVersion": "Model {version}",
       "agree": "Expert and model agree",
-      "differ": "Expert and model differ",
-      "expertCategory": "Expert category",
-      "mlSuggestion": "ML suggestion",
-      "finalCategory": "Final category",
-      "mlPending": "Pending"
+      "differ": "Expert and model differ"
     },
     "title": "Project Annotations",
     "subtitle": "Manage and review image annotations for {projectName}",
