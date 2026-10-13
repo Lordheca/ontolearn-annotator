@@ -41,3 +41,80 @@ export function toClassTree(classTypes: ClassRow[], exclude: string[] = []): Cla
       hasChildren: parentIds.has(c.id),
     }));
 }
+
+/** The class hierarchy rules of a choice step (same fields as ClassHierarchyOptions). */
+export type ClassHierarchyRules = {
+  level?: "top";
+  filterByExpert?: boolean;
+  childrenOf?: string;
+  includeParent?: boolean;
+};
+
+export type ClassStepOptions = {
+  /** Class names to offer. Legend order; with includeParent the parent comes first. */
+  names: string[];
+  /** With includeParent: the parent offered as "no more specific", or null. */
+  keptParent: string | null;
+  /** True when filterByExpert hid classes; the step then offers "Show all classes". */
+  filtered: boolean;
+};
+
+export function usesClassHierarchy(rules: ClassHierarchyRules): boolean {
+  return !!(rules.level || rules.filterByExpert || rules.childrenOf || rules.includeParent);
+}
+
+function valueAtPath(data: unknown, path: string): unknown {
+  return path.split(".").reduce<any>((current, key) => (current == null ? undefined : current[key]), data);
+}
+
+/** The top-level class a class belongs to, or null if the class is not in the tree. */
+function topLevelOf(tree: ClassNode[], name: string): ClassNode | null {
+  const byName = new Map(tree.map((c) => [c.name, c]));
+  let node = byName.get(name);
+  // Bounded walk: a broken parent chain cannot loop forever.
+  for (let i = 0; node && node.parent && i < tree.length; i++) {
+    const parent = byName.get(node.parent);
+    if (!parent) break;
+    node = parent;
+  }
+  return node && !node.parent ? node : null;
+}
+
+/**
+ * The options of a choice step built from a class tree.
+ *
+ * - `childrenOf`: the children of the class found at that path in `data`, preceded by
+ *   that class when `includeParent` is set.
+ * - `level: "top"`: the classes without a parent. With `filterByExpert`, only those of
+ *   the expert category's group: the expert class's top-level class has children
+ *   (irregular) → the top-level classes with children; otherwise those without. No
+ *   filter when there is no expert class, when it is not among the options (excluded,
+ *   like "No crystal"), or when `showAll` is set.
+ */
+export function selectClassOptions(
+  tree: ClassNode[],
+  rules: ClassHierarchyRules,
+  input: { expertClass: string | null; data: unknown; showAll?: boolean }
+): ClassStepOptions {
+  if (rules.childrenOf) {
+    const value = valueAtPath(input.data, rules.childrenOf);
+    const parent = typeof value === "string" ? tree.find((c) => c.name === value) ?? null : null;
+    if (!parent) return { names: [], keptParent: null, filtered: false };
+
+    const children = tree.filter((c) => c.parent === parent.name).map((c) => c.name);
+    return rules.includeParent
+      ? { names: [parent.name, ...children], keptParent: parent.name, filtered: false }
+      : { names: children, keptParent: null, filtered: false };
+  }
+
+  const candidates = rules.level === "top" ? tree.filter((c) => !c.parent) : tree;
+  const all = { names: candidates.map((c) => c.name), keptParent: null, filtered: false };
+
+  if (!rules.filterByExpert || input.showAll || !input.expertClass) return all;
+
+  const group = topLevelOf(tree, input.expertClass);
+  if (!group || !candidates.includes(group)) return all;
+
+  const names = candidates.filter((c) => c.hasChildren === group.hasChildren).map((c) => c.name);
+  return { names, keptParent: null, filtered: names.length < candidates.length };
+}

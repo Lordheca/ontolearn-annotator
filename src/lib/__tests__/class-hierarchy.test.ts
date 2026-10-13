@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { toClassTree, type ClassRow } from "../class-hierarchy";
+import { selectClassOptions, ClassNode } from "../class-hierarchy";
 
 // A slice of classes.csv, given out of order on purpose (the route reads them by name).
 const rows: ClassRow[] = [
@@ -40,5 +41,74 @@ describe("toClassTree", () => {
       ...rows,
     ]);
     expect(tree.at(-1)).toEqual({ name: "Hand typed", code: null, parent: null, hasChildren: false });
+  });
+});
+
+describe("selectClassOptions", () => {
+  // As /classes?format=tree&exclude=No crystal returns it, trimmed.
+  const tree: ClassNode[] = [
+    { name: "Hexagon", code: "1.2", parent: null, hasChildren: false },
+    { name: "Dendrite Hexagon", code: "1.4", parent: null, hasChildren: false },
+    { name: "Singular Irregular", code: "1.7", parent: null, hasChildren: true },
+    { name: "Simple Plate", code: "1.7.1", parent: "Singular Irregular", hasChildren: false },
+    { name: "Deficient Hexagonal", code: "1.7.3", parent: "Singular Irregular", hasChildren: false },
+    { name: "Combination", code: "2.1", parent: null, hasChildren: false },
+    { name: "Multiple Irregulars", code: "2.4", parent: null, hasChildren: true },
+    { name: "Multiple Simple Plates", code: "2.4.1", parent: "Multiple Irregulars", hasChildren: false },
+  ];
+  const classStep = { level: "top" as const, filterByExpert: true };
+  const allTop = ["Hexagon", "Dendrite Hexagon", "Singular Irregular", "Combination", "Multiple Irregulars"];
+  const pick = (expertClass: string | null, showAll = false) =>
+    selectClassOptions(tree, classStep, { expertClass, data: {}, showAll });
+
+  it("expert regular: only the top-level classes without children", () => {
+    expect(pick("Hexagon")).toEqual({
+      names: ["Hexagon", "Dendrite Hexagon", "Combination"],
+      keptParent: null,
+      filtered: true,
+    });
+  });
+
+  it("expert irregular, parent or child: both irregular parents", () => {
+    const irregulars = { names: ["Singular Irregular", "Multiple Irregulars"], keptParent: null, filtered: true };
+    expect(pick("Singular Irregular")).toEqual(irregulars);
+    expect(pick("Deficient Hexagonal")).toEqual(irregulars);
+    expect(pick("Multiple Simple Plates")).toEqual(irregulars);
+  });
+
+  it("no filter without an expert class, for one not in the tree, or with showAll", () => {
+    expect(pick(null)).toEqual({ names: allTop, keptParent: null, filtered: false });
+    expect(pick("No crystal")).toEqual({ names: allTop, keptParent: null, filtered: false });
+    expect(pick("Hexagon", true)).toEqual({ names: allTop, keptParent: null, filtered: false });
+  });
+
+  it("level top without filterByExpert ignores the expert class", () => {
+    expect(selectClassOptions(tree, { level: "top" }, { expertClass: "Hexagon", data: {} }).names).toEqual(allTop);
+  });
+
+  it("childrenOf: the children of the class in data, with the parent first if kept", () => {
+    const data = { crystal: { class: "Singular Irregular" } };
+    expect(
+      selectClassOptions(tree, { childrenOf: "crystal.class", includeParent: true }, { expertClass: null, data })
+    ).toEqual({
+      names: ["Singular Irregular", "Simple Plate", "Deficient Hexagonal"],
+      keptParent: "Singular Irregular",
+      filtered: false,
+    });
+    expect(
+      selectClassOptions(tree, { childrenOf: "crystal.class" }, { expertClass: null, data }).names
+    ).toEqual(["Simple Plate", "Deficient Hexagonal"]);
+  });
+
+  it("childrenOf with nothing usable in data gives no options", () => {
+    const rules = { childrenOf: "crystal.class", includeParent: true };
+    expect(selectClassOptions(tree, rules, { expertClass: null, data: {} }).names).toEqual([]);
+    expect(
+      selectClassOptions(tree, rules, { expertClass: null, data: { crystal: { class: "Unknown" } } }).names
+    ).toEqual([]);
+  });
+
+  it("without rules: every class", () => {
+    expect(selectClassOptions(tree, {}, { expertClass: "Hexagon", data: {} }).names).toHaveLength(tree.length);
   });
 });

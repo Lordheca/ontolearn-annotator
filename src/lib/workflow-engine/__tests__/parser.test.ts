@@ -198,3 +198,68 @@ workflow:
     });
   });
 });
+
+describe('Class hierarchy options on choice steps', () => {
+  const workflowWith = (options: string) => `
+metadata:
+  id: hierarchy_test
+  version: 1.0.0
+  name: Hierarchy Test
+
+dataSources:
+  class_tree:
+    type: static
+    data: []
+
+workflow:
+  entry: pick
+  states:
+    - id: pick
+      type: choice
+      name: Pick
+      prompt: Pick a class
+      options:
+${options}
+      storeAs: crystal.class
+      transitions:
+        - target: done
+
+    - id: done
+      type: final
+      message: Done
+`;
+
+  it('keeps the hierarchy options after parsing', () => {
+    const result = parseWorkflowDefinition(workflowWith(`        source: class_tree
+        level: top
+        filterByExpert: true`));
+    expect((result.workflow.states[0] as any).options).toEqual({
+      source: 'class_tree',
+      level: 'top',
+      filterByExpert: true,
+    });
+
+    const refine = parseWorkflowDefinition(workflowWith(`        source: class_tree
+        childrenOf: crystal.class
+        includeParent: true`));
+    expect((refine.workflow.states[0] as any).options).toEqual({
+      source: 'class_tree',
+      childrenOf: 'crystal.class',
+      includeParent: true,
+    });
+  });
+
+  it('rejects inconsistent combinations', () => {
+    expect(() => parseWorkflowDefinition(workflowWith(`        source: class_tree
+        level: top
+        childrenOf: crystal.class`))).toThrow(/level and childrenOf/);
+    expect(() => parseWorkflowDefinition(workflowWith(`        source: class_tree
+        filterByExpert: true`))).toThrow(/filterByExpert requires level/);
+    expect(() => parseWorkflowDefinition(workflowWith(`        source: class_tree
+        includeParent: true`))).toThrow(/includeParent requires childrenOf/);
+    expect(() => parseWorkflowDefinition(workflowWith(`        values:
+          - value: a
+            label: A
+        level: top`))).toThrow(/need a source/);
+  });
+});

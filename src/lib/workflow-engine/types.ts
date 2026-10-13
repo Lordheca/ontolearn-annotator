@@ -251,7 +251,7 @@ export interface ChoiceState extends BaseState {
   /** Prompt text to display */
   prompt: string;
   /** Options configuration */
-  options: {
+  options: ClassHierarchyOptions & {
     /** DataSource reference to load options from */
     source?: string;
     /** Static options (used if source is not provided) */
@@ -615,3 +615,17 @@ export interface CompiledWorkflow {
   };
 }
 
+/**
+ * Opt-in rules for a choice step whose source is a class tree
+ * (`GET /api/projects/{slug}/classes?format=tree`). See src/lib/class-hierarchy.ts.
+ */
+export interface ClassHierarchyOptions {
+  /** "top": only classes without a parent. */
+  level?: 'top';
+  /** With level "top": only the classes of the expert category's group (with or without children). */
+  filterByExpert?: boolean;
+  /** Path in `data` (for example "crystal.class") holding the class whose children are listed. */
+  childrenOf?: string;
+  /** With childrenOf: list that class itself first, so it can be kept as the answer. */
+  includeParent?: boolean;
+}

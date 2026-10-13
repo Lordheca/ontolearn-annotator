@@ -170,10 +170,32 @@ export const ChoiceStateSchema = BaseStateSchema.extend({
       value: z.string().min(1),
       label: z.string().min(1),
     })).optional(),
+    // Class hierarchy rules (ClassHierarchyOptions). Declared here because z.object
+    // strips unknown keys: without them the rules would vanish silently on parse.
+    level: z.literal('top').optional(),
+    filterByExpert: z.boolean().optional(),
+    childrenOf: z.string().min(1).optional(),
+    includeParent: z.boolean().optional(),
   }).refine(
     (data) => data.source || (data.values && data.values.length > 0),
     { message: 'Either source or values must be provided' }
-  ),
+    )
+  .refine(
+    (data) => !(data.level || data.filterByExpert || data.childrenOf || data.includeParent) || !!data.source,
+    { message: 'Class hierarchy options need a source that returns a class tree' }
+    )
+    .refine(
+    (data) => !(data.level && data.childrenOf),
+    { message: 'level and childrenOf cannot be combined' }
+    )
+    .refine(
+    (data) => !data.filterByExpert || data.level === 'top',
+    { message: 'filterByExpert requires level: top' }
+    )
+    .refine(
+    (data) => !data.includeParent || !!data.childrenOf,
+    { message: 'includeParent requires childrenOf' }
+    ),
   storeAs: z.string().optional(),
   transitions: z.array(TransitionSchema).optional(),
 }).strict();
