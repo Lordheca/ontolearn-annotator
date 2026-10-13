@@ -143,8 +143,8 @@ export default function AoiPreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-hidden">
-          <Tabs defaultValue="overview" className="h-full flex flex-col">
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+          <Tabs defaultValue="overview" className="flex-1 min-h-0 flex flex-col">
             <TabsList className="w-full justify-start border-b dark:border-gray-700 rounded-none bg-transparent p-0">
               <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 dark:data-[state=active]:border-blue-400">
                 Overview
@@ -157,7 +157,7 @@ export default function AoiPreviewModal({
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="flex-1 overflow-auto mt-4">
+            <TabsContent value="overview" className="flex-1 min-h-0 overflow-auto mt-4">
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-6 h-full">
                 {/* Image */}
                 <div className="relative bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden border dark:border-gray-700">
@@ -231,7 +231,7 @@ export default function AoiPreviewModal({
               </div>
             </TabsContent>
 
-            <TabsContent value="details" className="flex-1 overflow-auto mt-4">
+            <TabsContent value="details" className="flex-1 min-h-0 overflow-auto mt-4">
               <div className="space-y-4">
                 {aois.map((aoi, idx) => (
                   <div key={`aoi-detail-${idx}`} className="border dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
@@ -309,7 +309,7 @@ export default function AoiPreviewModal({
               </div>
             </TabsContent>
 
-            <TabsContent value="classes" className="flex-1 overflow-auto mt-4">
+            <TabsContent value="classes" className="flex-1 min-h-0 overflow-auto mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {allClasses.map((className) => {
                   const classAnnotations = aois.flatMap((aoi, aoiIdx) =>
