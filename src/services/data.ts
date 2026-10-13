@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { requireRead } from "@/lib/abac-guards";
+import { summarizeCategories, summarizeFinalCategories, type ImageCategories, type FinalCategory, } from "@/lib/annotations";
 
 /**
  * A recently uploaded file, as the dashboard table needs it.
@@ -12,6 +13,8 @@ export type RecentDataFile = {
     name: string;
     uploadedAt: Date;
     filePath: string;
+    categories?: ImageCategories;
+    finalCategories?: FinalCategory[];
 };
 
 export default async function fetchLastData(projectId: string): Promise<RecentDataFile[]> {
@@ -69,6 +72,22 @@ export async function fetchAllDataFiles(projectId: string): Promise<RecentDataFi
             name: true,
             createdAt: true,
             filePath: true,
+            // Only the fields the category columns need.
+            annotations: {
+                select: {
+                    author: true,
+                    modelVersion: true,
+                    createdAt: true,
+                    parentAnnotationId: true,
+                    annotationTypes: {
+                        select: {
+                            rank: true,
+                            confidence: true,
+                            classType: { select: { id: true, name: true, code: true } },
+                        },
+                    },
+                },
+            },
         },
     });
 
@@ -77,5 +96,7 @@ export async function fetchAllDataFiles(projectId: string): Promise<RecentDataFi
         name: file.name,
         uploadedAt: file.createdAt,
         filePath: file.filePath,
+        categories: summarizeCategories(file.annotations),
+        finalCategories: summarizeFinalCategories(file.annotations),
     }));
 }
