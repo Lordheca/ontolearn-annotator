@@ -144,31 +144,37 @@ export function WorkflowStateRenderer({ state, machine, onEvent, projectId, data
 
   const stateType = stateMeta.type;
 
+  // One component instance per state. Two consecutive steps of the same type (crystal
+  // class -> quality, sub-sections? -> more crystals?) used to share one instance, so
+  // the previous step's selection carried over and Continue started enabled.
+
+  const stepKey = JSON.stringify(stateValue);
+  
   // Render component based on state type
   switch (stateType) {
     case 'task':
-      return <TaskRenderer meta={stateMeta} onEvent={onEvent} t={t} />;
+      return <TaskRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
     
     case 'branch':
       // Branch states auto-transition based on guards
       // Trigger NEXT event immediately to evaluate guards
-      return <BranchRenderer meta={stateMeta} onEvent={onEvent} t={t} />;
+      return <BranchRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
     
     case 'yes_no':
     case 'loop_check':
-      return <YesNoRenderer meta={stateMeta} onEvent={onEvent} t={t} />;
+      return <YesNoRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
     
     case 'area_select':
-      return <AreaSelectRenderer meta={stateMeta} context={state.context} onEvent={onEvent} />;
+      return <AreaSelectRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} />;
     
     case 'choice':
-      return <ChoiceRenderer meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
+      return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
     
     case 'multi_choice':
-      return <MultiChoiceRenderer meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
+      return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
     
     case 'final':
-      return <FinalRenderer meta={stateMeta} onEvent={onEvent} t={t} />;
+      return <FinalRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
     
     default:
       console.warn('[WorkflowStateRenderer] Unsupported state type:', stateType);
