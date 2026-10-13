@@ -96,7 +96,11 @@
       "empty": "Aucune donnée disponible.",
       "name": "Nom",
       "recentData": "Données récentes",
-      "uploadedAt": "Date de mise en ligne"
+      "uploadedAt": "Date de mise en ligne",
+      "expertCategory": "Catégorie de l'expert",
+      "mlSuggestion": "Suggestion du modèle",
+      "finalCategory": "Catégorie finale",
+      "mlPending": "En attente"
     }
   },
   "Errors": {
@@ -446,7 +450,8 @@
     "filters": {
       "all": "Tous",
       "annotatedBtn": "Annotés",
-      "pendingBtn": "En Attente"
+      "pendingBtn": "En Attente",
+      "disagreeBtn": "Expert et Modèle en Désaccord"
     },
     "table": {
       "filename": "Nom du Fichier",
@@ -457,7 +462,11 @@
       "annotators": "Annotateurs",
       "actions": "Actions",
       "added": "Ajouté le {date}",
-      "noAnnotator": "—"
+      "noAnnotator": "—",
+      "expertCategory": "Catégorie de l'Expert",
+      "mlSuggestion": "Suggestion du Modèle",
+      "finalCategory": "Catégorie Finale",
+      "mlPending": "En Attente"
     },
     "status": {
       "complete": "Terminé",

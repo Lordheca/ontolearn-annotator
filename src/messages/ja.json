@@ -95,7 +95,11 @@
       "empty": "データがありません。",
       "name": "名",
       "recentData": "最近のデータ",
-      "uploadedAt": "オンライン公開日"
+      "uploadedAt": "オンライン公開日",
+      "expertCategory": "専門家のカテゴリ",
+      "mlSuggestion": "モデルの提案",
+      "finalCategory": "最終カテゴリ",
+      "mlPending": "処理待ち"
     }
   },
   "Errors": {
@@ -254,7 +258,7 @@
         "deleted": "クラスタイプを削除しました",
         "activated": "クラスタイプを有効化しました",
         "deactivated": "クラスタイプを無効化しました"
-      }, 
+      },
       "import": {
         "button": "インポート",
         "title": "クラス一覧をインポート",
@@ -467,7 +471,8 @@
     "filters": {
       "all": "すべて",
       "annotatedBtn": "アノテーション済み",
-      "pendingBtn": "保留中"
+      "pendingBtn": "保留中",
+      "disagreeBtn": "専門家とモデルの不一致"
     },
     "table": {
       "filename": "ファイル名",
@@ -478,7 +483,11 @@
       "annotators": "アノテーター",
       "actions": "アクション",
       "added": "{date}に追加",
-      "noAnnotator": "—"
+      "noAnnotator": "—",
+      "expertCategory": "専門家のカテゴリ",
+      "mlSuggestion": "モデルの提案",
+      "finalCategory": "最終カテゴリ",
+      "mlPending": "処理待ち"
     },
     "status": {
       "complete": "完了",
