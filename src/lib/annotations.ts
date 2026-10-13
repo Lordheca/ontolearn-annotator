@@ -238,3 +238,50 @@ export function expertMlDisagree(categories: ImageCategories): boolean {
   if (expert.id && top.id) return expert.id !== top.id;
   return `${expert.code ?? ""}|${expert.name}` !== `${top.code ?? ""}|${top.name}`;
 }
+/**
+ * One class the Annotator offers as a one-click choice. Built from ImageCategories:
+ * the expert class first, then the ML labels in rank order. A class given by both
+ * appears once, with both sources filled in. Its parent is not needed here: the class
+ * steps get the hierarchy from their class tree.
+ */
+export type ClassSuggestion = {
+  /** ClassType.name: the value a choice step stores. */
+  name: string;
+  expert: boolean;
+  /** Rank (1 = first) and confidence in the newest ML suggestion, if it contains this class. */
+  ml: { rank: number; confidence: number } | null;
+};
+
+/** What the Annotator's workflow steps know about the image's categories. */
+export type ImageClasses = {
+  /** Name of the expert class, used to filter the class step. */
+  expert: string | null;
+  suggestions: ClassSuggestion[];
+};
+
+export function buildClassSuggestions(categories: ImageCategories): ClassSuggestion[] {
+  const suggestions: ClassSuggestion[] = [];
+
+  if (categories.expert) {
+    suggestions.push({ name: categories.expert.name, expert: true, ml: null });
+  }
+
+  categories.ml?.labels.forEach((label, i) => {
+    const ml = { rank: i + 1, confidence: label.confidence };
+    const existing = suggestions.find((s) => s.name === label.name);
+    if (existing) {
+      if (!existing.ml) existing.ml = ml;
+    } else {
+      suggestions.push({ name: label.name, expert: false, ml });
+    }
+  });
+
+  return suggestions;
+}
+
+export function toImageClasses(categories: ImageCategories): ImageClasses {
+  return {
+    expert: categories.expert?.name ?? null,
+    suggestions: buildClassSuggestions(categories),
+  };
+}

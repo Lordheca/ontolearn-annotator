@@ -12,6 +12,7 @@ import {
   resolveExpertCode,
 } from "../annotations";
 import { ClassTypesClient } from "@/app/projects/[slug]/settings/class-types/class-types-client";
+import { buildClassSuggestions, toImageClasses } from "../annotations";
 
 // In-memory stand-in for the two Prisma calls the helpers make.
 function makeTx() {
@@ -397,5 +398,59 @@ describe("resolveExpertCode", () => {
     expect(await resolveExpertCode(db, "project-a", null)).toEqual({ status: "ABSENT" });
     expect(await resolveExpertCode(db, "project-a", undefined)).toEqual({ status: "ABSENT" });
     expect(await resolveExpertCode(db, "project-a", "   ")).toEqual({ status: "ABSENT" });
+  });
+});
+
+describe("buildClassSuggestions", () => {
+  const expert = (name: string): ImageCategories["expert"] => ({ code: null, name });
+  const ml = (...labels: [string, number][]): ImageCategories["ml"] => ({
+    modelVersion: "epp26-v1",
+    createdAt: new Date("2026-10-09T00:00:00Z"),
+    labels: labels.map(([name, confidence]) => ({ code: null, name, confidence })),
+  });
+
+  it("returns nothing when the image has no categories", () => {
+    expect(buildClassSuggestions({ expert: null, ml: null })).toEqual([]);
+  });
+
+  it("puts the expert class first, then the ML labels in rank order", () => {
+    const result = buildClassSuggestions({
+      expert: expert("Hexagon"),
+      ml: ml(["Dendrite Hexagon", 0.71], ["Combination", 0.2], ["No crystal", 0.05]),
+    });
+    expect(result).toEqual([
+      { name: "Hexagon", expert: true, ml: null },
+      { name: "Dendrite Hexagon", expert: false, ml: { rank: 1, confidence: 0.71 } },
+      { name: "Combination", expert: false, ml: { rank: 2, confidence: 0.2 } },
+      { name: "No crystal", expert: false, ml: { rank: 3, confidence: 0.05 } },
+    ]);
+  });
+
+  it("lists a class given by both sources once, with both marked", () => {
+    const result = buildClassSuggestions({
+      expert: expert("Deficient Hexagonal"),
+      ml: ml(["Hexagon", 0.6], ["Deficient Hexagonal", 0.3]),
+    });
+    expect(result).toEqual([
+      { name: "Deficient Hexagonal", expert: true, ml: { rank: 2, confidence: 0.3 } },
+      { name: "Hexagon", expert: false, ml: { rank: 1, confidence: 0.6 } },
+    ]);
+  });
+
+  it("works with only one of the two sources", () => {
+    expect(buildClassSuggestions({ expert: expert("Hexagon"), ml: null })).toEqual([
+      { name: "Hexagon", expert: true, ml: null },
+    ]);
+    expect(buildClassSuggestions({ expert: null, ml: ml(["Combination", 0.5]) })).toEqual([
+      { name: "Combination", expert: false, ml: { rank: 1, confidence: 0.5 } },
+    ]);
+  });
+
+  it("toImageClasses adds the expert class name", () => {
+    expect(toImageClasses({ expert: expert("Hexagon"), ml: null })).toEqual({
+      expert: "Hexagon",
+      suggestions: [{ name: "Hexagon", expert: true, ml: null }],
+    });
+    expect(toImageClasses({ expert: null, ml: null })).toEqual({ expert: null, suggestions: [] });
   });
 });

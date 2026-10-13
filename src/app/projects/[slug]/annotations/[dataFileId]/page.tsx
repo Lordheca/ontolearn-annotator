@@ -5,7 +5,7 @@ import Link from "next/link";
 import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
 import { fetchProject } from "@/services/projects";
-import { summarizeCategories } from "@/lib/annotations";
+import { summarizeCategories,toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
@@ -117,6 +117,7 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
         userId={userId}
         imageUrl={`/api/files/${dataFile.id}`} 
         workflowYaml={workflowYaml || undefined}
+        imageClasses={toImageClasses(categories)}
       />
       )}
       </div>

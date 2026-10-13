@@ -17,6 +17,7 @@ import type { WorkflowHistory, WorkflowState, WorkflowDefinition, WorkflowContex
 import { WorkflowStateRenderer } from "@/app/_components/workflow/workflow-state-renderer";
 import { HistoryStepRenderer } from "@/app/_components/workflow/history-step-renderer";
 import { Button } from "@/app/_components/ui/button";
+import type { ImageClasses } from "@/lib/annotations";
 
 interface Annotation {
   id: string;
@@ -35,9 +36,14 @@ interface WorkflowAnnotatorProps {
   userId: string;
   imageUrl: string;
   workflowYaml?: string;
+  /** The image's expert class and suggestions, used by the class steps. */
+  imageClasses?: ImageClasses;
 }
 
-export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml }: WorkflowAnnotatorProps) {
+// One shared value, so a missing prop does not create a new object on every render.
+const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
+
+export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES }: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
   const [actor, setActor] = useState<any>(null);
@@ -728,6 +734,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
                 projectId={projectId}
                 dataFileId={dataFileId}
                 userId={userId}
+                imageClasses={imageClasses}
               />
             </div>
 

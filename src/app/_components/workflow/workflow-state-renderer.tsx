@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/app/_components/ui/select';
+import type { ImageClasses } from '@/lib/annotations';
 
 // Annotorious/OpenSeadragon rely on browser globals; load client-side only
 const ImageSegmentation = dynamic(
@@ -117,6 +118,7 @@ interface WorkflowStateRendererProps {
   projectId: string;
   dataFileId: string;
   userId: string;
+  imageClasses?: ImageClasses;
 }
 
 export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId }: WorkflowStateRendererProps) {
