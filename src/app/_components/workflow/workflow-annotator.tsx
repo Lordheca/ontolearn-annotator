@@ -38,12 +38,17 @@ interface WorkflowAnnotatorProps {
   workflowYaml?: string;
   /** The image's expert class and suggestions, used by the class steps. */
   imageClasses?: ImageClasses;
+  /**
+   * updatedAt of the image's saved AnnotationSession, null when it has none. Sent back
+   * on save: if someone saved the image in the meantime, the save is refused (409).
+   */
+  sessionUpdatedAt?: string | null;
 }
 
 // One shared value, so a missing prop does not create a new object on every render.
 const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
 
-export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES }: WorkflowAnnotatorProps) {
+export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null}: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
   const [actor, setActor] = useState<any>(null);
@@ -556,7 +561,13 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       dataFileId,
       userId,
       workflowContext: context?.data,
+      // The event log: stored as the session's trace, so the image can be reopened.
       annotations: annotations,
+      // A trace only replays on the workflow that recorded it.
+      workflow: workflowDef
+        ? { id: workflowDef.metadata.id, version: workflowDef.metadata.version }
+        : undefined,
+      baseUpdatedAt: sessionUpdatedAt,
       completedAt: new Date().toISOString(),
     };
 
@@ -570,6 +581,12 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       });
 
       const result = await response.json();
+
+      if (response.status === 409) {
+        // Someone else saved this image after it was opened: nothing was written.
+        alert(result.message);
+        return;
+      }
 
       if (!response.ok) {
         alert(`Save failed: ${result.error}`);
