@@ -20,7 +20,7 @@ dataSources:
 
   sub_crystal_classes:
     type: fetch
-    endpoint: /api/projects/{slug}/classes?exclude=Multiple Irregulars,Singular Irregular,No crystal
+    endpoint: /api/projects/{slug}/classes?format=tree&exclude=Multiple Irregulars,Singular Irregular,No crystal
 
   quality_levels:
     type: static

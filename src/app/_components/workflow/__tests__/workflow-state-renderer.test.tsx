@@ -199,3 +199,54 @@ describe('Choice steps with class hierarchy rules', () => {
     expect(screen.queryByText('Suggested')).not.toBeInTheDocument();
   });
 });
+
+describe('Sub-section (multi_choice) steps', () => {
+  const subTree: ClassNode[] = [
+    { name: 'Hexagon', code: '1.2', parent: null, hasChildren: false },
+    { name: 'Simple Plate', code: '1.7.1', parent: 'Singular Irregular', hasChildren: false },
+  ];
+  const meta = { type: 'multi_choice', name: 'Sub-section classes', options: { source: 'sub_tree' } };
+  const context = { data: {}, dataSources: { sub_tree: { type: 'static', data: subTree } } };
+
+  it('shows class codes for a class tree source, storing the names', () => {
+    expect(resolveChoiceOptions(meta, context, { expert: null, suggestions: [] }, false).options).toEqual([
+      { value: 'Hexagon', label: '1.2 Hexagon' },
+      { value: 'Simple Plate', label: '1.7.1 Simple Plate' },
+    ]);
+  });
+
+  it('adds a suggested class to the ranked selection once, and sends the names', () => {
+    const onEvent = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <WorkflowStateRenderer
+          state={{ value: 'select_subsection_classes', context }}
+          machine={{ config: { states: { select_subsection_classes: { meta } } } }}
+          onEvent={onEvent}
+          projectId="project-1"
+          dataFileId="file-1"
+          userId="user-1"
+          imageClasses={{
+            expert: 'Simple Plate',
+            suggestions: [
+              { name: 'Simple Plate', expert: true, ml: null },
+              { name: 'Hexagon', expert: false, ml: { rank: 1, confidence: 0.71 } },
+            ],
+          }}
+        />
+      </NextIntlClientProvider>
+    );
+
+    const plate = screen.getByRole('button', { name: '1.7.1 Simple Plate — Expert' });
+    const hexagon = screen.getByRole('button', { name: '1.2 Hexagon — Model 71%' });
+
+    fireEvent.click(plate);
+    fireEvent.click(plate); // already selected: not added twice
+    expect(plate).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(hexagon);
+    expect(onEvent).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onEvent).toHaveBeenCalledWith('NEXT', ['Simple Plate', 'Hexagon']);
+  });
+});

@@ -22,6 +22,7 @@ import {
   usesClassHierarchy,
   type ClassHierarchyRules,
   type ClassNode,
+  type StepSuggestion,
   type SuggestionSource,
 } from '@/lib/class-hierarchy';
 
@@ -180,6 +181,11 @@ export function resolveChoiceOptions(
         if (typeof item === 'string') {
           return { value: item, label: item };
         }
+        // A class tree node (/classes?format=tree): shown as "1.1 Microparticle",
+        // stored as the class name.
+        if (typeof item?.name === 'string' && 'parent' in item) {
+          return { value: item.name, label: item.code ? `${item.code} ${item.name}` : item.name };
+        }
         // Handle both {value, label} and {id, label} formats
         return {
           value: item.value || item.id,
@@ -258,7 +264,7 @@ export function WorkflowStateRenderer({ state, machine, onEvent, projectId, data
       return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
     
     case 'multi_choice':
-      return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} t={t} />;
+      return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
     
     case 'final':
       return <FinalRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
@@ -481,28 +487,29 @@ function AreaSelectRenderer({ meta, context, onEvent }: { meta: any; context: an
 }
 
 /**
- * Renderer for Single Choice states
- * Displays a dropdown with options from static data or data sources
+ * One button per suggestion that the step can offer (see suggestionsForStep), for
+ * example "1.7 Singular Irregular — Expert: 1.7.3 Deficient Hexagonal · Model 64%".
+ * Clicking only picks the option; the annotator still presses Continue.
  */
-function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
-  const [selectedValue, setSelectedValue] = useState<string>('');
-  const [showAll, setShowAll] = useState(false);
+function SuggestionRow({
+  suggestions,
+  options,
+  optionText,
+  tree,
+  isSelected,
+  onPick,
+  t,
+}: {
+  suggestions: StepSuggestion[];
+  options: ChoiceOption[];
+  optionText: (option: ChoiceOption) => string;
+  tree: ClassNode[];
+  isSelected: (value: string) => boolean;
+  onPick: (value: string) => void;
+  t: any;
+}) {
+  if (suggestions.length === 0) return null;
 
-  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
-
-  const tree = classTreeOf(meta, context);
-  const stepSuggestions = suggestionsForStep(
-    imageClasses.suggestions,
-    options.map((o: ChoiceOption) => o.value),
-    tree
-  );
-
-  // Same text as in the dropdown ("1.7 Singular Irregular (no more specific)").
-  const optionText = (value: string) => {
-    const option = options.find((o: ChoiceOption) => o.value === value);
-    if (!option) return value;
-    return option.keepsParent ? t("choice.keepParent", { name: option.label }) : option.label;
-  };
   const classText = (name: string) => {
     const code = tree.find((c) => c.name === name)?.code;
     return code ? `${code} ${name}` : name;
@@ -516,6 +523,52 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
       ? t("suggestions.modelVia", { percent, name: classText(source.via) })
       : t("suggestions.model", { percent });
   };
+  const buttonText = (suggestion: StepSuggestion) => {
+    const option = options.find((o) => o.value === suggestion.value);
+    const head = option ? optionText(option) : suggestion.value;
+    return `${head} — ${suggestion.sources.map(sourceText).join(' · ')}`;
+  };
+
+  return (
+    <div className="space-y-2">
+      <Label>{t("suggestions.label")}</Label>
+      <div className="flex flex-wrap gap-2">
+        {suggestions.map((suggestion) => (
+          <Button
+            key={suggestion.value}
+            type="button"
+            variant={isSelected(suggestion.value) ? 'default' : 'outline'}
+            aria-pressed={isSelected(suggestion.value)}
+            className="h-auto whitespace-normal text-left"
+            onClick={() => onPick(suggestion.value)}
+          >
+            {buttonText(suggestion)}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Renderer for Single Choice states
+ * Displays a dropdown with options from static data or data sources
+ */
+function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
+  const [selectedValue, setSelectedValue] = useState<string>('');
+  const [showAll, setShowAll] = useState(false);
+
+  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
+  const tree = classTreeOf(meta, context);
+  const stepSuggestions = suggestionsForStep(
+    imageClasses.suggestions,
+    options.map((o) => o.value),
+    tree
+  );
+
+  // Same text in the dropdown and on the buttons ("1.7 Singular Irregular (no more specific)").
+  const optionText = (option: ChoiceOption) =>
+    option.keepsParent ? t("choice.keepParent", { name: option.label }) : option.label;
 
   const handleSubmit = () => {
     // Send ONLY the raw value - the compiler will handle nesting via storeAs
@@ -531,25 +584,15 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
         )}
       </div>
 
-      {stepSuggestions.length > 0 && (
-        <div className="space-y-2">
-          <Label>{t("suggestions.label")}</Label>
-          <div className="flex flex-wrap gap-2">
-            {stepSuggestions.map((suggestion) => (
-              <Button
-                key={suggestion.value}
-                type="button"
-                variant={selectedValue === suggestion.value ? 'default' : 'outline'}
-                aria-pressed={selectedValue === suggestion.value}
-                className="h-auto whitespace-normal text-left"
-                onClick={() => setSelectedValue(suggestion.value)}
-              >
-                {`${optionText(suggestion.value)} — ${suggestion.sources.map(sourceText).join(' · ')}`}
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
+      <SuggestionRow
+        suggestions={stepSuggestions}
+        options={options}
+        optionText={optionText}
+        tree={tree}
+        isSelected={(value) => value === selectedValue}
+        onPick={setSelectedValue}
+        t={t}
+      />
 
       <div className="space-y-2">
         <Label>{t("choice.selectLabel")}</Label>
@@ -558,9 +601,9 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
             <SelectValue placeholder={t("placeholders.chooseOption")} />
           </SelectTrigger>
           <SelectContent>
-            {options.map((option: any) => (
+            {options.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.keepsParent ? t("choice.keepParent", { name: option.label }) : option.label}
+                {optionText(option)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -592,51 +635,35 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
  * Renderer for Multi-Choice states with ranked selection
  * Allows selecting multiple options and ordering them by rank (1 to n)
  */
-function MultiChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context: any; onEvent: (eventType: string, data?: any) => void; t: any }) {
+function MultiChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
   const [selectedOptions, setSelectedOptions] = useState<Array<{ value: string; label: string; rank: number }>>([]);
   const [availableValue, setAvailableValue] = useState<string>('');
 
-  // Resolve options from dataSources or use static values
-  let allOptions = meta.options?.values || [];
-  
-  if (meta.options?.source && context.dataSources) {
-    const sourceData = context.dataSources[meta.options.source];
-    
-    if (sourceData?.type === 'static' && Array.isArray(sourceData.data)) {
-      allOptions = sourceData.data.map((item: any) => {
-        if (typeof item === 'string') {
-          return { value: item, label: item };
-        }
-        // Handle both {value, label} and {id, label} formats
-        return {
-          value: item.value || item.id,
-          label: item.label || item.value || item.id
-        };
-      });
-    } else if (sourceData?.type === 'fetch') {
-      // Fetch type should have been loaded already, but if not, show warning
-      console.warn(`Data source '${meta.options.source}' is of type 'fetch' but data was not pre-loaded`);
-      allOptions = [];
-    }
-  }
-
-  // Filter out already selected options
-  const availableOptions = allOptions.filter(
-    (option: any) => !selectedOptions.find(s => s.value === option.value)
+  // Same resolution as a choice step without hierarchy rules: static values, a list of
+  // names, or a class tree shown as "1.1 Microparticle".
+  const { options: allOptions } = resolveChoiceOptions(meta, context, NO_IMAGE_CLASSES, false);
+  const tree = classTreeOf(meta, context);
+  const stepSuggestions = suggestionsForStep(
+    imageClasses.suggestions,
+    allOptions.map((o) => o.value),
+    tree
   );
 
-  const handleAdd = () => {
-    if (!availableValue) return;
-    
-    const option = allOptions.find((opt: any) => opt.value === availableValue);
-    if (!option) return;
+  const isSelected = (value: string) => selectedOptions.some((s) => s.value === value);
 
-    const newRank = selectedOptions.length + 1;
-    setSelectedOptions([...selectedOptions, { 
-      value: option.value, 
-      label: option.label, 
-      rank: newRank 
-    }]);
+  // Filter out already selected options
+  const availableOptions = allOptions.filter((option) => !isSelected(option.value));
+
+  // Adds a class at the end of the ranked selection; a class already there is left as is.
+  const addValue = (value: string) => {
+    if (!value || isSelected(value)) return;
+    const option = allOptions.find((opt) => opt.value === value);
+    if (!option) return;
+    setSelectedOptions((prev) => [...prev, { value: option.value, label: option.label, rank: prev.length + 1 }]);
+  };
+
+  const handleAdd = () => {
+    addValue(availableValue);
     setAvailableValue('');
   };
 
@@ -666,6 +693,17 @@ function MultiChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context
           {t("multiChoice.instructions")}
         </p>
       </div>
+
+      <SuggestionRow
+        suggestions={stepSuggestions}
+        options={allOptions}
+        optionText={(option) => option.label}
+        tree={tree}
+        isSelected={isSelected}
+        onPick={addValue}
+        t={t}
+      />
+
       {/* Add new option */}
       <div className="space-y-2">
         <Label>{t("multiChoice.addLabel")}</Label>
@@ -683,7 +721,7 @@ function MultiChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context
               } />
             </SelectTrigger>
             <SelectContent>
-              {availableOptions.map((option: any) => (
+              {availableOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
