@@ -141,4 +141,61 @@ describe('Choice steps with class hierarchy rules', () => {
       { value: 'Other', label: 'Other', keepsParent: false },
     ]);
   });
+
+    it('offers the expert class on its parent, selects it on click, and sends the class name', () => {
+    const onEvent = vi.fn();
+    const machineWithClass = { config: { states: { select_crystal_class: { meta: classStep } } } };
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <WorkflowStateRenderer
+          state={{ value: 'select_crystal_class', context: { data: {}, dataSources } }}
+          machine={machineWithClass}
+          onEvent={onEvent}
+          projectId="project-1"
+          dataFileId="file-1"
+          userId="user-1"
+          imageClasses={{
+            expert: 'Simple Plate',
+            suggestions: [
+              { name: 'Simple Plate', expert: true, ml: null },
+              // Hidden by the filter (expert is irregular): not offered.
+              { name: 'Hexagon', expert: false, ml: { rank: 1, confidence: 0.71 } },
+            ],
+          }}
+        />
+      </NextIntlClientProvider>
+    );
+
+    expect(screen.getByText('Suggested')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Model 71%/ })).not.toBeInTheDocument();
+
+    const button = screen.getByRole('button', { name: '1.7 Singular Irregular — Expert: 1.7.1 Simple Plate' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(onEvent).not.toHaveBeenCalled(); // selecting does not continue
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onEvent).toHaveBeenCalledWith('NEXT', 'Singular Irregular');
+  });
+
+  it('shows no suggestion row when nothing matches', () => {
+    const machineWithClass = { config: { states: { select_crystal_class: { meta: classStep } } } };
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <WorkflowStateRenderer
+          state={{ value: 'select_crystal_class', context: { data: {}, dataSources } }}
+          machine={machineWithClass}
+          onEvent={() => {}}
+          projectId="project-1"
+          dataFileId="file-1"
+          userId="user-1"
+          imageClasses={{ expert: null, suggestions: [] }}
+        />
+      </NextIntlClientProvider>
+    );
+    expect(screen.queryByText('Suggested')).not.toBeInTheDocument();
+  });
 });

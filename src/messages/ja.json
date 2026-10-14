@@ -558,6 +558,13 @@
       "showAllClasses": "すべてのクラスを表示",
       "keepParent": "{name}（細分類なし）"
     },
+    "suggestions": {
+      "label": "候補",
+      "expert": "専門家",
+      "model": "モデル {percent}%",
+      "expertVia": "専門家: {name}",
+      "modelVia": "モデル {percent}%: {name}"
+    },
     "multiChoice": {
       "addLabel": "クラスを追加",
       "selectedLabel": "選択されたクラス（ランク順）",

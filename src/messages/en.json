@@ -586,6 +586,13 @@
       "showAllClasses": "Show all classes",
       "keepParent": "{name} (no more specific)" 
     },
+    "suggestions": {
+      "label": "Suggested",
+      "expert": "Expert",
+      "model": "Model {percent}%",
+      "expertVia": "Expert: {name}",
+      "modelVia": "Model {percent}%: {name}"
+    },
     "multiChoice": {
       "addLabel": "Add a class",
       "selectedLabel": "Selected classes (ordered by rank)",

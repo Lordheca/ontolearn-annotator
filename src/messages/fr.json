@@ -537,6 +537,13 @@
       "showAllClasses": "Afficher toutes les classes",
       "keepParent": "{name} (sans précision)"
     },
+    "suggestions": {
+      "label": "Suggestions",
+      "expert": "Expert",
+      "model": "Modèle {percent} %",
+      "expertVia": "Expert : {name}",
+      "modelVia": "Modèle {percent} % : {name}"
+    },
     "multiChoice": {
       "addLabel": "Ajouter une classe",
       "selectedLabel": "Classes sélectionnées (ordonnées par rang)",

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { toClassTree, type ClassRow } from "../class-hierarchy";
-import { selectClassOptions, ClassNode } from "../class-hierarchy";
+import { selectClassOptions, ClassNode, suggestionsForStep } from "../class-hierarchy";
 
 // A slice of classes.csv, given out of order on purpose (the route reads them by name).
 const rows: ClassRow[] = [
@@ -110,5 +110,70 @@ describe("selectClassOptions", () => {
 
   it("without rules: every class", () => {
     expect(selectClassOptions(tree, {}, { expertClass: "Hexagon", data: {} }).names).toHaveLength(tree.length);
+  });
+});
+
+describe("suggestionsForStep", () => {
+  const tree: ClassNode[] = [
+    { name: "Hexagon", code: "1.2", parent: null, hasChildren: false },
+    { name: "Singular Irregular", code: "1.7", parent: null, hasChildren: true },
+    { name: "Simple Plate", code: "1.7.1", parent: "Singular Irregular", hasChildren: false },
+    { name: "Deficient Hexagonal", code: "1.7.3", parent: "Singular Irregular", hasChildren: false },
+    { name: "Multiple Irregulars", code: "2.4", parent: null, hasChildren: true },
+  ];
+  const expert = (name: string) => ({ name, expert: true, ml: null });
+  const model = (name: string, rank: number, confidence: number) => ({
+    name,
+    expert: false,
+    ml: { rank, confidence },
+  });
+
+  it("offers suggestions that are options, expert first", () => {
+    expect(
+      suggestionsForStep([expert("Hexagon"), model("Singular Irregular", 1, 0.7)], ["Hexagon", "Singular Irregular"], tree)
+    ).toEqual([
+      { value: "Hexagon", sources: [{ by: "expert", confidence: null, via: null }] },
+      { value: "Singular Irregular", sources: [{ by: "model", confidence: 0.7, via: null }] },
+    ]);
+  });
+
+  it("offers a child through its parent, and merges sources that land on the same option", () => {
+    const result = suggestionsForStep(
+      [expert("Deficient Hexagonal"), model("Simple Plate", 1, 0.64)],
+      ["Singular Irregular", "Multiple Irregulars"],
+      tree
+    );
+    expect(result).toEqual([
+      {
+        value: "Singular Irregular",
+        sources: [
+          { by: "expert", confidence: null, via: "Deficient Hexagonal" },
+          { by: "model", confidence: 0.64, via: "Simple Plate" },
+        ],
+      },
+    ]);
+  });
+
+  it("marks a class given by both sources with both", () => {
+    const both = { name: "Hexagon", expert: true, ml: { rank: 2, confidence: 0.3 } };
+    expect(suggestionsForStep([both], ["Hexagon"], tree)).toEqual([
+      {
+        value: "Hexagon",
+        sources: [
+          { by: "expert", confidence: null, via: null },
+          { by: "model", confidence: 0.3, via: null },
+        ],
+      },
+    ]);
+  });
+
+  it("drops suggestions that are neither an option nor the child of one", () => {
+    expect(suggestionsForStep([model("Hexagon", 1, 0.9)], ["Singular Irregular"], tree)).toEqual([]);
+    expect(suggestionsForStep([model("No crystal", 1, 0.9)], ["Hexagon"], tree)).toEqual([]);
+  });
+
+  it("without a tree, only exact matches", () => {
+    expect(suggestionsForStep([expert("Simple Plate")], ["Singular Irregular"], [])).toEqual([]);
+    expect(suggestionsForStep([expert("Simple Plate")], ["Simple Plate"], [])).toHaveLength(1);
   });
 });

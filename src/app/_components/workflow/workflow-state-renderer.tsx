@@ -18,9 +18,11 @@ import {
 import type { ImageClasses } from '@/lib/annotations';
 import {
   selectClassOptions,
+  suggestionsForStep,
   usesClassHierarchy,
   type ClassHierarchyRules,
   type ClassNode,
+  type SuggestionSource,
 } from '@/lib/class-hierarchy';
 
 // Annotorious/OpenSeadragon rely on browser globals; load client-side only
@@ -121,6 +123,15 @@ const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
 
 export type ChoiceOption = { value: string; label: string; keepsParent?: boolean };
 
+/** The class tree of a step's source; empty when the source is a plain list of names. */
+function classTreeOf(meta: any, context: any): ClassNode[] {
+  const sourceData = meta.options?.source ? context?.dataSources?.[meta.options.source] : undefined;
+  const data = sourceData?.type === 'static' && Array.isArray(sourceData.data) ? sourceData.data : [];
+  return data.filter(
+    (item: any) => item && typeof item === 'object' && typeof item.name === 'string' && 'parent' in item
+  );
+}
+
 /**
  * The options of a choice step. A step with class hierarchy rules (level, filterByExpert,
  * childrenOf, includeParent) reads a class tree and is filtered by the image's expert
@@ -140,9 +151,7 @@ export function resolveChoiceOptions(
   };
 
   if (usesClassHierarchy(rules)) {
-    const sourceData = meta.options?.source ? context?.dataSources?.[meta.options.source] : undefined;
-    const tree: ClassNode[] =
-      sourceData?.type === 'static' && Array.isArray(sourceData.data) ? sourceData.data : [];
+    const tree = classTreeOf(meta, context);
     const step = selectClassOptions(tree, rules, {
       expertClass: imageClasses.expert,
       data: context?.data,
@@ -481,6 +490,33 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
 
   const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
 
+  const tree = classTreeOf(meta, context);
+  const stepSuggestions = suggestionsForStep(
+    imageClasses.suggestions,
+    options.map((o: ChoiceOption) => o.value),
+    tree
+  );
+
+  // Same text as in the dropdown ("1.7 Singular Irregular (no more specific)").
+  const optionText = (value: string) => {
+    const option = options.find((o: ChoiceOption) => o.value === value);
+    if (!option) return value;
+    return option.keepsParent ? t("choice.keepParent", { name: option.label }) : option.label;
+  };
+  const classText = (name: string) => {
+    const code = tree.find((c) => c.name === name)?.code;
+    return code ? `${code} ${name}` : name;
+  };
+  const sourceText = (source: SuggestionSource) => {
+    const percent = Math.round((source.confidence ?? 0) * 100);
+    if (source.by === 'expert') {
+      return source.via ? t("suggestions.expertVia", { name: classText(source.via) }) : t("suggestions.expert");
+    }
+    return source.via
+      ? t("suggestions.modelVia", { percent, name: classText(source.via) })
+      : t("suggestions.model", { percent });
+  };
+
   const handleSubmit = () => {
     // Send ONLY the raw value - the compiler will handle nesting via storeAs
     onEvent('NEXT', selectedValue);
@@ -494,6 +530,26 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
           <p className="text-sm text-gray-600 mt-1">{meta.prompt}</p>
         )}
       </div>
+
+      {stepSuggestions.length > 0 && (
+        <div className="space-y-2">
+          <Label>{t("suggestions.label")}</Label>
+          <div className="flex flex-wrap gap-2">
+            {stepSuggestions.map((suggestion) => (
+              <Button
+                key={suggestion.value}
+                type="button"
+                variant={selectedValue === suggestion.value ? 'default' : 'outline'}
+                aria-pressed={selectedValue === suggestion.value}
+                className="h-auto whitespace-normal text-left"
+                onClick={() => setSelectedValue(suggestion.value)}
+              >
+                {`${optionText(suggestion.value)} — ${suggestion.sources.map(sourceText).join(' · ')}`}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label>{t("choice.selectLabel")}</Label>
@@ -610,7 +666,6 @@ function MultiChoiceRenderer({ meta, context, onEvent, t }: { meta: any; context
           {t("multiChoice.instructions")}
         </p>
       </div>
-
       {/* Add new option */}
       <div className="space-y-2">
         <Label>{t("multiChoice.addLabel")}</Label>

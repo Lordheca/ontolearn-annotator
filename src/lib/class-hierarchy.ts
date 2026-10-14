@@ -1,6 +1,7 @@
 // The class hierarchy as the Annotator's class steps need it. Pure: no Prisma, so it
 // can be used by API routes and client components alike.
 import { sortByPosition } from "@/lib/class-types-order";
+import type { ClassSuggestion } from "./annotations";
 
 /** One class in `GET /api/projects/[slug]/classes?format=tree`. */
 export type ClassNode = {
@@ -117,4 +118,57 @@ export function selectClassOptions(
 
   const names = candidates.filter((c) => c.hasChildren === group.hasChildren).map((c) => c.name);
   return { names, keptParent: null, filtered: names.length < candidates.length };
+}
+
+export type SuggestionSource = {
+  by: "expert" | "model";
+  /** Model confidence (0..1); null for the expert. */
+  confidence: number | null;
+  /** The exact suggested class when it is offered through its parent, else null. */
+  via: string | null;
+};
+
+/** One suggestion button: the option it selects and every source that points to it. */
+export type StepSuggestion = { value: string; sources: SuggestionSource[] };
+
+/**
+ * The suggestions a step can offer. A suggested class is offered if it is one of the
+ * step's options, or else through its parent if the parent is (an irregular child in
+ * the class step). Suggestions that land on the same option make one entry. Order:
+ * as given (expert first, then the model's labels by rank).
+ */
+export function suggestionsForStep(
+  suggestions: ClassSuggestion[],
+  optionValues: string[],
+  tree: ClassNode[]
+): StepSuggestion[] {
+  const offered = new Set(optionValues);
+  const parentOf = new Map(tree.map((c) => [c.name, c.parent]));
+  const result: StepSuggestion[] = [];
+
+  for (const suggestion of suggestions) {
+    let value: string | null = null;
+    let via: string | null = null;
+
+    if (offered.has(suggestion.name)) {
+      value = suggestion.name;
+    } else {
+      const parent = parentOf.get(suggestion.name);
+      if (parent && offered.has(parent)) {
+        value = parent;
+        via = suggestion.name;
+      }
+    }
+    if (!value) continue;
+
+    let entry = result.find((r) => r.value === value);
+    if (!entry) {
+      entry = { value, sources: [] };
+      result.push(entry);
+    }
+    if (suggestion.expert) entry.sources.push({ by: "expert", confidence: null, via });
+    if (suggestion.ml) entry.sources.push({ by: "model", confidence: suggestion.ml.confidence, via });
+  }
+
+  return result;
 }
