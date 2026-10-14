@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import type { Annotation as PrismaAnnotation } from '@prisma/client';
 import { auth } from '@/server/auth';
 import { PermissionDeniedError, requireWrite } from '@/lib/abac-guards';
+import { keepLatestAnswers } from '@/lib/workflow-answers';
 
 interface WorkflowAnnotation {
     id: string;
@@ -164,7 +165,9 @@ export async function POST(request: NextRequest) {
             let rankCounter = 1;
             let qualityValue: string | null = null;
 
-            for (const ann of group.annotations) {
+            // A refinement step rewrites the field of the step before it (crystal class,
+            // then the more specific class): only the latest answer is saved.
+            for (const ann of keepLatestAnswers(group.annotations)) {
                 if (ann.type === 'choice' || ann.type === 'multi_choice') {
                     const q = extractQualityFromPayload(ann.payload);
                     if (q) {

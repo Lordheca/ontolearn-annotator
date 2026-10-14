@@ -1,6 +1,6 @@
 metadata:
   id: water_crystal_annotation_v1
-  version: 1.0.1
+  version: 1.1.0
   name: Water Crystal Annotation
   description: Scientific workflow for annotating water crystals
   author: NII Research Team
@@ -13,14 +13,14 @@ dataSources:
         url: ${imageUrl}
         name: Water Crystal Sample
 
-  crystal_classes:
+  # Every class except "No crystal", with its parent and whether it has children.
+  class_tree:
     type: fetch
-    endpoint: /api/projects/{slug}/classes?exclude=No crystal
+    endpoint: /api/projects/{slug}/classes?format=tree&exclude=No crystal
 
   sub_crystal_classes:
     type: fetch
     endpoint: /api/projects/{slug}/classes?exclude=Multiple Irregulars,Singular Irregular,No crystal
-
 
   quality_levels:
     type: static
@@ -46,23 +46,41 @@ workflow:
       transitions:
         - target: select_crystal_class
 
-    # 2. Crystal class selection
+    # 2. Crystal class: top-level classes of the expert category's group
+    #    (regular classes, or the two irregular groups). "Show all classes" lifts the filter.
     - id: select_crystal_class
       type: choice
       name: Crystal class
       prompt: Select crystal class
       options:
-        source: crystal_classes
+        source: class_tree
+        level: top
+        filterByExpert: true
       storeAs: crystal.class
 
       transitions:
-        - target: ask_subsections
+        - target: refine_crystal_class
           when: data.crystal.class == "Singular Irregular" || data.crystal.class == "Multiple Irregulars"
 
         - target: quality_assessment
           when: data.crystal.class != "Singular Irregular" && data.crystal.class != "Multiple Irregulars"
 
-    # 3. Ask for sub-sections (irregular only)
+    # 3. Irregular only: a more specific class, or keep the group.
+    #    Same storeAs: the refined answer replaces the group (only the most specific class is saved).
+    - id: refine_crystal_class
+      type: choice
+      name: Irregular type
+      prompt: Choose a more specific class, or keep the group
+      options:
+        source: class_tree
+        childrenOf: crystal.class
+        includeParent: true
+      storeAs: crystal.class
+
+      transitions:
+        - target: ask_subsections
+
+    # 4. Ask for sub-sections (irregular only)
     - id: ask_subsections
       type: yes_no
       name: Sub-sections
@@ -71,7 +89,7 @@ workflow:
       yesTarget: subsection_loop
       noTarget: ask_more_crystals
 
-    # 4. Sub-section loop
+    # 5. Sub-section loop
     - id: subsection_loop
       type: loop
       name: Sub-section annotation
@@ -102,7 +120,7 @@ workflow:
       transitions:
         - target: ask_more_crystals
 
-    # 5. Quality assessment (non-irregular)
+    # 6. Quality assessment (non-irregular)
     - id: quality_assessment
       type: choice
       name: Crystal quality
@@ -114,7 +132,7 @@ workflow:
       transitions:
         - target: ask_more_crystals
 
-    # 6. More crystals loop
+    # 7. More crystals loop
     - id: ask_more_crystals
       type: yes_no
       name: More crystals
@@ -123,7 +141,7 @@ workflow:
       yesTarget: select_crystal_area
       noTarget: final
 
-    # 7. End
+    # 8. End
     - id: final
       type: final
       message: Annotation session completed
