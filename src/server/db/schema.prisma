@@ -306,6 +306,7 @@ model DataFile {
   updatedAt   DateTime            @updatedAt
   annotations Annotation[]
   questions   Question[]
+  annotationSession AnnotationSession?
 }
 
 enum ClassTypeStatus {
@@ -385,6 +386,27 @@ model AnnotationType {
   confidence   Float?
 
   @@id([annotationId, classTypeId, rank])
+}
+
+// The annotator's work on one image, kept so the Annotator can reopen it
+// (ticket 7c). One row per image, shared by everyone who can annotate it:
+// Annotation rows lose the yes/no answers and the order of the steps, so the
+// workflow state cannot be rebuilt from them.
+model AnnotationSession {
+  id              String   @id @default(cuid())
+  dataFile        DataFile @relation(fields: [dataFileId], references: [id], onDelete: Cascade)
+  dataFileId      String   @unique
+  // Workflow that produced the trace, from the YAML metadata (id / version).
+  workflowId      String
+  workflowVersion String
+  // The ordered steps as the Annotator recorded them: enough to replay the workflow.
+  trace           Json
+  // Last person who saved.
+  userId          String
+  createdAt       DateTime @default(now())
+  // Sent back by the client on save; a different value means someone else saved
+  // in the meantime (409).
+  updatedAt       DateTime @updatedAt
 }
 
 enum QuestionStatus {
