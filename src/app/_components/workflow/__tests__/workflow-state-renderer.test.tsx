@@ -75,8 +75,8 @@ describe('Choice steps with class hierarchy rules', () => {
     const context = { data: {}, dataSources };
     expect(resolveChoiceOptions(classStep, context, classes('Hexagon'), false)).toEqual({
       options: [
-        { value: 'Hexagon', label: 'Hexagon', keepsParent: false },
-        { value: 'Combination', label: 'Combination', keepsParent: false },
+        { value: 'Hexagon', label: '1.2 Hexagon', keepsParent: false },
+        { value: 'Combination', label: '2.1 Combination', keepsParent: false },
       ],
       filtered: true,
     });
@@ -91,8 +91,8 @@ describe('Choice steps with class hierarchy rules', () => {
   it('lists the parent first in the refinement step, marked as kept', () => {
     const context = { data: { crystal: { class: 'Singular Irregular' } }, dataSources };
     expect(resolveChoiceOptions(refineStep, context, classes(null), false).options).toEqual([
-      { value: 'Singular Irregular', label: 'Singular Irregular', keepsParent: true },
-      { value: 'Simple Plate', label: 'Simple Plate', keepsParent: false },
+      { value: 'Singular Irregular', label: '1.7 Singular Irregular', keepsParent: true },
+      { value: 'Simple Plate', label: '1.7.1 Simple Plate', keepsParent: false },
     ]);
   });
 
@@ -132,5 +132,13 @@ describe('Choice steps with class hierarchy rules', () => {
     renderWith(classes('Hexagon'));
     fireEvent.click(screen.getByRole('button', { name: 'Show all classes' }));
     expect(screen.queryByRole('button', { name: 'Show all classes' })).not.toBeInTheDocument();
+  });
+
+  it('shows the name alone for a class without a code', () => {
+    const handTyped: ClassNode[] = [{ name: 'Other', code: null, parent: null, hasChildren: false }];
+    const context = { data: {}, dataSources: { class_tree: { type: 'static', data: handTyped } } };
+    expect(resolveChoiceOptions(classStep, context, classes(null), false).options).toEqual([
+      { value: 'Other', label: 'Other', keepsParent: false },
+    ]);
   });
 });

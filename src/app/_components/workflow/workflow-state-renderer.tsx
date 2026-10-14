@@ -148,8 +148,14 @@ export function resolveChoiceOptions(
       data: context?.data,
       showAll,
     });
+    // Shown as "1.1 Microparticle"; the stored value stays the class name.
+    const codeOf = new Map(tree.map((c) => [c.name, c.code]));
+    const labelOf = (name: string) => {
+      const code = codeOf.get(name);
+      return code ? `${code} ${name}` : name;
+    };
     return {
-      options: step.names.map((name) => ({ value: name, label: name, keepsParent: name === step.keptParent })),
+      options: step.names.map((name) => ({ value: name, label: labelOf(name), keepsParent: name === step.keptParent })),
       filtered: step.filtered,
     };
   }
