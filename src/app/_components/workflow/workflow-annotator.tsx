@@ -40,12 +40,18 @@ interface WorkflowAnnotatorProps {
    * on save: if someone saved the image in the meantime, the save is refused (409).
    */
   sessionUpdatedAt?: string | null;
+  /**
+   * The event log of the image's saved session. When given, it is replayed on mount:
+   * the Annotator opens on the step after the last saved one (the final step, with Save).
+   */
+  initialEvents?: LoggedEvent[];
 }
 
 // One shared value, so a missing prop does not create a new object on every render.
 const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
+const NO_EVENTS: LoggedEvent[] = [];
 
-export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null }: WorkflowAnnotatorProps) {
+export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS }: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
   const [actor, setActor] = useState<Actor<AnyStateMachine> | null>(null);
@@ -103,8 +109,15 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       });
       
       const { machine } = compileWorkflowToMachine(workflowWithData);
-      const { actor: newActor } = replayEvents(machine, workflowWithData, []);
-      attachActor(newActor, machine);
+
+      // A saved image reopens where it was left: its log is replayed into the machine.
+      const result = replayEvents(machine, workflowWithData, initialEvents);
+      if (result.stoppedAt !== null) {
+        console.warn('[Workflow] Saved steps restored up to', result.stoppedAt, 'of', initialEvents.length);
+      }
+      attachActor(result.actor, machine);
+      setAnnotations(result.applied);
+      setHistory(result.history);
       
     } catch (err) {
       console.error('[Workflow] Error:', err);

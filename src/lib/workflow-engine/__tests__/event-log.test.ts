@@ -13,6 +13,7 @@ import {
   activeStateOf,
   captureHistoryStep,
   createLoggedEvent,
+  eventsFromTrace,
   LOOP_CHECK_STATE,
   loopIteration,
   replayEvents,
@@ -226,5 +227,30 @@ describe('going back (withoutLastStep + replay)', () => {
   it('back to the start leaves an empty log', () => {
     expect(withoutLastStep(workflow, log.slice(0, 1))).toEqual([]);
     expect(withoutLastStep(workflow, [])).toEqual([]);
+  });
+});
+
+describe('reopening a saved image (eventsFromTrace + replay)', () => {
+  const { log } = recordLive();
+
+  it('replays a trace that went through the database (JSON) to the final step', () => {
+    // What POST /api/workflow/save stores and the page reads back.
+    const stored = JSON.parse(JSON.stringify({ format: 1, events: log }));
+    const events = eventsFromTrace(stored);
+
+    expect(events).not.toBeNull();
+    const result = replayEvents(compile(), workflow, events!);
+    expect(result.stoppedAt).toBeNull();
+    expect(result.actor.getSnapshot().value).toBe('final');
+    expect(result.history.steps).toHaveLength(SESSION.length - 2);
+  });
+
+  it('rejects what is not a format-1 trace', () => {
+    expect(eventsFromTrace(null)).toBeNull();
+    expect(eventsFromTrace({})).toBeNull();
+    expect(eventsFromTrace({ format: 2, events: [] })).toBeNull();
+    expect(eventsFromTrace({ format: 1, events: 'x' })).toBeNull();
+    expect(eventsFromTrace({ format: 1, events: [{ stateId: 'a', type: 'task' }] })).toBeNull();
+    expect(eventsFromTrace({ format: 1, events: [] })).toEqual([]);
   });
 });

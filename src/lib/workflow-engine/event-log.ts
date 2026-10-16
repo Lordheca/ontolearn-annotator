@@ -33,6 +33,31 @@ export interface LoggedEvent {
   iteration?: number;
 }
 
+/** Shape of AnnotationSession.trace (format 1). */
+export interface StoredTrace {
+  format: 1;
+  events: LoggedEvent[];
+}
+
+/**
+ * The events of a stored trace, or null if it is not one this code can read (an
+ * unknown format, a malformed value). The caller then treats the image as having no
+ * replayable session.
+ */
+export function eventsFromTrace(trace: unknown): LoggedEvent[] | null {
+  if (!trace || typeof trace !== 'object') return null;
+  const { format, events } = trace as { format?: unknown; events?: unknown };
+  if (format !== 1 || !Array.isArray(events)) return null;
+  const valid = events.every(
+    (e) =>
+      e &&
+      typeof e === 'object' &&
+      typeof (e as LoggedEvent).stateId === 'string' &&
+      ['area', 'choice', 'multi_choice', 'yes_no'].includes((e as LoggedEvent).type)
+  );
+  return valid ? (events as LoggedEvent[]) : null;
+}
+
 export interface MachineEvent {
   type: string;
   data?: unknown;
