@@ -8,6 +8,7 @@ import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
+import { buildAoiPreviews } from "@/lib/aoi-preview";
 
 // Use Prisma's actual return type structure
 type DataFile = {
@@ -429,72 +430,14 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end gap-2">
-                        {!annotated && (
-                          <Link href={`/projects/${slug}/annotations/${df.id}`}>
-                            <Button size="sm" variant="default">
-                              {t("actions.annotate")}
-                            </Button>
-                          </Link>
-                        )}
+                        {/* An annotated image reopens in the Annotator to be edited (ticket 7c). */}
+                        <Link href={`/projects/${slug}/annotations/${df.id}`}>
+                          <Button size="sm" variant={annotated ? "outline" : "default"}>
+                            {annotated ? t("actions.edit") : t("actions.annotate")}
+                          </Button>
+                        </Link>
                         {annotated && (() => {
-                          // Build AOIs from unique AreaOfInterest ids
-                          type NormalizedAoi = {
-                            type: "polygon" | "rectangle";
-                            coordinates: any;
-                            meta?: {
-                              id?: string;
-                              annotations?: Array<{
-                                author?: string;
-                                userId?: string | null;
-                                confidence?: number | null;
-                                quality?: string | null;
-                                createdAt?: string | Date;
-                                classes?: Array<{ value: string; label?: string; rank: number }>;
-                              }>;
-                            };
-                          };
-
-                          const aoiMap = new Map<string, NormalizedAoi>();
-
-                          // First pass: create AOI entries
-                          for (const ann of df.annotations) {
-                            const aoi = ann.areaOfInterest as any;
-                            if (!aoi?.area || !aoi?.id) continue;
-                            if (!aoiMap.has(aoi.id)) {
-                              const area = aoi.area as any;
-                              const normalized: NormalizedAoi = Array.isArray(area)
-                                ? { type: "polygon", coordinates: area, meta: { id: aoi.id, annotations: [] } }
-                                : { type: "rectangle", coordinates: area, meta: { id: aoi.id, annotations: [] } };
-                              aoiMap.set(aoi.id, normalized);
-                            }
-                          }
-
-                          // Second pass: attach annotation info
-                          for (const ann of df.annotations) {
-                            const aoi = ann.areaOfInterest as any;
-                            if (!aoi?.id) continue;
-                            const entry = aoiMap.get(aoi.id);
-                            if (!entry) continue;
-                            const classes = (ann.annotationTypes || []).map((at) => {
-                              const ct: any = at.classType;
-                              const value = ct?.value ?? ct?.name ?? String(ct?.id ?? "");
-                              return {
-                                value,
-                                label: ct?.name ?? ct?.label ?? undefined,
-                                rank: at.rank,
-                              };
-                            });
-                            entry.meta!.annotations!.push({
-                              author: ann.author,
-                              userId: ann.userId,
-                              confidence: ann.confidence,
-                              quality: ann.quality,
-                              createdAt: ann.createdAt as any,
-                              classes,
-                            });
-                          }
-
-                          const aois = Array.from(aoiMap.values());
+                          const aois = buildAoiPreviews(df.annotations);
                           return (
                             <AoiPreviewModal
                               trigger={

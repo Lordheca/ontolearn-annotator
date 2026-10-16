@@ -523,6 +523,7 @@
     },
     "actions": {
       "annotate": "Annotate",
+      "edit": "Edit",
       "view": "View"
     },
     "modal": {

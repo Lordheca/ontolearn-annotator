@@ -474,6 +474,7 @@
     },
     "actions": {
       "annotate": "Annoter",
+      "edit": "Modifier",
       "view": "Voir"
     },
     "modal": {

@@ -495,6 +495,7 @@
     },
     "actions": {
       "annotate": "アノテート",
+      "edit": "編集",
       "view": "表示"
     },
     "modal": {

@@ -1,13 +1,14 @@
 import prisma from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import { WorkflowAnnotator } from "@/app/_components/workflow/workflow-annotator";
-import Link from "next/link";
 import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
 import { fetchProject } from "@/services/projects";
 import { summarizeCategories,toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
+import { buildAoiPreviews } from "@/lib/aoi-preview";
+import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
@@ -27,6 +28,11 @@ async function fetchAnnotations(projectId: string, dataFileId: string) {
       dataFileId,
       author: "USER",
       dataFile: { source: { projectId } },
+    },
+    // Regions and classes, for the read-only view of an image annotated before ticket 7c.
+    include: {
+      areaOfInterest: true,
+      annotationTypes: { include: { classType: true }, orderBy: { rank: "asc" } },
     },
   });
 }
@@ -102,9 +108,13 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   const savedEvents = annotationSession ? eventsFromTrace(annotationSession.trace) : null;
 
   // An image with a saved session reopens in the Annotator. One annotated before ticket 7c
-  // has USER annotations but no session to replay: it keeps the notice (step 7 adds
-  // "Annotate again").
+  // has USER annotations but no session to replay: it is shown read-only and can be
+  // annotated again from the start (decision 4).
   const isLegacyAnnotation = annotations.length > 0 && !savedEvents;
+  const lastAnnotated = annotations.reduce<Date | null>(
+    (latest, a) => (!latest || a.createdAt > latest ? a.createdAt : latest),
+    null
+  );
 
   // Fetch workflow configuration from database
   const workflowYaml = await fetchWorkflowConfig(project.id);
@@ -125,14 +135,24 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
 
           <div className="flex-1 min-w-0">
       {isLegacyAnnotation ? (
-        <div className="mb-4 p-4 bg-yellow-100 border-l-4 border-yellow-500">
-          <p className="text-yellow-800">
-            Note: This data file has existing annotations. You can review in the annotation page.
-          </p>
-          <Link href={`/projects/${slug}/annotations/`} className="text-blue-600 underline">
-            Go to Annotation Page
-          </Link>
-        </div>
+        <LegacyAnnotation
+          imageUrl={`/api/files/${dataFile.id}`}
+          title={dataFile.name}
+          aois={buildAoiPreviews(annotations)}
+          annotationCount={annotations.length}
+          lastAnnotated={lastAnnotated}
+        >
+          {/* Starts empty; its first save replaces the old USER annotations (no session to check). */}
+          <WorkflowAnnotator
+            projectId={project.id}
+            projectSlug={slug}
+            dataFileId={dataFileId}
+            userId={userId}
+            imageUrl={`/api/files/${dataFile.id}`}
+            workflowYaml={workflowYaml || undefined}
+            imageClasses={toImageClasses(categories)}
+          />
+        </LegacyAnnotation>
       ) : (
       <>
       {annotationSession && savedEvents && (
