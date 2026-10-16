@@ -16,9 +16,11 @@ import {
   activeStateOf,
   captureHistoryStep,
   createLoggedEvent,
+  describePartialRestore,
   replayEvents,
   withoutLastStep,
   type LoggedEvent,
+  type PartialRestore,
 } from "@/lib/workflow-engine/event-log";
 import type { WorkflowHistory, WorkflowDefinition } from "@/lib/workflow-engine/types";
 import { WorkflowStateRenderer } from "@/app/_components/workflow/workflow-state-renderer";
@@ -45,13 +47,15 @@ interface WorkflowAnnotatorProps {
    * the Annotator opens on the step after the last saved one (the final step, with Save).
    */
   initialEvents?: LoggedEvent[];
+  /** Workflow version the saved session was recorded with (AnnotationSession.workflowVersion). */
+  savedWorkflowVersion?: string | null;
 }
 
 // One shared value, so a missing prop does not create a new object on every render.
 const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
 const NO_EVENTS: LoggedEvent[] = [];
 
-export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS }: WorkflowAnnotatorProps) {
+export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS, savedWorkflowVersion = null }: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
   const [actor, setActor] = useState<Actor<AnyStateMachine> | null>(null);
@@ -63,6 +67,8 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
   // It is what gets saved, and replaying it rebuilds the workflow (see event-log.ts).
   const [annotations, setAnnotations] = useState<LoggedEvent[]>([]);
   const [workflowDef, setWorkflowDef] = useState<WorkflowDefinition | null>(null);
+  // Set when the saved steps could only be restored in part (never fails silently).
+  const [partialRestore, setPartialRestore] = useState<PartialRestore | null>(null);
   
   // History management: the steps shown on screen, derived from the log.
   const [history, setHistory] = useState<WorkflowHistory>(initializeHistory());
@@ -112,9 +118,8 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
 
       // A saved image reopens where it was left: its log is replayed into the machine.
       const result = replayEvents(machine, workflowWithData, initialEvents);
-      if (result.stoppedAt !== null) {
-        console.warn('[Workflow] Saved steps restored up to', result.stoppedAt, 'of', initialEvents.length);
-      }
+      setPartialRestore(describePartialRestore(result, savedWorkflowVersion, workflow.metadata.version));
+
       attachActor(result.actor, machine);
       setAnnotations(result.applied);
       setHistory(result.history);
@@ -274,6 +279,17 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
         </div>
       )}
 
+      {partialRestore && (
+        <div className="p-3 bg-amber-50 border-l-4 border-amber-500 text-sm text-amber-900" role="status">
+          {partialRestore.cause === "version"
+            ? "This annotation was made with an earlier version of the workflow."
+            : "Part of this saved annotation no longer matches the current list of classes."}{" "}
+          {partialRestore.lastStepName
+            ? `The steps up to "${partialRestore.lastStepName}" were restored; continue from there.`
+            : "None of its steps could be restored; start again from the first step."}
+        </div>
+      )}
+      
       {currentState && context && (
         <div className="space-y-4">
           {/* History Navigation Bar */}

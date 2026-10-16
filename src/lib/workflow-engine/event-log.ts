@@ -240,6 +240,72 @@ export function withoutLastStep(workflow: WorkflowDefinition, events: LoggedEven
   return [];
 }
 
+/**
+ * The values a choice step accepts: its static `values`, or the items of its data source
+ * once loadDataSources has run (for the class steps, every ACTIVE class of the project,
+ * whatever filter the screen applies). Null when they cannot be known, for example a
+ * fetch source that was not loaded: the check is then skipped.
+ */
+export function choiceValuesOf(workflow: WorkflowDefinition, meta: WorkflowState | undefined): Set<string> | null {
+  const options = (meta as { options?: { values?: unknown; source?: unknown } } | undefined)?.options;
+  if (!options) return null;
+
+  const valueOf = (item: any): string | undefined => {
+    if (typeof item === 'string') return item;
+    if (typeof item?.name === 'string' && 'parent' in item) return item.name; // class tree node
+    const value = item?.value ?? item?.id;
+    return typeof value === 'string' ? value : undefined;
+  };
+  const collect = (items: unknown[]) =>
+    new Set(items.map(valueOf).filter((v): v is string => v !== undefined));
+
+  if (Array.isArray(options.values)) {
+    return collect(options.values);
+  }
+  if (typeof options.source === 'string') {
+    const source = workflow.dataSources?.[options.source] as { type?: string; data?: unknown } | undefined;
+    if (source?.type === 'static' && Array.isArray(source.data)) {
+      return collect(source.data);
+    }
+  }
+  return null;
+}
+
+/**
+ * Whether a logged choice is still one of the step's options. A class that was renamed
+ * or deactivated since the image was saved is not.
+ */
+export function choiceStillValid(workflow: WorkflowDefinition, event: LoggedEvent): boolean {
+  if (event.type !== 'choice' && event.type !== 'multi_choice') return true;
+  const allowed = choiceValuesOf(workflow, findStateMeta(workflow, event.stateId, event.parentState));
+  if (!allowed) return true;
+  const data = toMachineEvent(workflow, event)?.data;
+  const values = Array.isArray(data) ? data : [data];
+  // An empty multi_choice names no class, so nothing in it can have been removed.
+  return values.every((v) => typeof v === 'string' && allowed.has(v));
+}
+
+/** Why a saved log could not be fully replayed, for the message shown to the annotator. */
+export interface PartialRestore {
+  /** "version": the workflow changed since the save; "options": a saved answer is no longer offered. */
+  cause: 'version' | 'options';
+  /** Name of the last restored step; null when none could be restored. */
+  lastStepName: string | null;
+}
+
+export function describePartialRestore(
+  result: Pick<ReplayResult, 'stoppedAt' | 'history'>,
+  savedWorkflowVersion: string | null | undefined,
+  currentWorkflowVersion: string
+): PartialRestore | null {
+  if (result.stoppedAt === null) return null;
+  const lastStep = result.history.steps[result.history.steps.length - 1];
+  return {
+    cause: savedWorkflowVersion && savedWorkflowVersion !== currentWorkflowVersion ? 'version' : 'options',
+    lastStepName: lastStep ? lastStep.stateName : null,
+  };
+}
+
 export interface ReplayResult {
   /** Started, waiting at the state after the last applied event. */
   actor: Actor<AnyStateMachine>;
@@ -256,7 +322,7 @@ export interface ReplayResult {
  * engine has no delayed or invoked transitions.
  *
  * An event is applied only if the machine is waiting in the state that recorded it and
- * accepts it (guards included). The first one that does not fit - a renamed step, an
+ * accepts it (guards included), and a choice only if its value is still an option. The first one that does not fit - a renamed step, an
  * answer the workflow no longer routes - stops the replay there, so the caller can tell
  * the user how far it got. Nothing is skipped or guessed.
  */
@@ -283,6 +349,7 @@ export function replayEvents(
       active.stateId === event.stateId &&
       active.parentState === event.parentState &&
       machineEvent !== null &&
+      choiceStillValid(workflow, event) &&
       snapshot.can(machineEvent);
 
     if (!fits) {

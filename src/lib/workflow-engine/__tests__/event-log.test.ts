@@ -12,8 +12,11 @@ import { parseWorkflowDefinition } from '../parser';
 import {
   activeStateOf,
   captureHistoryStep,
+  choiceValuesOf,
   createLoggedEvent,
+  describePartialRestore,
   eventsFromTrace,
+  findStateMeta,
   LOOP_CHECK_STATE,
   loopIteration,
   replayEvents,
@@ -252,5 +255,77 @@ describe('reopening a saved image (eventsFromTrace + replay)', () => {
     expect(eventsFromTrace({ format: 1, events: 'x' })).toBeNull();
     expect(eventsFromTrace({ format: 1, events: [{ stateId: 'a', type: 'task' }] })).toBeNull();
     expect(eventsFromTrace({ format: 1, events: [] })).toEqual([]);
+  });
+});
+
+/** The workflow with its class sources loaded, as loadDataSources leaves them. */
+function withActiveClasses(wf: WorkflowDefinition, names: string[]): WorkflowDefinition {
+  const tree = names.map((name) => ({ name, code: null, parent: null, hasChildren: false }));
+  const copy = structuredClone(wf);
+  (copy.dataSources as any).class_tree = { type: 'static', data: tree };
+  (copy.dataSources as any).sub_crystal_classes = { type: 'static', data: tree };
+  return copy;
+}
+
+const ALL_CLASSES = ['Hexagon', 'Dendrite', 'Singular Irregular', 'Multiple Irregulars'];
+
+describe('replay failure (ticket 7c, step 6)', () => {
+  const { log } = recordLive();
+
+  it('replays everything while every saved class is still active', () => {
+    const wf = withActiveClasses(workflow, ALL_CLASSES);
+    const result = replayEvents(compile(wf), wf, log);
+    expect(result.stoppedAt).toBeNull();
+    expect(describePartialRestore(result, '1.1.0', '1.1.0')).toBeNull();
+  });
+
+  it('stops at the first answer that uses a deactivated class', () => {
+    const wf = withActiveClasses(workflow, ALL_CLASSES.filter((c) => c !== 'Dendrite'));
+    const result = replayEvents(compile(wf), wf, log);
+
+    // The second sub-section's classes were ["Dendrite", "Hexagon"].
+    expect(result.stoppedAt).toBe(12);
+    expect(result.applied).toEqual(log.slice(0, 12));
+    expect(result.actor.getSnapshot().value).toEqual({ subsection_loop: 'select_subsection_classes' });
+    expect(describePartialRestore(result, '1.1.0', '1.1.0')).toEqual({
+      cause: 'options',
+      lastStepName: 'Select sub-section area',
+    });
+  });
+
+  it('a new version of the workflow that still fits replays in full', () => {
+    const bumped = loadWorkflow((yaml) => yaml.replace('version: 1.1.0', 'version: 1.2.0'));
+    const result = replayEvents(compile(bumped), bumped, log);
+    expect(result.stoppedAt).toBeNull();
+    expect(describePartialRestore(result, '1.1.0', bumped.metadata.version)).toBeNull();
+  });
+
+  it('a new version that no longer fits names the last restored step', () => {
+    const edited = loadWorkflow((yaml) =>
+      yaml.replace('version: 1.1.0', 'version: 1.2.0').replace(/quality_assessment/g, 'crystal_quality')
+    );
+    const result = replayEvents(compile(edited), edited, log);
+    expect(describePartialRestore(result, '1.1.0', edited.metadata.version)).toEqual({
+      cause: 'version',
+      lastStepName: 'Crystal class',
+    });
+  });
+
+  it('says so when not even the first step could be restored', () => {
+    const edited = loadWorkflow((yaml) =>
+      yaml.replace('version: 1.1.0', 'version: 2.0.0').replace(/select_crystal_area/g, 'draw_crystal')
+    );
+    const result = replayEvents(compile(edited), edited, log);
+    expect(result.stoppedAt).toBe(0);
+    expect(describePartialRestore(result, '1.1.0', '2.0.0')).toEqual({ cause: 'version', lastStepName: null });
+  });
+
+  it('skips the class check when the class list was not loaded', () => {
+    // A fetch source before loadDataSources: nothing to compare with.
+    expect(choiceValuesOf(workflow, findStateMeta(workflow, 'select_crystal_class'))).toBeNull();
+    // Static values are always known.
+    expect(choiceValuesOf(workflow, findStateMeta(workflow, 'quality_assessment'))).toEqual(
+      new Set(['low', 'medium', 'high'])
+    );
   });
 });

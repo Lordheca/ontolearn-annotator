@@ -151,7 +151,9 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
         workflowYaml={workflowYaml || undefined}
         imageClasses={toImageClasses(categories)}
         initialEvents={savedEvents ?? undefined}
-        sessionUpdatedAt={annotationSession && savedEvents ? annotationSession.updatedAt.toISOString() : null}
+        sessionUpdatedAt={annotationSession && savedEvents ? 
+          annotationSession.updatedAt.toISOString() : null}
+        savedWorkflowVersion={annotationSession?.workflowVersion ?? null}
       />
       </>
       )}
