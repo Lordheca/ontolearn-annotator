@@ -8,6 +8,7 @@ import { summarizeCategories,toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
+import { fetchLegendClasses } from "@/lib/class-legend";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -105,6 +106,7 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   }
 
   const categories = summarizeCategories(await fetchSuggestions(project.id, dataFileId));
+  const legendClasses = await fetchLegendClasses(project.id);
   const annotationSession = await fetchAnnotationSession(dataFile.id);
   const savedEvents = annotationSession ? eventsFromTrace(annotationSession.trace) : null;
 
@@ -155,6 +157,7 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
             imageUrl={`/api/files/${dataFile.id}`}
             workflowYaml={workflowYaml || undefined}
             imageClasses={toImageClasses(categories)}
+            classes={legendClasses}
           />
         </LegacyAnnotation>
       ) : (
@@ -177,6 +180,7 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
         imageUrl={`/api/files/${dataFile.id}`} 
         workflowYaml={workflowYaml || undefined}
         imageClasses={toImageClasses(categories)}
+        classes={legendClasses}
         initialEvents={savedEvents ?? undefined}
         sessionUpdatedAt={annotationSession && savedEvents ? 
           annotationSession.updatedAt.toISOString() : null}
