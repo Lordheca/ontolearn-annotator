@@ -5,6 +5,7 @@ import {
   classColor,
   levelStyle,
   regionsFromAnnotations,
+  styleRegions,
   type StyledClass,
 } from "../annotation-style";
 import type { LoggedEvent } from "../workflow-engine/event-log";
@@ -172,5 +173,39 @@ describe("regionsFromAnnotations", () => {
     const regions = regionsFromAnnotations([crystalClass("Hexagon"), area(1)], known);
     expect(regions).toHaveLength(1);
     expect(regions[0].className).toBeNull();
+  });
+});
+
+describe("styleRegions", () => {
+  const region = (className: string | null, level: "crystal" | "subsection" = "crystal") => ({
+    id: "r",
+    coordinates: { x: 0, y: 0, width: 10, height: 10 },
+    level,
+    className,
+  });
+
+  it("labels a class with its code and name, in its colour, solid for a crystal", () => {
+    const [styled] = styleRegions([region("Hexagon")], classes);
+    expect(styled.label).toBe("1.2 Hexagon");
+    expect(styled.color).toBe(CLASS_PALETTE[1]);
+    expect(styled.dash).toBeNull();
+  });
+
+  it("draws a sub-section dashed", () => {
+    const [styled] = styleRegions([region("Hexagon", "subsection")], classes);
+    expect(styled.dash).not.toBeNull();
+  });
+
+  it("gives a region without a class the neutral colour and no label", () => {
+    const [styled] = styleRegions([region(null)], classes);
+    expect(styled.color).toBe(NEUTRAL_COLOR);
+    expect(styled.label).toBeNull();
+  });
+
+  it("labels a class without a code with its name only", () => {
+    const noCodes: StyledClass[] = [{ code: null, name: "Round" }];
+    const [styled] = styleRegions([region("Round")], noCodes);
+    expect(styled.label).toBe("Round");
+    expect(styled.color).toBe(CLASS_PALETTE[0]);
   });
 });

@@ -115,3 +115,26 @@ export function regionsFromAnnotations(
 
   return regions;
 }
+
+export interface StyledRegion extends DrawnRegion {
+  color: string;
+  strokeWidth: number;
+  dash: string | null;
+  /** "1.2 Hexagon"; "Hexagon" for a class without a code; null before the class is chosen. */
+  label: string | null;
+}
+
+/** Colour, line style and label for each region, from the project's class list. */
+export function styleRegions(regions: DrawnRegion[], allClasses: StyledClass[]): StyledRegion[] {
+  return regions.map((region) => {
+    const cls = region.className
+      ? allClasses.find((c) => c.name === region.className) ?? { code: null, name: region.className }
+      : null;
+    return {
+      ...region,
+      color: classColor(cls, allClasses),
+      ...levelStyle(region.level),
+      label: cls ? (cls.code ? `${cls.code} ${cls.name}` : cls.name) : null,
+    };
+  });
+}

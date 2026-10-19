@@ -10,12 +10,16 @@ import BetterPolygon from '@recogito/annotorious-better-polygon';
 import * as Annotorious from '@recogito/annotorious-openseadragon';
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css';
 import OpenSeadragon from 'openseadragon';
+import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
+import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 
 interface ImageSegmentationProps {
   imageUrl: string;
   toolType?: 'rectangle' | 'polygon' | 'both';
   allowMultiple?: boolean;
   onAreaSelected: (coordinates: any) => void;
+  existingRegions?: DrawnRegion[];
+  classes?: StyledClass[];
 }
 
 function isDzi(url: string): boolean {
@@ -66,6 +70,8 @@ export function ImageSegmentation({
   toolType = 'polygon',
   allowMultiple = false,
   onAreaSelected,
+  existingRegions,
+  classes,
 }: ImageSegmentationProps) {
   const t = useTranslations("Workflow.areaSelect");
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -76,6 +82,7 @@ export function ImageSegmentation({
   // Store only raw coordinates (rectangle object or polygon points array)
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);
+  const overlayRef = useRef<RegionOverlay | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || !imageUrl) return;
@@ -86,6 +93,7 @@ export function ImageSegmentation({
       showNavigationControl: false,
     } as any);
 
+    overlayRef.current = attachRegionOverlay(viewerInstance);
     const annotorious = Annotorious(viewerInstance, { disableEditor: true });
     setAnnotate(annotorious);
     BetterPolygon(annotorious);
@@ -160,8 +168,11 @@ export function ImageSegmentation({
     });
 
     return () => {
+      overlayRef.current?.destroy();
+      overlayRef.current = null;
       viewerInstance?.destroy();
     };
+
   }, [imageUrl]);
 
   useEffect(() => {
@@ -174,6 +185,10 @@ export function ImageSegmentation({
       annotate.cancelSelected();
     }
   }, [selectedTool, annotate]);
+
+  useEffect(() => {
+    overlayRef.current?.update(styleRegions(existingRegions ?? [], classes ?? []));
+  }, [existingRegions, classes, annotate]);
 
   const handleConfirm = () => {
     // Get fresh annotations from Annotorious in case they were edited
