@@ -220,6 +220,10 @@ export function captureHistoryStep(
     contextBefore,
     previousStateId
   );
+  // createHistoryStep names a step after Date.now(), so steps rebuilt by a replay (which
+  // is synchronous) all got the same id, and React, which uses it as the key, drew some
+  // twice and dropped others. The logged event's id is unique and stable across replays.
+  step.id = `history-${event.id}`;
   step.timestamp = event.timestamp;
   if (event.parentState) {
     step.loopContext = { parentStateId: event.parentState, iteration: event.iteration ?? 0 };

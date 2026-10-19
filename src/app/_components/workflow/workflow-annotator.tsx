@@ -390,7 +390,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
                 const marginClass = isInLoop ? 'ml-12' : 'ml-0';
                 
                 elements.push(
-                  <div key={step.id} className={marginClass}>
+                  <div key={`${step.id}-${index}`} className={marginClass}>
                     <HistoryStepRenderer
                       step={step}
                       stepNumber={stepCounter}

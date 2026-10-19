@@ -165,6 +165,15 @@ describe('replayEvents', () => {
     expect(history.steps[0].timestamp).toBe(live.log[0].timestamp);
   });
 
+    it('gives every rebuilt step a unique id (the React key), stable across replays', () => {
+    // A replay is synchronous: ids based on Date.now() used to collide, and React drew
+    // some steps twice when an image was reopened.
+    const first = replayEvents(compile(), workflow, live.log).history.steps.map((s) => s.id);
+    const second = replayEvents(compile(), workflow, live.log).history.steps.map((s) => s.id);
+    expect(new Set(first).size).toBe(first.length);
+    expect(second).toEqual(first);
+  });
+
   it('matches the history the live session would build step by step', () => {
     const { history } = replayEvents(compile(), workflow, live.log);
     const actor = createActor(compile());
