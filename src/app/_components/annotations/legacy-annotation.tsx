@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/app/_components/ui/button";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import type { AoiPreview } from "@/lib/aoi-preview";
@@ -22,12 +23,12 @@ interface LegacyAnnotationProps {
  * new annotation replaces the old one; nothing changes until then.
  */
 export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastAnnotated, children }: LegacyAnnotationProps) {
+  const t = useTranslations("Annotations.legacy");
+
   const [annotatingAgain, setAnnotatingAgain] = useState(false);
 
   const startAgain = () => {
-    const confirmed = window.confirm(
-      "This image will be annotated again from the start. When you save, the new annotation replaces the current one. Continue?"
-    );
+    const confirmed = window.confirm(t("confirm"));
     if (confirmed) {
       setAnnotatingAgain(true);
     }
@@ -37,7 +38,7 @@ export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastA
     return (
       <div className="space-y-4">
         <div className="p-3 bg-yellow-50 border-l-4 border-yellow-500 text-sm text-yellow-900">
-          You are annotating this image again. The current annotation is replaced only when you save.
+          {t("annotatingAgain")}
         </div>
         {children}
       </div>
@@ -47,15 +48,14 @@ export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastA
   return (
     <div className="mb-4 p-4 bg-yellow-100 border-l-4 border-yellow-500 space-y-3">
       <p className="text-yellow-800">
-        This image was annotated before annotations could be edited, so its steps cannot be reopened.
-        You can look at the current annotation, or annotate the image again.
+        {t("notice")}
       </p>
       <div className="flex flex-wrap gap-2">
         <AoiPreviewModal
           trigger={
             <Button size="sm" variant="outline">
               <Eye className="w-4 h-4 mr-1" />
-              View current annotation
+              {t("view")}
             </Button>
           }
           imageUrl={imageUrl}
@@ -67,7 +67,7 @@ export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastA
           lastAnnotated={lastAnnotated}
         />
         <Button size="sm" onClick={startAgain}>
-          Annotate again (replaces the current annotation)
+          {t("annotateAgain")}
         </Button>
       </div>
     </div>

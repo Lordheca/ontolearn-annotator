@@ -548,6 +548,13 @@
         "noDetails": "No annotation details available.",
         "noClasses": "No classifications found"
       }
+    },
+    "legacy": {
+      "notice": "This image was annotated before annotations could be edited, so its steps cannot be reopened. You can look at the current annotation, or annotate the image again.",
+      "view": "View current annotation",
+      "annotateAgain": "Annotate again (replaces the current annotation)",
+      "confirm": "This image will be annotated again from the start. When you save, the new annotation replaces the current one. Continue?",
+      "annotatingAgain": "You are annotating this image again. The current annotation is replaced only when you save."
     }
   },
   "Workflow": {
@@ -557,7 +564,8 @@
       "currentStep": "Current Step",
       "stopWorkflow": "Stop Workflow",
       "stepsCompleted": "{count, plural, =0 {No steps completed yet} one {# step completed} other {# steps completed}}",
-      "noStepsYet": "No steps completed yet"
+      "noStepsYet": "No steps completed yet",
+      "goBackConfirm": "Going back will discard all progress after this step. Continue?"
     },
     "history": {
       "stepLabel": "Step {number}",
@@ -620,7 +628,23 @@
     "errors": {
       "noMetadata": "No metadata found for state:",
       "unsupportedType": "Unsupported state type:",
-      "networkError": "Network error: {{message}}"
+      "networkError": "Network error: {message}",
+      "goBackFailed": "Could not go back: {message}"
+    },
+    "editing": {
+      "savedSession": "You are editing a saved annotation. Last saved {date} by {name}. Use \"Previous Step\" to change it, then save again.",
+      "savedSessionNoName": "You are editing a saved annotation. Last saved {date}. Use \"Previous Step\" to change it, then save again."
+    },
+    "restore": {
+      "versionChanged": "This annotation was made with an earlier version of the workflow.",
+      "optionsChanged": "Part of this saved annotation no longer matches the current list of classes.",
+      "restoredUpTo": "The steps up to \"{step}\" were restored; continue from there.",
+      "nothingRestored": "None of its steps could be restored; start again from the first step."
+    },
+    "save": {
+      "saved": "Annotation saved.",
+      "failed": "The annotation could not be saved: {error}",
+      "conflict": "Someone else saved this image after you opened it. Your changes were not saved. Reload the page to see the latest version."
     }
   }
 }

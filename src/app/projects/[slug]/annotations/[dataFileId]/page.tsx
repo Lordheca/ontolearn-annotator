@@ -9,6 +9,7 @@ import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-pane
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
@@ -122,6 +123,9 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   // Use authenticated user's ID
   const userId = session.user.id;
 
+  const t = await getTranslations("Workflow.editing");
+  const format = await getFormatter();
+
   return (
     <div className="p-8 space-y-6">
       <div>
@@ -157,9 +161,12 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
       <>
       {annotationSession && savedEvents && (
         <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm text-blue-900">
-          You are editing a saved annotation. Last saved{" "}
-          {annotationSession.updatedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-          {annotationSession.savedByName ? ` by ${annotationSession.savedByName}` : ""}. Use "Previous step" to change it, then save again.
+          {(() => {
+            const date = format.dateTime(annotationSession.updatedAt, { dateStyle: "medium", timeStyle: "short" });
+            return annotationSession.savedByName
+              ? t("savedSession", { date, name: annotationSession.savedByName })
+              : t("savedSessionNoName", { date });
+          })()}
         </div>
       )}
       <WorkflowAnnotator

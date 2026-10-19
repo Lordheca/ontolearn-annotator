@@ -141,9 +141,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       return;
     }
 
-    const confirmed = window.confirm(
-      'Going back will discard all progress after this step. Continue?'
-    );
+    const confirmed = window.confirm(t("navigation.goBackConfirm"));
     
     if (!confirmed) {
       return;
@@ -176,7 +174,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       
     } catch (err) {
       console.error('[History] Error going back:', err);
-      setError(`Failed to go back: ${err instanceof Error ? err.message : String(err)}`);
+      setError(t("errors.goBackFailed", { message: err instanceof Error ? err.message : String(err) }));
     }
   };
 
@@ -250,16 +248,16 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
 
       if (response.status === 409) {
         // Someone else saved this image after it was opened: nothing was written.
-        alert(result.message);
+        alert(t("save.conflict"));
         return;
       }
 
       if (!response.ok) {
-        alert(`Save failed: ${result.error}`);
+        alert(t("save.field", { error: String(result.error ?? response.status) }));
         return;
       }
 
-      alert(`Annotations saved: ${result.annotationsCreated}`);
+      alert(t("save.saved"));
       
       // Redirect to project annotations page
       setTimeout(() => {
@@ -282,11 +280,10 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       {partialRestore && (
         <div className="p-3 bg-amber-50 border-l-4 border-amber-500 text-sm text-amber-900" role="status">
           {partialRestore.cause === "version"
-            ? "This annotation was made with an earlier version of the workflow."
-            : "Part of this saved annotation no longer matches the current list of classes."}{" "}
+            ? t("restore.versionChanged") : t("restore.optionsChanged")}{" "}
           {partialRestore.lastStepName
-            ? `The steps up to "${partialRestore.lastStepName}" were restored; continue from there.`
-            : "None of its steps could be restored; start again from the first step."}
+            ? t("restore.restoredUpTo", { step: partialRestore.lastStepName })
+            : t("restore.nothingRestored")}
         </div>
       )}
       

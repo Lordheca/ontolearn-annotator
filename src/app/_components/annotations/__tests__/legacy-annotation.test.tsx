@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { LegacyAnnotation } from "../legacy-annotation";
+import { NextIntlClientProvider } from "next-intl";
+import en from "@/messages/en.json";
 
 // The preview dialog is not under test: render only its trigger.
 vi.mock("@/app/_components/annotations/aoi-preview-modal", () => ({
@@ -11,9 +13,11 @@ vi.mock("@/app/_components/annotations/aoi-preview-modal", () => ({
 
 function renderLegacy() {
   return render(
-    <LegacyAnnotation imageUrl="/api/files/x" title="x.jpg" aois={[]} annotationCount={2} lastAnnotated={null}>
-      <div data-testid="annotator">Annotator</div>
-    </LegacyAnnotation>
+    <NextIntlClientProvider locale="en" messages={en}>
+      <LegacyAnnotation imageUrl="/api/files/x" title="x.jpg" aois={[]} annotationCount={2} lastAnnotated={null}>
+        <div data-testid="annotator">Annotator</div>
+      </LegacyAnnotation>
+    </NextIntlClientProvider>
   );
 }
 
