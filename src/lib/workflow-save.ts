@@ -10,6 +10,8 @@ import type { Annotation, AnnotationType } from "@prisma/client";
 import { z } from "zod";
 import type { PrismaTx } from "@/lib/annotations";
 import { keepLatestAnswers } from "@/lib/workflow-answers";
+import { extractClassesFromPayload, groupAnnotationsByContext } from "@/lib/workflow-grouping";
+
 
 /** Version of the stored trace's shape. Bump it if the shape changes. */
 export const TRACE_FORMAT = 1;
@@ -261,72 +263,6 @@ export async function createUserAnnotations(
 
   return created;
 }
-
-type AnnotationGroup = { parentState?: string; annotations: WorkflowEvent[] };
-
-/**
- * Groups the events by annotated item (crystal or sub-section). A new group starts at
- * each area; yes/no answers are navigation and are skipped.
- */
-export function groupAnnotationsByContext(events: WorkflowEvent[]): AnnotationGroup[] {
-  const groups: AnnotationGroup[] = [];
-  let currentGroup: AnnotationGroup | null = null;
-
-  for (const event of events) {
-    if (event.type === "yes_no") {
-      continue;
-    }
-
-    if (event.type === "area") {
-      if (currentGroup && currentGroup.annotations.length > 0) {
-        groups.push(currentGroup);
-      }
-      currentGroup = { parentState: event.parentState, annotations: [event] };
-    } else {
-      // A choice met before the first area is about the image as a whole (a global
-      // classification, an overall rating): it opens an image-level group.
-      if (!currentGroup) {
-        currentGroup = { annotations: [] };
-      }
-      currentGroup.annotations.push(event);
-    }
-  }
-
-  if (currentGroup && currentGroup.annotations.length > 0) {
-    groups.push(currentGroup);
-  }
-
-  return groups;
-}
-
-/**
- * The class names in a payload. The client nests each choice under its own `storeAs`
- * path, so the shape is workflow-specific: walk the payload and keep the leaf values
- * the project declares as ClassTypes. Order matters: multi_choice is ranked.
- */
-function extractClassesFromPayload(payload: unknown, knownClassNames: Set<string>): string[] {
-  const found: string[] = [];
-
-  const visit = (value: unknown) => {
-    if (typeof value === "string") {
-      if (knownClassNames.has(value) && !found.includes(value)) {
-        found.push(value);
-      }
-      return;
-    }
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-      return;
-    }
-    if (value && typeof value === "object") {
-      Object.values(value).forEach(visit);
-    }
-  };
-
-  visit(payload);
-  return found;
-}
-
 /** Quality is stored at payload.crystal.quality. */
 function extractQualityFromPayload(payload: any): string | null {
   if (payload?.crystal?.quality && typeof payload.crystal.quality === "string") {
