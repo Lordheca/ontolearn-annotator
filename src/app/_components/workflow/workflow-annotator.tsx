@@ -253,7 +253,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       }
 
       if (!response.ok) {
-        alert(t("save.field", { error: String(result.error ?? response.status) }));
+        alert(t("save.failed", { error: String(result.error ?? response.status) }));
         return;
       }
 
