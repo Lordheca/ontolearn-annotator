@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Actor, AnyStateMachine } from "xstate";
@@ -27,6 +27,7 @@ import { WorkflowStateRenderer } from "@/app/_components/workflow/workflow-state
 import { HistoryStepRenderer } from "@/app/_components/workflow/history-step-renderer";
 import { Button } from "@/app/_components/ui/button";
 import type { ImageClasses } from "@/lib/annotations";
+import { regionsFromAnnotations, type StyledClass } from "@/lib/annotation-style";
 
 interface WorkflowAnnotatorProps {
   projectId: string;
@@ -49,13 +50,15 @@ interface WorkflowAnnotatorProps {
   initialEvents?: LoggedEvent[];
   /** Workflow version the saved session was recorded with (AnnotationSession.workflowVersion). */
   savedWorkflowVersion?: string | null;
+  classes?: StyledClass[];
 }
 
 // One shared value, so a missing prop does not create a new object on every render.
 const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
 const NO_EVENTS: LoggedEvent[] = [];
+const NO_CLASSES: StyledClass[] = [];
 
-export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS, savedWorkflowVersion = null }: WorkflowAnnotatorProps) {
+export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS, savedWorkflowVersion = null, classes = NO_CLASSES }: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
   const [actor, setActor] = useState<Actor<AnyStateMachine> | null>(null);
@@ -72,6 +75,11 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
   
   // History management: the steps shown on screen, derived from the log.
   const [history, setHistory] = useState<WorkflowHistory>(initializeHistory());
+  const knownClassNames = useMemo(() => new Set(classes.map((c) => c.name)), [classes]);
+  const regions = useMemo(
+    () => regionsFromAnnotations(annotations, knownClassNames),
+    [annotations, knownClassNames]
+  );
 
   // Auto-start workflow on mount
   useEffect(() => {
@@ -426,6 +434,8 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
                 dataFileId={dataFileId}
                 userId={userId}
                 imageClasses={imageClasses}
+                existingRegions={regions}
+                classes={classes}
               />
             </div>
 

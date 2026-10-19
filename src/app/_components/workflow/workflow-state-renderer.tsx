@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/app/_components/ui/select';
 import type { ImageClasses } from '@/lib/annotations';
+import type { DrawnRegion, StyledClass } from '@/lib/annotation-style';
 import {
   selectClassOptions,
   suggestionsForStep,
@@ -121,6 +122,8 @@ function findMetadataForState(stateValue: any, config: any): any {
 }
 
 const NO_IMAGE_CLASSES: ImageClasses = { expert: null, suggestions: [] };
+const NO_REGIONS: DrawnRegion[] = [];
+const NO_CLASSES: StyledClass[] = [];
 
 export type ChoiceOption = { value: string; label: string; keepsParent?: boolean };
 
@@ -210,9 +213,11 @@ interface WorkflowStateRendererProps {
   dataFileId: string;
   userId: string;
   imageClasses?: ImageClasses;
+  existingRegions?: DrawnRegion[];
+  classes?: StyledClass[];
 }
 
-export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId, imageClasses = NO_IMAGE_CLASSES }: WorkflowStateRendererProps) {
+export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId, imageClasses = NO_IMAGE_CLASSES, existingRegions = NO_REGIONS, classes = NO_CLASSES }: WorkflowStateRendererProps) {
   const t = useTranslations("Workflow");
   
   if (!state || !machine) {
@@ -258,7 +263,16 @@ export function WorkflowStateRenderer({ state, machine, onEvent, projectId, data
       return <YesNoRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
     
     case 'area_select':
-      return <AreaSelectRenderer key={stepKey} meta={stateMeta} context={state.context} onEvent={onEvent} />;
+      return (
+        <AreaSelectRenderer
+          key={stepKey}
+          meta={stateMeta}
+          context={state.context}
+          onEvent={onEvent}
+          existingRegions={existingRegions}
+          classes={classes}
+        />
+      );
     
     case 'choice':
       return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
@@ -456,7 +470,19 @@ function YesNoRenderer({ meta, onEvent, t }: { meta: any; onEvent: (eventType: s
  * Renderer for Area Selection states
  * Displays an image with annotation tools (polygon/rectangle)
  */
-function AreaSelectRenderer({ meta, context, onEvent }: { meta: any; context: any; onEvent: (eventType: string, data?: any) => void }) {
+function AreaSelectRenderer({
+  meta,
+  context,
+  onEvent,
+  existingRegions,
+  classes,
+}: {
+  meta: any;
+  context: any;
+  onEvent: (eventType: string, data?: any) => void;
+  existingRegions: DrawnRegion[];
+  classes: StyledClass[];
+}) {
   const handleAreaSelected = (coordinates: any) => {
     // Send ONLY the raw coordinates - the compiler will handle nesting via storeAs
     onEvent('AREA_SELECTED', coordinates);
@@ -481,6 +507,8 @@ function AreaSelectRenderer({ meta, context, onEvent }: { meta: any; context: an
         toolType={meta.toolType || 'polygon'}
         allowMultiple={meta.allowMultiple || false}
         onAreaSelected={handleAreaSelected}
+        existingRegions={existingRegions}
+        classes={classes}
       />
     </div>
   );
