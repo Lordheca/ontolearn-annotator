@@ -53,12 +53,12 @@ export function attachRegionOverlay(viewer: OpenSeadragon.Viewer): RegionOverlay
       const shape = document.createElementNS(SVG_NS, 'polygon');
       shape.setAttribute('points', screen.map((p) => `${p.x},${p.y}`).join(' '));
       shape.setAttribute('stroke', region.color);
-      shape.setAttribute('stroke-width', String(region.strokeWidth));
-      shape.setAttribute('stroke-opacity', '0.8');
+      shape.setAttribute('stroke-width', String(region.strokeWidth + (region.highlighted ? 2 : 0)));
+      shape.setAttribute('stroke-opacity', region.highlighted ? '1' : '0.8');
       shape.setAttribute('stroke-linejoin', 'round');
       if (region.dash) shape.setAttribute('stroke-dasharray', region.dash);
       shape.setAttribute('fill', region.color);
-      shape.setAttribute('fill-opacity', '0.12');
+      shape.setAttribute('fill-opacity', region.highlighted ? '0.3' : '0.12');
       svg.appendChild(shape);
 
       if (region.label) {

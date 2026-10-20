@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Button } from "@/app/_components/ui/button";
 import { User, Calendar, Award, Target, Layers } from "lucide-react";
 import {
@@ -10,23 +11,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/_components/ui/dialog";
-import { ImageWithMultipleAreas, type AreaOverlay } from "@/app/_components/common/image-with-multiple-areas";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/_components/ui/tabs";
+import { styleRegions, type StyledClass } from "@/lib/annotation-style";
+import { regionsFromAoiPreviews, type AoiPreview } from "@/lib/aoi-preview";
 
-type Rectangle = { x: number; y: number; width: number; height: number };
+const RegionPreview = dynamic(
+  () => import("@/app/_components/data/region-preview").then((m) => m.RegionPreview),
+  { ssr: false }
+);
 
-type AoiAnnotationMeta = {
-  author?: string;
-  userId?: string | null;
-  confidence?: number | null;
-  quality?: string | null;
-  createdAt?: string | Date;
-  classes?: Array<{ value: string; label?: string; rank: number }>;
-};
-
-type Aoi =
-  | { type: "rectangle"; coordinates: Rectangle; meta?: { id?: string; annotations?: AoiAnnotationMeta[] } }
-  | { type: "polygon"; coordinates: number[][]; meta?: { id?: string; annotations?: AoiAnnotationMeta[] } };
+const NO_CLASSES: StyledClass[] = [];
+type Aoi = AoiPreview;
 
 interface AoiPreviewModalProps {
   trigger: React.ReactNode;
@@ -37,6 +32,7 @@ interface AoiPreviewModalProps {
   aoiCount?: number;
   annotators?: string[];
   lastAnnotated?: Date | null;
+  classes?: StyledClass[];
 }
 
 export default function AoiPreviewModal({
@@ -48,57 +44,14 @@ export default function AoiPreviewModal({
   aoiCount = 0,
   annotators = [],
   lastAnnotated,
+  classes = NO_CLASSES,
 }: AoiPreviewModalProps) {
   const [open, setOpen] = useState(false);
   const [selectedAoi, setSelectedAoi] = useState<number | null>(null);
 
-  // Convert AOIs to AreaOverlay format
-  const areas: AreaOverlay[] = aois.map((aoi, idx) => {
-    let coordinates;
-    let strokeColor;
-    let fillColor;
-
-    if (aoi.type === "polygon") {
-      coordinates = aoi.coordinates.map(([x, y]) => ({ x, y }));
-      strokeColor = selectedAoi === idx ? "#8b5cf6" : "#10b981"; // purple when selected, green otherwise
-      fillColor = selectedAoi === idx ? "rgba(139,92,246,0.25)" : "rgba(16,185,129,0.15)";
-    } else if (aoi.type === "rectangle") {
-      const { x, y, width, height } = aoi.coordinates;
-      coordinates = [
-        { x, y },
-        { x: x + width, y },
-        { x: x + width, y: y + height },
-        { x, y: y + height },
-      ];
-      strokeColor = selectedAoi === idx ? "#8b5cf6" : "#3b82f6"; // purple when selected, blue otherwise
-      fillColor = selectedAoi === idx ? "rgba(139,92,246,0.25)" : "rgba(59,130,246,0.15)";
-    } else {
-      return null;
-    }
-
-    // Extract classes from annotations
-    const classes: string[] = [];
-    if (aoi.meta?.annotations) {
-      aoi.meta.annotations.forEach((ann) => {
-        if (ann.classes) {
-          ann.classes.forEach((cls) => {
-            if (!classes.includes(cls.value)) {
-              classes.push(cls.value);
-            }
-          });
-        }
-      });
-    }
-
-    return {
-      id: aoi.meta?.id || `aoi-${idx}`,
-      coordinates,
-      label: `AOI #${idx + 1}`,
-      classes,
-      strokeColor,
-      fillColor,
-    };
-  }).filter(Boolean) as AreaOverlay[];
+  const regions = useMemo(() => regionsFromAoiPreviews(aois), [aois]);
+  const styled = useMemo(() => styleRegions(regions, classes), [regions, classes]);
+  const selectedId = selectedAoi !== null ? regions[selectedAoi]?.id ?? null : null;
 
   // Get all unique classes across all AOIs
   const allClasses = Array.from(
@@ -160,8 +113,14 @@ export default function AoiPreviewModal({
             <TabsContent value="overview" className="flex-1 min-h-0 overflow-auto mt-4">
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-6 h-full">
                 {/* Image */}
-                <div className="relative bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden border dark:border-gray-700">
-                  <ImageWithMultipleAreas imageUrl={imageUrl} areas={areas} coordinateSystem="pixel" />
+                <div>
+                  <RegionPreview
+                    imageUrl={imageUrl}
+                    regions={regions}
+                    classes={classes}
+                    selectedId={selectedId}
+                    height="500px"
+                  />
                 </div>
 
                 {/* AOI List */}
@@ -188,9 +147,8 @@ export default function AoiPreviewModal({
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <div
-                              className={`w-3 h-3 rounded-full ${
-                                aoi.type === "polygon" ? "bg-green-500" : "bg-blue-500"
-                              }`}
+                              className="w-3 h-3 rounded-full"
+                              style={{ backgroundColor: styled[idx]?.color }}
                             />
                             <span className="font-medium text-sm dark:text-gray-200">AOI #{idx + 1}</span>
                           </div>
@@ -237,9 +195,8 @@ export default function AoiPreviewModal({
                   <div key={`aoi-detail-${idx}`} className="border dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
                     <div className="flex items-center gap-2 mb-3 pb-3 border-b dark:border-gray-700">
                       <div
-                        className={`w-3 h-3 rounded-full ${
-                          aoi.type === "polygon" ? "bg-green-500" : "bg-blue-500"
-                        }`}
+                        className="w-3 h-3 rounded-full"
+                        style={{ backgroundColor: styled[idx]?.color }}
                       />
                       <span className="font-semibold dark:text-gray-200">AOI #{idx + 1}</span>
                       {aoi.meta?.id && <span className="text-xs text-gray-500 dark:text-gray-400">({aoi.meta.id})</span>}

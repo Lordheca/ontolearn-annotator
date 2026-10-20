@@ -122,6 +122,7 @@ export interface StyledRegion extends DrawnRegion {
   dash: string | null;
   /** "1.2 Hexagon"; "Hexagon" for a class without a code; null before the class is chosen. */
   label: string | null;
+  highlighted?: boolean;
 }
 
 /** Colour, line style and label for each region, from the project's class list. */

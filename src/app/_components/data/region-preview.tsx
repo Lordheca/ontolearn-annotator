@@ -18,10 +18,14 @@ export function RegionPreview({
   imageUrl,
   regions,
   classes,
+  selectedId = null,
+  height = '50vh',
 }: {
   imageUrl: string;
   regions: DrawnRegion[];
   classes: StyledClass[];
+  selectedId?: string | null;
+  height?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<RegionOverlay | null>(null);
@@ -45,7 +49,13 @@ export function RegionPreview({
     };
   }, [imageUrl]);
 
-  const styled = useMemo(() => styleRegions(regions, classes), [regions, classes]);
+    const styled = useMemo(
+    () =>
+      styleRegions(regions, classes).map((region) =>
+        region.id === selectedId ? { ...region, highlighted: true } : region
+      ),
+    [regions, classes, selectedId]
+  );
 
   useEffect(() => {
     overlayRef.current?.update(styled);
