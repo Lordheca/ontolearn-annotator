@@ -611,6 +611,12 @@
       "title": "Workflow Complete",
       "message": "You have completed all workflow steps."
     },
+    "regions": {
+      "legend": "Legend",
+      "crystal": "Crystal",
+      "subsection": "Sub-section",
+      "unclassified": "Class not chosen yet"
+    },
     "areaSelect": {
       "toolLabel": "Tool:",
       "tools": {

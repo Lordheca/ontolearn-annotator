@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/app/_components/ui/button';
 import { v4 as uuid } from 'uuid';
@@ -12,6 +12,7 @@ import '@recogito/annotorious-openseadragon/dist/annotorious.min.css';
 import OpenSeadragon from 'openseadragon';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
+import { RegionLegend } from './region-legend'
 
 interface ImageSegmentationProps {
   imageUrl: string;
@@ -186,9 +187,13 @@ export function ImageSegmentation({
     }
   }, [selectedTool, annotate]);
 
+  const styledRegions = useMemo(
+    () => styleRegions(existingRegions ?? [], classes ?? []),
+    [existingRegions, classes]
+  );
   useEffect(() => {
-    overlayRef.current?.update(styleRegions(existingRegions ?? [], classes ?? []));
-  }, [existingRegions, classes, annotate]);
+    overlayRef.current?.update(styledRegions);
+  }, [styledRegions, annotate]);
 
   const handleConfirm = () => {
     // Get fresh annotations from Annotorious in case they were edited
@@ -277,6 +282,8 @@ export function ImageSegmentation({
           </div>
         )}
       </div>
+      
+      <RegionLegend regions={styledRegions} />
 
       <div className="flex gap-2">
         <Button

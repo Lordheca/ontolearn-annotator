@@ -562,6 +562,12 @@
       "title": "Flux de Travail Terminé",
       "message": "Vous avez terminé toutes les étapes du flux de travail."
     },
+    "regions": {
+      "legend": "Légende",
+      "crystal": "Cristal",
+      "subsection": "Sous-section",
+      "unclassified": "Classe pas encore choisie"
+    },
     "areaSelect": {
       "toolLabel": "Outil:",
       "tools": {

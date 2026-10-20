@@ -436,6 +436,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
                 imageClasses={imageClasses}
                 existingRegions={regions}
                 classes={classes}
+                imageUrl={imageUrl}
               />
             </div>
 

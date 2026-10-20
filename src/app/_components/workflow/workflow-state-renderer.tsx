@@ -205,9 +205,16 @@ export function resolveChoiceOptions(
   return { options, filtered: false };
 }
 
+const RegionPreview = dynamic(
+  () => import('@/app/_components/data/region-preview').then((m) => m.RegionPreview),
+  { ssr: false }
+);
+
+const STEPS_WITH_PREVIEW = ['choice', 'multi_choice', 'yes_no', 'loop_check', 'final'];
+
 interface WorkflowStateRendererProps {
-  state: any; // Current XState state
-  machine: any; // XState machine definition
+  state: any; 
+machine: any;
   onEvent: (eventType: string, data?: any) => void;
   projectId: string;
   dataFileId: string;
@@ -215,9 +222,10 @@ interface WorkflowStateRendererProps {
   imageClasses?: ImageClasses;
   existingRegions?: DrawnRegion[];
   classes?: StyledClass[];
+  imageUrl?: string;
 }
 
-export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId, imageClasses = NO_IMAGE_CLASSES, existingRegions = NO_REGIONS, classes = NO_CLASSES }: WorkflowStateRendererProps) {
+export function WorkflowStateRenderer({ state, machine, onEvent, projectId, dataFileId, userId, imageClasses = NO_IMAGE_CLASSES, existingRegions = NO_REGIONS, classes = NO_CLASSES, imageUrl }: WorkflowStateRendererProps) {
   const t = useTranslations("Workflow");
   
   if (!state || !machine) {
@@ -249,52 +257,69 @@ export function WorkflowStateRenderer({ state, machine, onEvent, projectId, data
   const stepKey = JSON.stringify(stateValue);
   
   // Render component based on state type
-  switch (stateType) {
-    case 'task':
-      return <TaskRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
-    
-    case 'branch':
-      // Branch states auto-transition based on guards
-      // Trigger NEXT event immediately to evaluate guards
-      return <BranchRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
-    
-    case 'yes_no':
-    case 'loop_check':
-      return <YesNoRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
-    
-    case 'area_select':
-      return (
-        <AreaSelectRenderer
-          key={stepKey}
-          meta={stateMeta}
-          context={state.context}
-          onEvent={onEvent}
-          existingRegions={existingRegions}
-          classes={classes}
-        />
-      );
-    
-    case 'choice':
-      return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
-    
-    case 'multi_choice':
-      return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
-    
-    case 'final':
-      return <FinalRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
-    
-    default:
-      console.warn('[WorkflowStateRenderer] Unsupported state type:', stateType);
+  const renderStep = () => {
+    switch (stateType) {
+      case 'task':
+        return <TaskRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
       
-      return (
-        <div className="p-4 border rounded">
-          <p className="text-sm text-gray-600">{t("errors.unsupportedType")} {stateType}</p>
-          <Button onClick={() => onEvent('NEXT')} className="mt-4">
-            {t("actions.next")}
-          </Button>
-        </div>
-      );
+      case 'branch':
+        // Branch states auto-transition based on guards
+        // Trigger NEXT event immediately to evaluate guards
+        return <BranchRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
+      
+      case 'yes_no':
+      case 'loop_check':
+        return <YesNoRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
+      
+      case 'area_select':
+        return (
+          <AreaSelectRenderer
+            key={stepKey}
+            meta={stateMeta}
+            context={state.context}
+            onEvent={onEvent}
+            existingRegions={existingRegions}
+            classes={classes}
+          />
+        );
+      
+      case 'choice':
+        return <ChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
+      
+      case 'multi_choice':
+        return <MultiChoiceRenderer key={stepKey} meta={stateMeta} context={state.context} imageClasses={imageClasses} onEvent={onEvent} t={t} />;
+      
+      case 'final':
+        return <FinalRenderer key={stepKey} meta={stateMeta} onEvent={onEvent} t={t} />;
+      
+      default:
+        console.warn('[WorkflowStateRenderer] Unsupported state type:', stateType);
+        
+        return (
+          <div className="p-4 border rounded">
+            <p className="text-sm text-gray-600">{t("errors.unsupportedType")} {stateType}</p>
+            <Button onClick={() => onEvent('NEXT')} className="mt-4">
+              {t("actions.next")}
+            </Button>
+          </div>
+        );
+    }
+  };
+
+  const step = renderStep();
+  if (!imageUrl || !STEPS_WITH_PREVIEW.includes(stateType)) {
+    return step;
   }
+
+  // Not keyed by step: the image stays loaded from one question to the next.
+  return (
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+      <div className="lg:w-1/2 lg:shrink-0">
+        <RegionPreview imageUrl={imageUrl} regions={existingRegions} classes={classes} />
+      </div>
+      <div className="flex-1 min-w-0">{step}</div>
+    </div>
+  );
 }
 
 /**
