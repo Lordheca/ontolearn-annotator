@@ -6,6 +6,8 @@ import { AnnotationsTableClient } from "@/app/_components/annotations/annotation
 // of the unguarded lookup this page used to do.
 import { fetchProject } from "@/services/projects";
 import { summarizeCategories, summarizeFinalCategories } from "@/lib/annotations";
+import { fetchLegendClasses } from "@/lib/class-legend";
+import type { StyledClass } from "@/lib/annotation-style";
 import { DataFileDestination } from "@prisma/client";
 
 async function fetchDataFiles(projectId: string) {
@@ -40,6 +42,7 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   const projectId = project.id;
 
   const allDataFiles = await fetchDataFiles(projectId);
+  const legendClasses = await fetchLegendClasses(projectId);
 
   if (!allDataFiles) return notFound();
 
@@ -57,11 +60,11 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   });
 
   return (
-    <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} />
+    <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} classes={legendClasses} />
   );
 }
 
-function AnnotationsPageContent({ slug, dataFiles, projectName }: { slug: string; dataFiles: any; projectName: string }) {
+function AnnotationsPageContent({ slug, dataFiles, projectName, classes }: { slug: string; dataFiles: any; projectName: string; classes: StyledClass[]}) {
   const t = useTranslations("Annotations");
 
   return (
@@ -71,7 +74,7 @@ function AnnotationsPageContent({ slug, dataFiles, projectName }: { slug: string
         <p className="text-gray-600 dark:text-gray-400 mt-1">{t("subtitle", { projectName })}</p>
       </div>
 
-      <AnnotationsTableClient slug={slug} dataFiles={dataFiles} />
+      <AnnotationsTableClient slug={slug} dataFiles={dataFiles} classes={classes} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
 import { buildAoiPreviews } from "@/lib/aoi-preview";
+import type { StyledClass } from "@/lib/annotation-style";
 
 // Use Prisma's actual return type structure
 type DataFile = {
@@ -17,6 +18,7 @@ type DataFile = {
   type: string;
   filePath: string | null;
   createdAt: Date;
+  parenntAnnotationId: string | null;
   annotations: Array<{
     id: string;
     author: string;
@@ -52,13 +54,16 @@ const classLabel = (c: { code: string | null; name: string }) =>
 type Props = {
   slug: string;
   dataFiles: DataFile[];
+  classes?: StyledClass[];
 };
+
+const NO_CLASSES: StyledClass[] = [];
 
 type FilterStatus = "all" | "annotated" | "pending" | "disagree";
 type SortField = "name" | "createdAt" | "annotationDate" | "annotationCount";
 type SortOrder = "asc" | "desc";
 
-export function AnnotationsTableClient({ slug, dataFiles }: Props) {
+export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }: Props) {
   const t = useTranslations("Annotations");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
@@ -453,6 +458,7 @@ export function AnnotationsTableClient({ slug, dataFiles }: Props) {
                               aoiCount={aois.length}
                               annotators={annotators}
                               lastAnnotated={latestDate}
+                              classes={classes}
                             />
                           );
                         })()}

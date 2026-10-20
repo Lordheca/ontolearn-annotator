@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/app/_components/ui/button";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import type { AoiPreview } from "@/lib/aoi-preview";
+import type { StyledClass } from "@/lib/annotation-style";
 
 interface LegacyAnnotationProps {
   imageUrl: string;
@@ -13,6 +14,7 @@ interface LegacyAnnotationProps {
   aois: AoiPreview[];
   annotationCount: number;
   lastAnnotated: Date | null;
+  classes?: StyledClass[];
   /** The Annotator, started empty. Shown only once the user chooses to annotate again. */
   children: React.ReactNode;
 }
@@ -22,7 +24,7 @@ interface LegacyAnnotationProps {
  * regions are shown read-only, and it can be annotated again from the start. Saving that
  * new annotation replaces the old one; nothing changes until then.
  */
-export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastAnnotated, children }: LegacyAnnotationProps) {
+export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastAnnotated, classes, children }: LegacyAnnotationProps) {
   const t = useTranslations("Annotations.legacy");
 
   const [annotatingAgain, setAnnotatingAgain] = useState(false);
@@ -65,6 +67,7 @@ export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastA
           aoiCount={aois.length}
           annotators={["USER"]}
           lastAnnotated={lastAnnotated}
+          classes={classes}
         />
         <Button size="sm" onClick={startAgain}>
           {t("annotateAgain")}

@@ -147,6 +147,7 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
           aois={buildAoiPreviews(annotations)}
           annotationCount={annotations.length}
           lastAnnotated={lastAnnotated}
+          classes={legendClasses}
         >
           {/* Starts empty; its first save replaces the old USER annotations (no session to check). */}
           <WorkflowAnnotator
