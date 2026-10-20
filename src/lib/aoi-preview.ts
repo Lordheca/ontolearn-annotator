@@ -1,6 +1,4 @@
-// The regions of an image's annotations, in the shape AoiPreviewModal draws. Shared by the
-// Annotations table ("View") and the Annotator page of an image annotated before ticket 7c.
-// Pure, so it can be tested without React.
+import type { DrawnRegion, RegionLevel } from "@/lib/annotation-style";
 
 type Rectangle = { x: number; y: number; width: number; height: number };
 
@@ -13,9 +11,11 @@ export type AoiPreviewAnnotation = {
   classes?: Array<{ value: string; label?: string; rank: number }>;
 };
 
+type AoiMeta = { id?: string; level?: RegionLevel; annotations?: AoiPreviewAnnotation[] };
+
 export type AoiPreview =
-  | { type: "rectangle"; coordinates: Rectangle; meta?: { id?: string; annotations?: AoiPreviewAnnotation[] } }
-  | { type: "polygon"; coordinates: number[][]; meta?: { id?: string; annotations?: AoiPreviewAnnotation[] } };
+  | { type: "rectangle"; coordinates: Rectangle; meta?: AoiMeta }
+  | { type: "polygon"; coordinates: number[][]; meta?: AoiMeta };
 
 export type AnnotationWithArea = {
   author: string;
@@ -23,30 +23,29 @@ export type AnnotationWithArea = {
   confidence: number | null;
   quality: string | null;
   createdAt: Date | string;
+  parentAnnotationId?: string | null;
   areaOfInterest: unknown;
   annotationTypes?: Array<{ rank: number; classType: unknown }>;
 };
 
-/** One entry per AreaOfInterest, with every annotation drawn on it. Annotations without a region are skipped. */
 export function buildAoiPreviews(annotations: AnnotationWithArea[]): AoiPreview[] {
   const aoiMap = new Map<string, AoiPreview>();
 
-  // First pass: one entry per region
   for (const ann of annotations) {
     const aoi = ann.areaOfInterest as any;
     if (!aoi?.area || !aoi?.id) continue;
     if (!aoiMap.has(aoi.id)) {
       const area = aoi.area as any;
+      const level: RegionLevel = ann.parentAnnotationId ? "subsection" : "crystal";
       aoiMap.set(
         aoi.id,
         Array.isArray(area)
-          ? { type: "polygon", coordinates: area, meta: { id: aoi.id, annotations: [] } }
-          : { type: "rectangle", coordinates: area, meta: { id: aoi.id, annotations: [] } }
+          ? { type: "polygon", coordinates: area, meta: { id: aoi.id, level, annotations: [] } }
+          : { type: "rectangle", coordinates: area, meta: { id: aoi.id, level, annotations: [] } }
       );
     }
   }
 
-  // Second pass: attach each annotation to its region
   for (const ann of annotations) {
     const aoi = ann.areaOfInterest as any;
     if (!aoi?.id) continue;
@@ -72,4 +71,19 @@ export function buildAoiPreviews(annotations: AnnotationWithArea[]): AoiPreview[
   }
 
   return Array.from(aoiMap.values());
+}
+
+export function regionsFromAoiPreviews(aois: AoiPreview[]): DrawnRegion[] {
+  return aois.map((aoi, idx) => {
+    const ranked = (aoi.meta?.annotations ?? [])
+      .flatMap((ann) => ann.classes ?? [])
+      .slice()
+      .sort((a, b) => a.rank - b.rank);
+    return {
+      id: aoi.meta?.id ?? `aoi-${idx}`,
+      coordinates: aoi.coordinates,
+      level: aoi.meta?.level ?? "crystal",
+      className: ranked[0]?.value ?? null,
+    };
+  });
 }
