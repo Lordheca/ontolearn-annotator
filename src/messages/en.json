@@ -519,6 +519,12 @@
       "noResults": "No files found matching your filters.",
       "clearSearch": "Clear search"
     },
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
     "filters": {
       "all": "All",
       "annotatedBtn": "Annotated",

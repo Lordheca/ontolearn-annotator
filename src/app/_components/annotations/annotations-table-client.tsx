@@ -1,24 +1,21 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle } from "lucide-react";
-import { Button } from "@/app/_components/ui/button";
+import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
 import { buildAoiPreviews } from "@/lib/aoi-preview";
 import type { StyledClass } from "@/lib/annotation-style";
 
-// Use Prisma's actual return type structure
+// The fields annotations/page.tsx selects for each image.
 type DataFile = {
   id: string;
   name: string | null;
   type: string;
-  filePath: string | null;
   createdAt: Date;
-  parenntAnnotationId: string | null;
   annotations: Array<{
     id: string;
     author: string;
@@ -26,23 +23,13 @@ type DataFile = {
     confidence: number | null;
     quality: string | null;
     createdAt: Date;
+    parentAnnotationId: string | null;
+    areaOfInterest: { id: string; area: unknown } | null;
     annotationTypes: Array<{
-      annotationId: string;
-      classTypeId: string;
       rank: number;
-      classType: {
-        id: string;
-        projectId: string;
-        name: string;
-        status: string;
-        relatedId: string | null;
-        createdAt: Date;
-        updatedAt: Date;
-        value?: string | null;
-        label?: string | null;
-      };
+      confidence: number | null;
+      classType: { id: string; code: string | null; name: string };
     }>;
-    areaOfInterest: any;
   }>;
   categories: ImageCategories;
   finalCategories: FinalCategory[];
@@ -58,6 +45,7 @@ type Props = {
 };
 
 const NO_CLASSES: StyledClass[] = [];
+const PAGE_SIZE = 50; 
 
 type FilterStatus = "all" | "annotated" | "pending" | "disagree";
 type SortField = "name" | "createdAt" | "annotationDate" | "annotationCount";
@@ -69,6 +57,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const [page, setPage] = useState(0);
 
   // Process and filter data
   const filteredAndSorted = useMemo(() => {
@@ -128,6 +117,14 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
 
     return sorted;
   }, [dataFiles, search, filterStatus, sortField, sortOrder]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [search, filterStatus, sortField, sortOrder]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredAndSorted.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageRows = filteredAndSorted.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   const stats = useMemo(() => {
     const total = dataFiles.length;
@@ -332,7 +329,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredAndSorted.map((df) => {
+              {pageRows.map((df) => {
                 const annotated = df.annotations.length > 0;
                 const latestDate = getLatestAnnotationDate(df);
                 const annotators = getAnnotators(df);
@@ -470,7 +467,40 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
             </tbody>
           </table>
         </div>
-
+        {filteredAndSorted.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 px-6 py-3">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {t("pagination.showing", {
+                from: currentPage * PAGE_SIZE + 1,
+                to: Math.min((currentPage + 1) * PAGE_SIZE, filteredAndSorted.length),
+                total: filteredAndSorted.length,
+              })}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 0}
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                {t("pagination.previous")}
+              </Button>
+              <span className="text-sm text-gray-600 dark:text-gray-400">
+                {t("pagination.page", { page: currentPage + 1, pages: pageCount })}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage >= pageCount - 1}
+              >
+                {t("pagination.next")}
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
         {filteredAndSorted.length === 0 && (
           <div className="text-center py-12">
             <FileImage className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />

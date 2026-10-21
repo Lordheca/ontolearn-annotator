@@ -11,6 +11,8 @@ import type { StyledClass } from "@/lib/annotation-style";
 import { DataFileDestination } from "@prisma/client";
 
 async function fetchDataFiles(projectId: string) {
+  // Only the fields the table, the category summaries and the preview read.
+  // `include` loaded every column of every row, most of it never shown.
   return prisma.dataFile.findMany({
     where: {
       source: {
@@ -18,13 +20,29 @@ async function fetchDataFiles(projectId: string) {
       },
       type: { in: ["IMAGE", "DEEP_ZOOM_IMAGE"] },
     },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      createdAt: true,
       annotations: {
-        include: {
+        select: {
+          id: true,
+          author: true,
+          userId: true,
+          confidence: true,
+          quality: true,
+          createdAt: true,
+          parentAnnotationId: true,
+          modelVersion: true,
+          areaOfInterest: { select: { id: true, area: true } },
           annotationTypes: {
-            include: { classType: true },
+            select: {
+              rank: true,
+              confidence: true,
+              classType: { select: { id: true, code: true, name: true } },
+            },
           },
-          areaOfInterest: true,
         },
       },
     },
@@ -41,8 +59,9 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   }
   const projectId = project.id;
 
+  const t0 = Date.now();
   const allDataFiles = await fetchDataFiles(projectId);
-  const legendClasses = await fetchLegendClasses(projectId);
+  console.log(`[perf] query: ${Date.now() - t0} ms, ${allDataFiles.length} files`);  const legendClasses = await fetchLegendClasses(projectId);
 
   if (!allDataFiles) return notFound();
 
@@ -59,6 +78,7 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
     };
   });
 
+  console.log(`[perf] total so far: ${Date.now() - t0} ms, payload: ${Math.round(JSON.stringify(dataFiles).length / 1024)} KB`);
   return (
     <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} classes={legendClasses} />
   );
