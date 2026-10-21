@@ -83,7 +83,8 @@
       "errorOccurred": "Error occurred.",
       "sourceType": "Source Type",
       "submit": "Upload",
-      "title": "Upload Data"
+      "title": "Upload Data",
+      "missingSourceType": "To add more source types, go to <link>Settings → Source types</link>."
     },
     "List": {
       "data": "Data",
@@ -388,6 +389,11 @@
     },
     "Table": {
       "actions": "Actions",
+      "confirm": "Delete (not implemented yet)",
+      "delete": "Delete (not implemented yet)",
+      "deleteDescription": "This source type would be permanently deleted. Deleting source types is not implemented yet, so nothing will happen.",
+      "deleteTitle": "Delete this source type?",
+      "edit": "Edit",
       "empty": "No source types available.",
       "label": "Label",
       "name": "Name"

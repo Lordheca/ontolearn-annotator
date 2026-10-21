@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 export type Props = {
   translations: {
+    actions: string;
+    edit: string;
     delete: string;
     deleteTitle: string;
     deleteDescription: string;
@@ -49,6 +51,7 @@ export function getColumns({ translations }: Props): ColumnDef<SourceWithProject
       id: "actions",
       header: "actions",
       cell: ({ row }) => {
+        //not implemented
         const onClick = () => {
           console.log("Delete", row.original)
         }
@@ -63,15 +66,15 @@ export function getColumns({ translations }: Props): ColumnDef<SourceWithProject
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>{translations.actions}</DropdownMenuLabel>
                 <Link href={`/projects/${row.original!.project.slug}/settings/source-types/${row.original.name}`}>
                   <DropdownMenuItem>
-                    Edit
+                    {translations.edit}
                   </DropdownMenuItem>
                 </Link>
                 <DialogTrigger asChild>
                   <DropdownMenuItem>
-                    Delete
+                    {translations.delete}
                   </DropdownMenuItem>
                 </DialogTrigger>
               </DropdownMenuContent>
@@ -79,9 +82,9 @@ export function getColumns({ translations }: Props): ColumnDef<SourceWithProject
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Are you absolutely sure?</DialogTitle>
+                <DialogTitle>{translations.deleteTitle}</DialogTitle>
                 <DialogDescription>
-                  This action cannot be undone. Are you sure you want to permanently
-                  delete this file from our servers?
+                  {translations.deleteDescription}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

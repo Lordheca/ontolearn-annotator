@@ -28,6 +28,8 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const t = useTranslations("SourceType.Table")
   const translations = {
+    actions: t("actions"),
+    edit: t("edit"),
     delete: t("delete"),
     deleteTitle: t("deleteTitle"),
     deleteDescription: t("deleteDescription"),
