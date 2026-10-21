@@ -83,13 +83,22 @@
       "errorOccurred": "Une erreur s'est produite.",
       "sourceType": "Type de source",
       "submit": "Téléverser",
-      "title": "Téléverser des données"
+      "title": "Téléverser des données",
+      "missingSourceType": "Pour ajouter d'autres types de sources, allez dans <link>Paramètres → Types de sources</link>."
     },
     "List": {
       "data": "Données",
       "sources": "Sources",
       "title": "Données",
-      "upload": "Téléverser des données"
+      "upload": "Téléverser des données",
+      "uploadDisabledNoSourceType": "Ajoutez un type de sources avant de téléverser des données.",
+      "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données.",
+      "noSourceTypes": {
+        "title": "Ce projet n'a pas encore de type de sources",
+        "description": "Un type de sources définit le type de données qui peuvent être téléversées dans ce projet. Ajoutez-en un pour commencer à téléverser des images.",
+        "add": "Ajouter un type de sources",
+        "askAdmin": "Demandez à un administrateur du projet d'en ajouter un."
+      }
     },
     "Table": {
       "actions": "Actions",
@@ -382,7 +391,12 @@
       "actions": "Actions",
       "empty": "Aucun type de source disponible.",
       "label": "Étiquette",
-      "name": "Nom"
+      "name": "Nom",
+      "confirm": "Supprimer (pas encore disponible)",
+      "delete": "Supprimer (pas encore disponible)",
+      "deleteDescription": "Ce type de sources serait supprimé définitivement. La suppression des types de sources n'est pas encore disponible : rien ne se passera.",
+      "deleteTitle": "Supprimer ce type de sources ?",
+      "edit": "Modifier (pas encore disponible)"
     }
   },
   "Task": {
