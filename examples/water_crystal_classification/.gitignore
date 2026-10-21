@@ -176,5 +176,4 @@ logs/
 /01_playground/classes.json
 
 # Miguel's experiments
-/experiments/runs/
-/experiments/*.log
+/experiments/*
