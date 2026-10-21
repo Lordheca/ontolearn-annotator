@@ -27,6 +27,51 @@ You need to build the dataset. First copy the dataset in the `epp_dataset/data` 
 tdfs build ./datasets/epp_dataset
 ```
 
+## Upload worker
+
+`02_upload/upload.py` finishes the zip uploads. Uploading a zip in the platform only
+stores it and creates a source in `PENDING`; every 20 seconds the worker takes the
+pending zip sources, extracts each zip, resizes the images to 360 × 240, stores them
+in the project and, if the zip has a label file at its root (`image_name;label`, `.csv`
+or `.xlsx`), stores the expert category of each image. The source then shows as
+`COMPLETED` (or `FAILED`, with the reason) in the *Sources* tab.
+
+Only sources whose upload type is named exactly `zip-file` are processed. A zip
+uploaded with any other type stays `PENDING` and the worker says nothing about it.
+
+### Configuration
+
+| Variable | Meaning |
+|---|---|
+| `PLATFORM_URL` | URL of the platform, for example `http://localhost:3000` |
+| `PROJECT_ID` | Id of the project |
+| `API_KEY` | Project API key: `npx tsx scripts/create-api-key.ts <projectId> workers` |
+
+The worker refuses to start, with a message, when one of them is missing.
+
+### Run it
+
+By hand, from a virtual environment with `02_upload/requirements.txt` installed:
+
+```bash
+PLATFORM_URL=http://localhost:3000 PROJECT_ID=<projectId> API_KEY=<key> \
+python3 02_upload/upload.py
+```
+
+With Docker, it uses the same `.env` as the inference worker (see
+[Start both workers](#start-both-workers)):
+
+```bash
+docker compose up -d --build upload
+docker compose logs -f upload
+```
+
+The log has one line when the worker starts, and one line when a source starts and
+when it ends (images stored, problems, label summary), never one line per image.
+
+Only one upload worker per project: stop the container (`docker compose stop upload`)
+before running it by hand.
+
 ## Inference worker
 
 `03_inference/inference.py` classifies every image stored in a project. Every 20 seconds
@@ -54,7 +99,7 @@ of the previous versions are kept.
 
 ### Run it
 
-Use the training environment (`.venv` in this folder), not the one of `02_upload`:
+Use the training environment (`.venv` in this folder):
 the model only loads with the TensorFlow and Keras versions it was saved with
 (`03_inference/requirements.txt`).
 
@@ -93,6 +138,37 @@ The worker refuses to start, with a message that says why, when:
 An image that cannot be downloaded, read or saved is logged and left alone for 10
 minutes, then tried again. The other images are not affected. Nothing is written to
 the platform for an image that fails.
+
+## Start both workers
+
+Put the variables of both workers in one `.env` file next to `docker-compose.yml`.
+Both use the same project and API key:
+
+```bash
+PROJECT_ID=<projectId>
+API_KEY=<key>
+# Inside a container, localhost is the container itself.
+PLATFORM_URL=http://host.docker.internal:3000
+MODEL_VERSION=epp26-v1
+```
+
+Then:
+
+```bash
+docker compose up -d --build upload inference
+docker compose logs -f upload inference
+```
+
+Always name the services: `docker compose up -d` alone also starts `playground`, which
+needs its own set-up. Both workers restart with Docker; after that, uploading a zip
+in the platform is enough to get its images stored, labelled and classified.
+
+### After recreating the project
+
+A new project has a new `PROJECT_ID` and needs a new API key. Update `.env`, then run
+`docker compose up -d upload inference` (Compose recreates the containers when their
+variables change). Otherwise both workers keep polling a project that no longer
+exists.
 
 ## Author
 
