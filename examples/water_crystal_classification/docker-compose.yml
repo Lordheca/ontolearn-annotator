@@ -47,7 +47,7 @@ services:
               capabilities: [gpu]
               count: 1
 
-    upload:
+  upload:
     build:
       context: .
       dockerfile: ./02_upload/Dockerfile
