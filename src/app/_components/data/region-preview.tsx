@@ -49,7 +49,7 @@ export function RegionPreview({
     };
   }, [imageUrl]);
 
-    const styled = useMemo(
+  const styled = useMemo(
     () =>
       styleRegions(regions, classes).map((region) =>
         region.id === selectedId ? { ...region, highlighted: true } : region

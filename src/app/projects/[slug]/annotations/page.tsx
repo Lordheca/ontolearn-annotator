@@ -64,7 +64,7 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   );
 }
 
-function AnnotationsPageContent({ slug, dataFiles, projectName, classes }: { slug: string; dataFiles: any; projectName: string; classes: StyledClass[]}) {
+function AnnotationsPageContent({ slug, dataFiles, projectName, classes }: { slug: string; dataFiles: any; projectName: string; classes: StyledClass[] }) {
   const t = useTranslations("Annotations");
 
   return (

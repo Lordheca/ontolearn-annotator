@@ -89,7 +89,15 @@
       "data": "Data",
       "sources": "Sources",
       "title": "Data",
-      "upload": "Upload Data"
+      "upload": "Upload Data",
+      "uploadDisabledNoSourceType": "Add a source type before uploading data.",
+      "uploadDisabledNoPermission": "You don't have permission to upload data.",
+      "noSourceTypes": {
+        "title": "This project has no source types yet",
+        "description": "A source type defines what kind of data can be uploaded to this project. Add one to start uploading images.",
+        "add": "Add a source type",
+        "askAdmin": "Ask a project admin to add one."
+      }
     },
     "Table": {
       "actions": "Actions",
@@ -593,7 +601,7 @@
     "choice": {
       "selectLabel": "Select an option",
       "showAllClasses": "Show all classes",
-      "keepParent": "{name} (no more specific)" 
+      "keepParent": "{name} (no more specific)"
     },
     "suggestions": {
       "label": "Suggested",
