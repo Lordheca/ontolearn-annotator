@@ -174,3 +174,7 @@ logs/
 /02_upload/data/
 /classes.json
 /01_playground/classes.json
+
+# Miguel's experiments
+/experiments/runs/
+/experiments/*.log

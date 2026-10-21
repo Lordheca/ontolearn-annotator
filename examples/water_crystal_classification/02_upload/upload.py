@@ -12,11 +12,17 @@ import openpyxl
 import requests
 from PIL import Image
 
+def required_env(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"Environment variable {name} is required")
+    return value
 
-platformUrl = os.environ["PLATFORM_URL"]
-projectId = os.environ["PROJECT_ID"]
-apiKey = os.environ["API_KEY"]              
-headers = {"Authorization": f"Bearer {apiKey}"}  
+
+platformUrl = required_env("PLATFORM_URL").rstrip("/")
+projectId = required_env("PROJECT_ID")
+apiKey = required_env("API_KEY")
+headers = {"Authorization": f"Bearer {apiKey}"}
 
 TARGET_SIZE = (360,240)
 IMAGE_EXTENSIONS = {".jpg",".jpeg",".png", ".gif", ".bmp", ".webp", ".tiff"}
@@ -29,6 +35,10 @@ LABEL_HEADERS = {"label"}
 MAX_LISTED = 15
 POLL_SECONDS = 20
 
+def log(message):
+    # flush=True: in a container the line must reach `docker compose logs` at once.
+    print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}", flush=True)
+
 def patch_source(source_id, payload):
     response = requests.patch(
         f"{platformUrl}/api/v1/projects/{projectId}/sources/{source_id}",
@@ -39,11 +49,11 @@ def patch_source(source_id, payload):
 
 
 def send_error(source_id, message):
-    print(f"Error: {message}")
+    log(f"Source {source_id} FAILED: {message}")
     try:
         patch_source(source_id, {"status": "FAILED", "statusInfo": {"message": message}})
     except requests.RequestException as e:
-        print(f"Error: could not mark source {source_id} as FAILED: {e}")
+        log(f"Error: could not mark source {source_id} as FAILED: {e}")
 
 
 def list_files(root):
@@ -312,7 +322,8 @@ def process_source(source):
             unique[checksum] = (name, path)
 
         # Dedupe against the platform happens server-side (409 DUPLICATE).
-        stored, unknown_code = 0, []
+        # stored counts expert labels stored; images_stored counts DataFiles created.
+        stored, unknown_code, images_stored = 0, [], 0
         for name, path in unique.values():
             problem, expert = upload_image(source_id, name, path, labels.get(name))
             if expert == "STORED":
@@ -320,7 +331,10 @@ def process_source(source):
             elif expert == "UNKNOWN_CODE":
                 unknown_code.append(problem)
             elif problem:
+                # Duplicate of an image already in the project: not stored
                 problems.append(problem)
+                continue
+            images_stored += 1
         problems.extend(
             capped(unknown_code, "images with a label that is not a class of this project")
         )
@@ -335,25 +349,51 @@ def process_source(source):
     patch_source(source_id, {"status": "COMPLETED", "statusInfo":status_info})
 
 
-while True:
-    try:
-        response = requests.get(
-            f"{platformUrl}/api/v1/projects/{projectId}/sources?status=PENDING",
-            headers=headers,
+    # One line per source, never one per image. The problem count includes the
+    # "... and N more" lines of capped lists.
+    summary = f"Source {source_id} COMPLETED: {images_stored} images stored, {len(problems)} problems"
+    if label_summary is not None:
+        summary += (
+            f"; labels from {label_summary['file']}: {label_summary['stored']} stored, "
+            f"{label_summary['unknownCode']} unknown code, {label_summary['notApplied']} not applied"
         )
-        response.raise_for_status()
-        sources = response.json()
-    except (requests.RequestException, ValueError) as e:
-        print(f"Error: could not list pending sources: {e}")
-        sources = []
+    log(summary)
 
-    for source in sources:
-        # Ignore sources that are not zip files
-        if source["type"]["name"] != "zip-file":
-            continue
+def main():
+    log(
+        f"Upload worker started: project {projectId}, platform {platformUrl}, "
+        f"polling every {POLL_SECONDS} s"
+    )
+    while True:
         try:
-            process_source(source)
-        except Exception as e:
-            send_error(source["id"], f"Unexpected error while processing the zip: {e}")
+            response = requests.get(
+                f"{platformUrl}/api/v1/projects/{projectId}/sources?status=PENDING",
+                headers=headers,
+            )
+            response.raise_for_status()
+            sources = response.json()
+        except (requests.RequestException, ValueError) as e:
+            log(f"Error: could not list pending sources: {e}")
+            sources = []
 
-    time.sleep(POLL_SECONDS)
+        for source in sources:
+            # Only zip uploads are processed here, on purpose: a source of any other
+            # type (single image, small batch) is completed by the platform itself.
+            # Zip detection by extension: TICKET-zip-detection-by-extension.md.
+            if source["type"]["name"] != "zip-file":
+                continue
+            # The field value is the storage key of the zip (the original file name
+            # is not kept by the platform).
+            log(f"Processing source {source['id']} ({source['fields'][0]['value']})")
+            try:
+                process_source(source)
+            except Exception as e:
+                send_error(source["id"], f"Unexpected error while processing the zip: {e}")
+
+        time.sleep(POLL_SECONDS)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

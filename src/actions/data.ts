@@ -35,7 +35,7 @@ async function storeImageSource(
     const storageKey = `uploads/manual/${uuidv4()}.${extension}`;
     
     const metadata = opts?.expertClassTypeId && opts.expertCode
-        ? { "expert-catagory": opts.expertCode }
+        ? { "expert-category": opts.expertCode }
         : undefined;
 
     await putObject(
