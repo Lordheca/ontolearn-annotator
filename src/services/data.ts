@@ -39,6 +39,22 @@ export default async function fetchLastData(projectId: string): Promise<RecentDa
             name: true,
             createdAt: true,
             filePath: true,
+            // Same fields as fetchAllDataFiles
+            annotations: {
+                select: {
+                    author: true,
+                    modelVersion: true,
+                    createdAt: true,
+                    parentAnnotationId: true,
+                    annotationTypes: {
+                        select: {
+                            rank: true,
+                            confidence: true,
+                            classType: { select: { id: true, name: true, code: true } },
+                        },
+                    },
+                },
+            },
         },
     });
 
@@ -47,6 +63,8 @@ export default async function fetchLastData(projectId: string): Promise<RecentDa
         name: file.name,
         uploadedAt: file.createdAt,
         filePath: file.filePath,
+        categories: summarizeCategories(file.annotations),
+        finalCategories: summarizeFinalCategories(file.annotations),
     }));
 }
 
