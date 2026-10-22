@@ -335,7 +335,16 @@
       "loss": "Perte",
       "title": "Statistiques",
       "users": "Utilisateurs",
-      "usersValue": "{value}"
+      "usersValue": "{value}",
+      "agreement": "Accord du modèle avec l’expert",
+      "agreementValue": "{value}%",
+      "agreementNone": "Pas encore de données",
+      "agreementDetail": "{agree} sur {compared} images avec les deux catégories",
+      "testAccuracy": "Exactitude en test ({version}) : {value} %",
+      "distributionTitle": "Images par catégorie de l’expert",
+      "distributionDescription": "{total} images avec une catégorie de l’expert, {withoutExpert} sans",
+      "distributionEmpty": "Aucune catégorie d’expert pour l’instant.",
+      "images": "Images"
     },
     "Users": {
       "title": "Utilisateurs"

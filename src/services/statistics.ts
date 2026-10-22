@@ -1,5 +1,90 @@
 import prisma from "@/lib/prisma";
 import { requireRead } from "@/lib/abac-guards";
+import { summarizeCategories,expertMlDisagree } from "@/lib/annotations";
+import { sortByPosition } from "@/lib/class-types-order";
+import { MODEL_TEST_ACCURACY } from "@/lib/model-info";
+
+export type DashboardCategories = {
+    agreement: { agree: number; compared: number };
+    modelVersion: string | null;
+    testAccuracy: number | null;
+    distribution: { code: string | null; name: string; count: number }[];
+    withExpert: number;
+    withoutExpert: number;
+};
+
+/**
+ * Expert/model agreement and the images per expert category, for the Dashboard.
+ * Same rule as the Annotations "disagree" filter: newest ML annotation of each image,
+ * top 1, exact class (expertMlDisagree).
+ */
+export async function fetchDashboardCategories(projectId: string): Promise<DashboardCategories> {
+    await requireRead(projectId, "statistics");
+
+    const [files, classTypes] = await Promise.all([
+        prisma.dataFile.findMany({
+            where: { source: { projectId } },
+            select: {
+                annotations: {
+                    where: { author: { in: ["EXPERT", "ML"] } },
+                    select: {
+                        author: true,
+                        modelVersion: true,
+                        createdAt: true,
+                        annotationTypes: {
+                            select: {
+                                rank: true,
+                                confidence: true,
+                                classType: { select: { id: true, name: true, code: true } },
+                            },
+                        },
+                    },
+                },
+            },
+        }),
+        prisma.classType.findMany({
+            where: { projectId },
+            select: { id: true, name: true, code: true, position: true, status: true },
+        }),
+    ]);
+
+    const countByClassId = new Map<string, number>();
+    let agree = 0;
+    let compared = 0;
+    let withExpert = 0;
+    let newestMl: { version: string; at: number } | null = null;
+
+    for (const file of files) {
+        const categories = summarizeCategories(file.annotations);
+        const expertId = categories.expert?.id;
+        if (expertId) {
+            withExpert++;
+            countByClassId.set(expertId, (countByClassId.get(expertId) ?? 0) + 1);
+        }
+        if (categories.ml) {
+            const at = categories.ml.createdAt.getTime();
+            if (!newestMl || at > newestMl.at) newestMl = { version: categories.ml.modelVersion, at };
+        }
+        if (categories.expert && categories.ml?.labels[0]) {
+            compared++;
+            if (!expertMlDisagree(categories)) agree++;
+        }
+    }
+
+    const distribution = sortByPosition(classTypes)
+        .filter((c) => c.status === "ACTIVE" || countByClassId.has(c.id))
+        .map((c) => ({ code: c.code, name: c.name, count: countByClassId.get(c.id) ?? 0 }));
+
+    const modelVersion = newestMl?.version || null;
+    return {
+        agreement: { agree, compared },
+        modelVersion,
+        testAccuracy: modelVersion ? MODEL_TEST_ACCURACY[modelVersion] ?? null : null,
+        distribution,
+        withExpert,
+        withoutExpert: files.length - withExpert,
+    };
+}
 
 export type HeaderStatistics = {
     accuracy: {

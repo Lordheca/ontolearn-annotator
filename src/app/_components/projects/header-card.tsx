@@ -24,6 +24,7 @@ export default function HeaderCard({
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{value}</div>
+                {change && <p className="text-xs text-muted-foreground mt-1">{change}</p>}
             </CardContent>
         </Card>
     )

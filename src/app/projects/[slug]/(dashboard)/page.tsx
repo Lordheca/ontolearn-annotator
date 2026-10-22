@@ -1,13 +1,13 @@
 import ProjectBreadcrumb from "@/app/_components/common/project-breadcrumb";
 import RecentDataTable from "@/app/_components/data/recent-data-table";
-import StatisticsCard from "@/app/_components/statistics/statistics-card";
 import StatisticsHeader from "@/app/_components/statistics/statistics-header";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/app/_components/ui/breadcrumb";
-import prisma from "@/lib/prisma";
 import { fetchProject } from "@/services/projects";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { fetchDashboardCategories } from "@/services/statistics";
+import ClassDistributionCard from "@/app/_components/statistics/class-distribution-card";
 
 type Props = {
   params: {
@@ -38,14 +38,7 @@ export default async function DashboardPage({ params }: Props) {
     notFound();
   }
 
-  const statistics = await prisma.statistics.findMany({
-    where: {
-      projectId: project.id,
-    },
-    orderBy: {
-      epoch: "asc",
-    },
-  });
+  const categories = await fetchDashboardCategories(project.id);
 
   return (
     <>
@@ -56,10 +49,14 @@ export default async function DashboardPage({ params }: Props) {
       <ProjectBreadcrumb project={project} />
 
       <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatisticsHeader projectId={project.id} />
+        <StatisticsHeader projectId={project.id} categories={categories} />
       </div>
       <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <StatisticsCard statistics={statistics} />
+        <ClassDistributionCard
+          distribution={categories.distribution}
+          withExpert={categories.withExpert}
+          withoutExpert={categories.withoutExpert}
+        />
         <RecentDataTable projectId={project.id} />
       </div>
     </>

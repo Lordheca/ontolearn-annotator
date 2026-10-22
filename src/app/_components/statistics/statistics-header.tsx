@@ -2,20 +2,34 @@ import HeaderCard from "@/app/_components/projects/header-card";
 import { fetchHeaderStatistics } from "@/services/statistics";
 import { Database, Tags, Target, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { DashboardCategories } from "@/services/statistics";
 
 export type Props = {
     projectId: string;
+    categories: DashboardCategories;
 }
 
-export default async function StatisticsHeader({ projectId }: Props) {
+export default async function StatisticsHeader({ projectId, categories }: Props) {
     const t = await getTranslations("Project.Statistics")
     const statistics = await fetchHeaderStatistics(projectId);
+
+    const { agree, compared } = categories.agreement;
+    const agreementValue = compared > 0
+        ? t('agreementValue', { value: ((agree / compared) * 100).toFixed(1) })
+        : t('agreementNone');
+    const agreementDetails = [
+        compared > 0 ? t('agreementDetail', { agree, compared }) : null,
+        categories.modelVersion && categories.testAccuracy !== null
+            ? t('testAccuracy', { version: categories.modelVersion, value: (categories.testAccuracy * 100).toFixed(1) })
+            : null,
+    ].filter(Boolean).join(" · ");
 
     return (
         <>
             <HeaderCard
-                title={t('accuracy')}
-                value={t('accuracyValue', { value: (statistics.accuracy.value  * 100).toFixed(2) })}
+                title={t('agreement')}
+                value={agreementValue}
+                change={agreementDetails || undefined}
                 icon={<Target className="h-4 w-4 text-muted-foreground" />}
             />
             <HeaderCard

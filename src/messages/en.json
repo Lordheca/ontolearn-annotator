@@ -335,7 +335,16 @@
       "loss": "Loss",
       "title": "Statistics",
       "users": "Users",
-      "usersValue": "{value}"
+      "usersValue": "{value}",
+      "agreement": "Model agrees with expert",
+      "agreementValue": "{value}%",
+      "agreementNone": "No data yet",
+      "agreementDetail": "{agree} of {compared} images with both categories",
+      "testAccuracy": "Test accuracy ({version}): {value}%",
+      "distributionTitle": "Images per expert category",
+      "distributionDescription": "{total} images with an expert category, {withoutExpert} without",
+      "distributionEmpty": "No expert categories yet.",
+      "images": "Images"
     },
     "Users": {
       "title": "Users"
