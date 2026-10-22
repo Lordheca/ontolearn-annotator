@@ -94,12 +94,24 @@ def normalize_code(value):
         code = code[:-2]
     return code
 
+def label_root(names):
+    """The folder that counts as the zip root when looking for the label file.
 
-def split_label_files(skipped):
-    """Separate the label file candidates (at the zip root) from the other skipped files."""
+    Compressing a folder (Windows "Compress to ZIP", macOS "Compress") leaves that
+    folder as the only entry at the root of the zip. In that case its contents count
+    as the root. Otherwise the root is the zip root itself ("").
+    """
+    tops = {name.split(os.sep, 1)[0] for name in names}
+    if len(tops) == 1 and all(os.sep in name for name in names):
+        return next(iter(tops))
+    return ""
+
+
+def split_label_files(skipped, root=""):
+    """Separate the label file candidates (at the zip root, see label_root) from the other skipped files."""
     candidates = [
         name for name in skipped
-        if os.path.dirname(name) == "" and os.path.splitext(name)[1].lower() in LABEL_EXTENSIONS
+        if os.path.dirname(name) == root and os.path.splitext(name)[1].lower() in LABEL_EXTENSIONS
     ]
     others = [name for name in skipped if name not in candidates]
     return candidates, others
@@ -274,7 +286,8 @@ def process_source(source):
             zip_ref.extractall(extract_dir)
 
         images, skipped = list_files(extract_dir)
-        label_files, skipped = split_label_files(skipped)
+        root = label_root([name for name, _ in images] + skipped)
+        label_files, skipped = split_label_files(skipped, root)
         problems = [f"{name} is not an image and was skipped" for name in skipped]
 
         labels = {}  # image name -> class code given by the expert
