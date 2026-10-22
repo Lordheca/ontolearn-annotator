@@ -579,7 +579,8 @@
       "stopWorkflow": "Stop Workflow",
       "stepsCompleted": "{count, plural, =0 {No steps completed yet} one {# step completed} other {# steps completed}}",
       "noStepsYet": "No steps completed yet",
-      "goBackConfirm": "Going back will discard all progress after this step. Continue?"
+      "goBackConfirm": "Going back will discard all progress after this step. Continue?",
+      "stopConfirm": "Stop annotating this image? Steps that were not saved will be lost."
     },
     "history": {
       "stepLabel": "Step {number}",
@@ -665,6 +666,10 @@
       "saved": "Annotation saved.",
       "failed": "The annotation could not be saved: {error}",
       "conflict": "Someone else saved this image after you opened it. Your changes were not saved. Reload the page to see the latest version."
+    },
+    "page": {
+      "title": "Annotate image",
+      "back": "Back"
     }
   }
 }

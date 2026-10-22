@@ -11,6 +11,7 @@ import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { fetchLegendClasses } from "@/lib/class-legend";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BackButton } from "@/app/_components/common/back-button";
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
@@ -126,13 +127,17 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   const userId = session.user.id;
 
   const t = await getTranslations("Workflow.editing");
+  const tPage = await getTranslations("Workflow.page");
   const format = await getFormatter();
 
   return (
     <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Annotate image</h1>
-        <p className="text-gray-600">{dataFile.name}</p>
+      <div className="flex items-start gap-4">
+        <BackButton fallbackHref={`/projects/${slug}/annotations`} label={tPage("back")} />
+        <div>
+          <h1 className="text-2xl font-bold">{tPage("title")}</h1>
+          <p className="text-gray-600">{dataFile.name}</p>
+        </div>
       </div>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <div className="lg:w-72 lg:shrink-0">

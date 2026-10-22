@@ -530,7 +530,8 @@
       "stopWorkflow": "Arrêter le Flux",
       "stepsCompleted": "{count, plural, =0 {Aucune étape complétée} one {# étape complétée} other {# étapes complétées}}",
       "noStepsYet": "Aucune étape complétée",
-      "goBackConfirm": "Revenir en arrière supprimera tout ce qui a été fait après cette étape. Continuer ?"
+      "goBackConfirm": "Revenir en arrière supprimera tout ce qui a été fait après cette étape. Continuer ?",
+      "stopConfirm": "Arrêter l’annotation de cette image ? Les étapes non enregistrées seront perdues."
     },
     "history": {
       "stepLabel": "Étape {number}",
@@ -616,6 +617,10 @@
       "saved": "Annotation enregistrée.",
       "failed": "L'annotation n'a pas pu être enregistrée : {error}",
       "conflict": "Quelqu'un d'autre a enregistré cette image après que vous l'avez ouverte. Vos modifications n'ont pas été enregistrées. Rechargez la page pour voir la dernière version."
+    },
+    "page": {
+      "title": "Annoter l’image",
+      "back": "Retour"
     }
   }
 }

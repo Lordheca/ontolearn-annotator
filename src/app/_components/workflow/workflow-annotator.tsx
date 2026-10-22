@@ -196,6 +196,12 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
     }
   };
 
+  // Stop button: leave the Annotator without saving. Asks first when steps were taken.
+  const handleStop = () => {
+    if (annotations.length > 0 && !window.confirm(t("navigation.stopConfirm"))) return;
+    router.push(`/projects/${projectSlug}/annotations`);
+  };
+
   const handleEvent = (eventType: string, data?: any) => {
     if (!currentState) return;
 
@@ -442,7 +448,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
 
             {/* Control buttons */}
             <div className="flex gap-2">
-              <Button className="bg-red-500 text-white hover:bg-red-600" size="sm" onClick={stopWorkflow}>
+              <Button className="bg-red-500 text-white hover:bg-red-600" size="sm" onClick={handleStop}>
                 {t("navigation.stopWorkflow")}
               </Button>
             </div>
