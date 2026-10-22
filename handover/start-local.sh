@@ -10,6 +10,8 @@
 #   ./start-local.sh                # start everything, then run the dev server in the foreground
 #   ./start-local.sh --seed         # also seed the annotator database (first run only)
 #   ./start-local.sh --no-dev       # bring up the backing services only, don't start Next
+#   ./start-local.sh --prod         # build the annotator and run it in production mode
+#   ./start-local.sh --prod --no-build  # production mode, reuse the last build
 #   ./start-local.sh --rebuild      # force a no-cache rebuild of the ABAC service image
 #   ./start-local.sh --down         # stop both stacks
 #
@@ -44,6 +46,8 @@ DO_SEED=0
 DO_DEV=1
 DO_REBUILD=0
 DO_DOWN=0
+DO_PROD=0
+DO_BUILD=1
 
 for arg in "$@"; do
 	case "$arg" in
@@ -51,8 +55,10 @@ for arg in "$@"; do
 	--no-dev) DO_DEV=0 ;;
 	--rebuild) DO_REBUILD=1 ;;
 	--down) DO_DOWN=1 ;;
+	--prod) DO_PROD=1 ;;
+	--no-build) DO_BUILD=0 ;;
 	-h | --help)
-		sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+		sed -n '3,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 		exit 0
 		;;
 	*)
@@ -61,6 +67,11 @@ for arg in "$@"; do
 		;;
 	esac
 done
+
+if [ "$DO_PROD" -eq 1 ] && [ "$DO_DEV" -eq 0 ]; then
+	echo "--prod and --no-dev cannot be used together" >&2
+	exit 2
+fi
 
 # ----------------------------------------------------------------------- helpers
 
@@ -361,6 +372,28 @@ if port_busy "$ANNOTATOR_PORT"; then
 	warn "if the running one predates a change to .env.local, restart it: it caches"
 	warn "ABAC_SERVER_URL and permission decisions in memory for ABAC_CACHE_TTL seconds"
 	exit 0
+fi
+
+if [ "$DO_PROD" -eq 1 ]; then
+	step "Starting the annotator in production mode (Ctrl+C to stop)"
+
+	# Auth.js rejects requests in production unless it trusts the host.
+	if ! grep -q '^AUTH_TRUST_HOST=' .env.local; then
+		printf '\nAUTH_TRUST_HOST=true\n' >>.env.local
+		ok "added AUTH_TRUST_HOST=true to .env.local"
+	fi
+
+	if [ "$DO_BUILD" -eq 1 ]; then
+		info "building the annotator (a few minutes)"
+		npm run build || die "next build failed — see the output above"
+	elif [ ! -f .next/BUILD_ID ]; then
+		die "no production build found — run '$0 --prod' once without --no-build"
+	fi
+
+	info "code changes need a new build: stop with Ctrl+C and run '$0 --prod' again"
+	info "Stop everything with: $0 --down"
+	# -H 0.0.0.0, like the dev server, so the workers in Docker can reach it.
+	exec npm run start -- -H 0.0.0.0
 fi
 
 step "Starting the dev server (Ctrl+C to stop)"
