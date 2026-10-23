@@ -4,8 +4,11 @@ import {
     ColumnDef,
     flexRender,
     getCoreRowModel,
+    getPaginationRowModel,
     useReactTable,
 } from "@tanstack/react-table"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Button } from "@/app/_components/ui/button"
 
 import {
     Table,
@@ -32,7 +35,10 @@ export function DataTable<TData, TValue>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 50 } },
   })
+  const { pageIndex, pageSize } = table.getState().pagination
 
   return (
     <div className="rounded-md border">
@@ -78,6 +84,40 @@ export function DataTable<TData, TValue>({
           )}
         </TableBody>
       </Table>
+      {table.getPageCount() > 1 && (
+        <div className="flex items-center justify-between border-t px-4 py-3">
+          <p className="text-sm text-muted-foreground">
+            {t("pagination.showing", {
+              from: pageIndex * pageSize + 1,
+              to: Math.min((pageIndex + 1) * pageSize, data.length),
+              total: data.length,
+            })}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              <ChevronLeft className="mr-1 h-4 w-4" />
+              {t("pagination.previous")}
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              {t("pagination.page", { page: pageIndex + 1, pages: table.getPageCount() })}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              {t("pagination.next")}
+              <ChevronRight className="ml-1 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

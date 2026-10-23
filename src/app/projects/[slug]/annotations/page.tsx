@@ -59,9 +59,10 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   }
   const projectId = project.id;
 
-  const t0 = Date.now();
-  const allDataFiles = await fetchDataFiles(projectId);
-  console.log(`[perf] query: ${Date.now() - t0} ms, ${allDataFiles.length} files`);  const legendClasses = await fetchLegendClasses(projectId);
+  const [allDataFiles, legendClasses] = await Promise.all([
+    fetchDataFiles(projectId),
+    fetchLegendClasses(projectId),
+  ]);
 
   if (!allDataFiles) return notFound();
 
@@ -78,7 +79,6 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
     };
   });
 
-  console.log(`[perf] total so far: ${Date.now() - t0} ms, payload: ${Math.round(JSON.stringify(dataFiles).length / 1024)} KB`);
   return (
     <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} classes={legendClasses} />
   );

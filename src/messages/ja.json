@@ -491,6 +491,12 @@
       "noResults": "フィルターに一致するファイルが見つかりません。",
       "clearSearch": "検索をクリア"
     },
+    "pagination": {
+      "showing": "{total} 件中 {from}–{to} 件を表示",
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page} / {pages} ページ"
+    },
     "filters": {
       "all": "すべて",
       "annotatedBtn": "アノテーション済み",

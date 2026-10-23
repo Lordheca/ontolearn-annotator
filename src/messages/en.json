@@ -109,7 +109,13 @@
       "expertCategory": "Expert category",
       "mlSuggestion": "ML suggestion",
       "finalCategory": "Final category",
-      "mlPending": "Pending"
+      "mlPending": "Pending",
+      "pagination": {
+        "showing": "Showing {from}-{to} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} of {pages}"
+      }
     }
   },
   "Errors": {

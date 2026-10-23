@@ -470,6 +470,12 @@
       "noResults": "Aucun fichier correspondant à vos filtres.",
       "clearSearch": "Effacer la recherche"
     },
+    "pagination": {
+      "showing": "{from}–{to} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "page": "Page {page} sur {pages}"
+    },
     "filters": {
       "all": "Tous",
       "annotatedBtn": "Annotés",
