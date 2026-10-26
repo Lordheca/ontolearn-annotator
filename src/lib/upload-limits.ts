@@ -1,6 +1,7 @@
 // Upload rules shared by the upload form and the data server actions
 
-export const MAX_BATCH_IMAGES = 10;
+export const MAX_BATCH_IMAGES = 50;
+export const BATCH_SEND_SIZE = 10;
 
 export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "tiff", "svg", "dzi"];
 
