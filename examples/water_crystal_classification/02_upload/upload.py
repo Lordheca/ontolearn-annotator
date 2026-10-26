@@ -244,6 +244,17 @@ def upload_image(source_id, name, path, expert_code=None):
         if expert_code:
             problem += "; its label was not applied"
         return problem, None
+    if response.status_code == 400:
+        # The platform refused this image (too large, unsupported extension...): report
+        # it and go on with the rest of the zip instead of failing the whole source.
+        try:
+            reason = response.json().get("error") or response.text
+        except ValueError:
+            reason = response.text
+        problem = f"{name} was not stored ({reason[:200]})"
+        if expert_code:
+            problem += "; its label was not applied"
+        return problem, None
     response.raise_for_status()
 
     expert = response.json().get("expertCategory")
