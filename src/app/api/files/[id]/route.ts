@@ -71,7 +71,9 @@ async function streamFile(storedPath: string, downloadName: string): Promise<Res
     const headers = {
         "content-type": contentType,
         "content-disposition": `inline; filename="${downloadName.replace(/"/g, "")}"`,
-        "cache-control": "private, max-age=0, must-revalidate",
+        // Stored objects never change (every key has a uuid), so the browser may keep
+        // them for an hour. private: never in a shared cache, the route is ABAC-gated.
+        "cache-control": "private, max-age=3600",
     };
 
     // §5.4 dual-read: rows written before Phase 2 (Step 8) still have their
@@ -134,6 +136,15 @@ export async function GET(request: Request, { params }: Props) {
         );
         if (denied) return denied;
 
+        // ?variant=preview: the ~1000 px JPEG (TICKET-F1-01), for images shown small and
+        // without regions. Falls back to the original when there is no preview (images
+        // uploaded before F1-01, BMP, deep-zoom). Anything that draws regions must use the
+        // original: region coordinates are pixels of the original.
+        const wantsPreview = new URL(request.url).searchParams.get("variant") === "preview";
+        if (wantsPreview && dataFile.previewPath) {
+            const previewName = `${path.parse(dataFile.name).name}.jpg`;
+            return streamFile(dataFile.previewPath, previewName);
+        }
         return streamFile(dataFile.filePath, dataFile.name);
     }
 
