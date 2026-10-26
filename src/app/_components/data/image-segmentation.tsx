@@ -10,7 +10,7 @@ import BetterPolygon from '@recogito/annotorious-better-polygon';
 import * as Annotorious from '@recogito/annotorious-openseadragon';
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css';
 import OpenSeadragon from 'openseadragon';
-import { ZoomIn, ZoomOut, View, Maximize, Minimize } from 'lucide-react';
+import { ZoomIn, ZoomOut, View, Maximize, Minimize, Hand } from 'lucide-react';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
@@ -305,6 +305,7 @@ export function ImageSegmentation({
           size="sm"
           onClick={() => setSelectedTool('mouse')}
         >
+          <Hand className="h-4 w-4 mr-1" />
           {t("tools.mouse")}
         </Button>
         {selectedTool === 'mouse' && (

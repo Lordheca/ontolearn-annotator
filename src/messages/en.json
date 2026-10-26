@@ -663,9 +663,9 @@
       "tools": {
         "polygon": "Polygon",
         "rectangle": "Rectangle",
-        "mouse": "Mouse"
+        "mouse": "Move"
       },
-      "mouseHint": "To confirm edits, click elsewhere to unselect the area",
+      "mouseHint": "Drag to move the image; use the wheel to zoom",
       "multipleAllowed": "Multiple areas allowed",
       "selected": "{count, plural, one {# selected} other {# selected}}",
       "confirmSingle": "Confirm Area Selection",

@@ -601,16 +601,16 @@
     "areaSelect": {
       "toolLabel": "Outil:",
       "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "fitView": "Ajuster l'image",
-      "fullscreen": "Plein écran",
-      "exitFullscreen": "Quitter le plein écran",
+    "zoomOut": "Zoom arrière",
+    "fitView": "Ajuster l'image",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
       "tools": {
         "polygon": "Polygone",
         "rectangle": "Rectangle",
-        "mouse": "Souris"
+        "mouse": "Déplacer"
       },
-      "mouseHint": "Pour confirmer les modifications, cliquez ailleurs pour désélectionner la zone",
+      "mouseHint": "Faites glisser pour déplacer l'image ; utilisez la molette pour zoomer",
       "multipleAllowed": "Zones multiples autorisées",
       "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
       "confirmSingle": "Confirmer la Sélection de Zone",

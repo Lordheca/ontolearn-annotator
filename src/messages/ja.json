@@ -629,9 +629,9 @@
       "tools": {
         "polygon": "ポリゴン",
         "rectangle": "矩形",
-        "mouse": "マウス"
+        "mouse": "移動"
       },
-      "mouseHint": "編集を確定するには、他の場所をクリックして領域の選択を解除してください",
+      "mouseHint": "ドラッグで画像を移動、ホイールでズーム",
       "multipleAllowed": "複数の領域を許可",
       "selected": "{count, plural, other {#個選択中}}",
       "confirmSingle": "領域の選択を確定",
