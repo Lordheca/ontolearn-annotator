@@ -91,7 +91,17 @@ export function ImageSegmentation({
     const viewerInstance = OpenSeadragon({
       element: containerRef.current,
       tileSources: isDzi(imageUrl) ? imageUrl : { type: 'image', url: imageUrl },
-      showNavigationControl: false,
+      showNavigationControl: false, // our own buttons replace it (step 2)
+      // Zoom range
+      maxZoomPixelRatio: 4,    // up to 4× the image's native pixels
+      minZoomImageRatio: 0.8,  // can zoom out a little past "fit"
+      visibilityRatio: 0.5,    // at least half the image stays on screen when panning
+      // Mouse: wheel zooms, clicks never zoom (clicks are for drawing)
+      gestureSettingsMouse: {
+        scrollToZoom: true,
+        clickToZoom: false,
+        dblClickToZoom: false,
+      },
     } as any);
 
     overlayRef.current = attachRegionOverlay(viewerInstance);
