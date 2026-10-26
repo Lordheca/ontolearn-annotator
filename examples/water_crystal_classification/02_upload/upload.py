@@ -24,7 +24,6 @@ projectId = required_env("PROJECT_ID")
 apiKey = required_env("API_KEY")
 headers = {"Authorization": f"Bearer {apiKey}"}
 
-TARGET_SIZE = (360,240)
 IMAGE_EXTENSIONS = {".jpg",".jpeg",".png", ".gif", ".bmp", ".webp", ".tiff"}
 # Label file of an annotated zip: at the zip root, columns image_name;label
 # (or the client's own headers, Img_name / Label).
@@ -219,13 +218,11 @@ def match_labels(entries, images):
     }
     return labels, problems, counts
 
-def resize_in_place(path):
+def check_readable(path):
+    """Raise if PIL cannot decode the file as an image. The file itself is never changed:
+    the original bytes are what gets stored (the inference worker resizes on its own)."""
     with Image.open(path) as image:
-        resized = image.resize(TARGET_SIZE)
-    # JPEG cannot hold alpha or palette modes.
-    if os.path.splitext(path)[1].lower() in (".jpg", ".jpeg") and resized.mode != "RGB":
-        resized = resized.convert("RGB")
-    resized.save(path)
+        image.load()
 
 
 def upload_image(source_id, name, path, expert_code=None):
@@ -316,13 +313,14 @@ def process_source(source):
                 problems.extend(label_problems)
                 label_summary = {"file": label_files[0], "rows": len(entries), **counts}
 
-        # Resize, then dedupe inside the zip on the resized bytes (the same bytes the
-        # server will checksum, so both dedupe levels agree).
+        # Dedupe inside the zip on the bytes as extracted: the original file, which is
+        # also what the server checksums, so both dedupe levels agree.
         unique = {}  # checksum -> (name, path)
         for name, path in images:
             try:
-                resize_in_place(path)
-            except (OSError, ValueError) as e:  # PIL.UnidentifiedImageError is an OSError
+                check_readable(path)
+            # PIL.UnidentifiedImageError is an OSError; DecompressionBombError is not.
+            except (OSError, ValueError, Image.DecompressionBombError) as e:
                 problems.append(f"{name} could not be read as an image ({e})")
                 continue
             with open(path, "rb") as f:
