@@ -11,6 +11,7 @@ import { PrismaClient, SourceStatus } from "@prisma/client";
 import { MAX_BATCH_IMAGES, extensionOf, isImageFileName } from "@/lib/upload-limits";
 import { checkPermission } from "@/lib/abac-client";
 import { createExpertAnnotation } from "@/lib/annotations";
+import { deleteStoredObjects, storePreview } from "@/lib/image-upload";
 
 export type FormState = {
     message: string;
@@ -33,38 +34,39 @@ async function storeImageSource(
 ): Promise<{ sourceId: string; dataFileId: string }> {
     const extension = extensionOf(file.name);
     const storageKey = `uploads/manual/${uuidv4()}.${extension}`;
-    
+    const type = extension === "dzi" ? "DEEP_ZOOM_IMAGE" : "IMAGE";
+
     const metadata = opts?.expertClassTypeId && opts.expertCode
         ? { "expert-category": opts.expertCode }
         : undefined;
 
-    await putObject(
-        storageKey,
-        Buffer.from(await file.arrayBuffer()),
-        file.type || "application/octet-stream",
-        metadata
-    );
+    const buffer = Buffer.from(await file.arrayBuffer());
+    await putObject(storageKey, buffer, file.type || "application/octet-stream", metadata);
+    // A deep-zoom descriptor is not a picture: no preview.
+    const previewKey = type === "IMAGE" ? await storePreview(storageKey, buffer) : null;
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const source = await prisma.source.create({
+            // tx, not prisma: the Source must roll back with the expert annotation.
+            const source = await tx.source.create({
                 data: {
                     name: "New data",
                     sourceTypeId,
                     projectId: project.id,
                     status: "COMPLETED",
                     destination: "MANUAL",
-                    fields: {create: [{ fieldId, value: storageKey }] },
+                    fields: { create: [{ fieldId, value: storageKey }] },
                     dataFiles: {
                         create: [{
                             name: file.name,
                             filePath: storageKey,
-                            type: extension === "dzi" ? "DEEP_ZOOM_IMAGE" : "IMAGE",
+                            previewPath: previewKey,
+                            type,
                             destination: "MANUAL",
                         }],
                     },
                 },
-                include: {dataFiles: { select: {id: true } } },
+                include: { dataFiles: { select: { id: true } } },
             });
 
             const dataFileId = source.dataFiles[0].id;
@@ -72,17 +74,13 @@ async function storeImageSource(
                 await createExpertAnnotation(tx, dataFileId, opts.expertClassTypeId);
             }
             return { sourceId: source.id, dataFileId };
-        });  
+        });
     } catch (error) {
-        try {
-            await deleteObject(storageKey);
-        } catch (deleteError) {
-            console.error(`Failed to delete orphaned object ${storageKey}:`, deleteError);
-        }
+        await deleteStoredObjects([storageKey, previewKey]);
         throw error;
     }
 }
-// Recieves raw form submission from the browser
+// Receives raw form submission from the browser
 export const createData = authedProcedure
     .createServerAction()
     .input(createDataInputSchema, {

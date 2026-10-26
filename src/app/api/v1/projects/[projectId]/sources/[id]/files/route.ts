@@ -1,10 +1,11 @@
 import { createHash } from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import prisma from "@/lib/prisma";
-import { putObject, deleteObject } from "@/lib/storage";
+import { putObject } from "@/lib/storage";
 import { checkPermissionForApiKey } from "@/lib/abac-client";
 import { checkAccessOrRespond } from "@/lib/abac-route-guard";
 import { createExpertAnnotation, resolveExpertCode } from "@/lib/annotations";
+import { deleteStoredObjects, storePreview } from "@/lib/image-upload";
 
 // Machine upload for the files extracted from a Source (today: upload.py unpacking a
 // zip-file Source). Replaces the legacy POST /api/v1/projects/[projectId]/data, which
@@ -115,6 +116,8 @@ export async function POST(request: Request, { params }: Props) {
         file.type || "application/octet-stream",
         expert.status === "FOUND" ? { "expert-category": expert.code } : undefined
     );
+    // The original is what is stored and checksummed; the preview is only for display.
+    const previewKey = await storePreview(storageKey, buffer);
 
     try {
         // One transaction: an image never exists without the expert category it came with.
@@ -124,6 +127,7 @@ export async function POST(request: Request, { params }: Props) {
                     sourceId: source.id,
                     name: file.name,
                     filePath: storageKey,
+                    previewPath: previewKey,
                     type: "IMAGE",
                     destination: source.destination,
                     metadata: { checksum },
@@ -144,10 +148,8 @@ export async function POST(request: Request, { params }: Props) {
                 : { stored: false, reason: "UNKNOWN_CODE", code: expert.code };
         return json({ ...dataFile, expertCategory }, 201);
     } catch (error) {
-        // Do not leave an orphan object in the bucket if the rows could not be created.
-        await deleteObject(storageKey).catch((e) =>
-            console.error(`Failed to clean up ${storageKey} after DataFile create error:`, e)
-        );
+        // Do not leave orphan objects in the bucket if the rows could not be created.
+        await deleteStoredObjects([storageKey, previewKey]);
         throw error;
     }
 }
