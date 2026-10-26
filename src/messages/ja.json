@@ -621,6 +621,11 @@
     },
     "areaSelect": {
       "toolLabel": "ツール:",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "fitView": "全体表示",
+      "fullscreen": "全画面表示",
+      "exitFullscreen": "全画面を終了",
       "tools": {
         "polygon": "ポリゴン",
         "rectangle": "矩形",

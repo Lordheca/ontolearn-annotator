@@ -655,6 +655,11 @@
     },
     "areaSelect": {
       "toolLabel": "Tool:",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitView": "Fit image",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
       "tools": {
         "polygon": "Polygon",
         "rectangle": "Rectangle",

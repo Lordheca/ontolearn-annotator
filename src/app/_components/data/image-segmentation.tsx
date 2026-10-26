@@ -10,6 +10,7 @@ import BetterPolygon from '@recogito/annotorious-better-polygon';
 import * as Annotorious from '@recogito/annotorious-openseadragon';
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css';
 import OpenSeadragon from 'openseadragon';
+import { ZoomIn, ZoomOut, View, Maximize, Minimize } from 'lucide-react';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
@@ -84,6 +85,9 @@ export function ImageSegmentation({
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);
   const overlayRef = useRef<RegionOverlay | null>(null);
+  const viewerRef = useRef<any>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current || !imageUrl) return;
@@ -104,6 +108,7 @@ export function ImageSegmentation({
       },
     } as any);
 
+    viewerRef.current = viewerInstance;
     overlayRef.current = attachRegionOverlay(viewerInstance);
     const annotorious = Annotorious(viewerInstance, { disableEditor: true });
     setAnnotate(annotorious);
@@ -181,6 +186,7 @@ export function ImageSegmentation({
     return () => {
       overlayRef.current?.destroy();
       overlayRef.current = null;
+      viewerRef.current = null;
       viewerInstance?.destroy();
     };
 
@@ -196,6 +202,12 @@ export function ImageSegmentation({
       annotate.cancelSelected();
     }
   }, [selectedTool, annotate]);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
 
   const styledRegions = useMemo(
     () => styleRegions(existingRegions ?? [], classes ?? []),
@@ -244,8 +256,30 @@ export function ImageSegmentation({
     annotate?.cancelSelected();
   };
 
+  const zoomBy = (factor: number) => {
+    const viewport = viewerRef.current?.viewport;
+    if (!viewport) return;
+    viewport.zoomBy(factor);
+    viewport.applyConstraints(); // keep within maxZoomPixelRatio / minZoomImageRatio
+  };
+
+  const fitView = () => {
+    viewerRef.current?.viewport.goHome();
+  };
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      wrapperRef.current?.requestFullscreen();
+    }
+  };
+
   return (
-    <div className="space-y-4">
+    <div
+      ref={wrapperRef}
+      className={`space-y-4 ${isFullscreen ? 'bg-background p-4 h-screen flex flex-col overflow-auto' : ''}`}
+    >
       <div className="p-2 flex items-center gap-2 text-sm">
         <span className="font-medium">{t("toolLabel")}</span>
         {(toolType === 'polygon' || toolType === 'both') && (
@@ -281,9 +315,31 @@ export function ImageSegmentation({
             {t("multipleAllowed")}
           </span>
         )}
+        <div className="ml-auto flex items-center gap-1">
+          <Button variant="outline" size="sm" onClick={() => zoomBy(1.5)}
+            title={t("zoomIn")} aria-label={t("zoomIn")}>
+            <ZoomIn className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => zoomBy(1 / 1.5)}
+            title={t("zoomOut")} aria-label={t("zoomOut")}>
+            <ZoomOut className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" onClick={fitView}
+            title={t("fitView")} aria-label={t("fitView")}>
+            <View className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" onClick={toggleFullscreen}
+            title={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
+            aria-label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}>
+            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+          </Button>
+        </div>
       </div>
 
-      <div className="relative border rounded bg-gray-50" style={{ height: '60vh' }}>
+      <div
+        className={`relative border rounded bg-gray-50 ${isFullscreen ? 'flex-1 min-h-0' : ''}`}
+        style={isFullscreen ? undefined : { height: '60vh' }}
+      >
         <div ref={containerRef} className="seadragon-viewer" style={{ position: 'relative', height: '100%' }} />
 
         {areas.length > 0 && (
