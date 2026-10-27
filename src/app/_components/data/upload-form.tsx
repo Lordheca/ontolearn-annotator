@@ -18,6 +18,7 @@ import { useToast } from "../ui/use-toast";
 import SelectDataType from "./select-data-type";
 import UploadFields from "./upload-fields";
 import BatchFileList, { BatchItem, ClassOption } from "./batch-file-list";
+import { BATCH_SEND_SIZE } from "@/lib/upload-limits";
 import { Button } from "../ui/button";
 
 export type SourceTypeWithFields = Prisma.SourceTypeGetPayload<{
@@ -98,19 +99,21 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         }
     });
 
-    const batch = useServerAction(createImageBatch, {
-        onSuccess: ({ data }) => {
-            if (data.uploaded > 0) {
-                toast({ title: t('batchUploaded', { count: data.uploaded }) });
-            }
-            if (data.failed.length > 0) {
-                setBatchFailed(data.failed);
-                setBatchItems((current) => current.filter((item) => data.failed.some((f) => f.name === item.file.name)));
-                return;
-            }
-            router.push(`/projects/${project.slug}/data`);
-        }
-    });
+    const batch = useServerAction(createImageBatch);
+
+    const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+    const isUploading = progress !== null;
+
+    // Ask for confirmation if the user tries to leave while groups are still being sent
+    useEffect(() => {
+        if (!isUploading) return;
+        const warn = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = ''; // needed for Chrome to show the dialog
+        };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isUploading]);
 
     const submitData = form.handleSubmit(async (data) => {
         const formData = new FormData();
@@ -130,7 +133,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         execute(formData);
     })
 
-    const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         if (!isBatch) {
             submitData(event);
             return;
@@ -145,16 +148,56 @@ export default function UploadForm({ project, sourceTypes }: Props) {
             return;
         }
 
-        if (batchItems.length === 0) return;
+        if (batchItems.length === 0 || isUploading) return;
 
-        const formData = new FormData();
-        formData.append('sourceTypeId', form.getValues('sourceTypeId'));
-        batchItems.forEach((item) => {
-            formData.append('files', item.file);
-            formData.append('expertClassTypeIds', item.classTypeId);
-        });
+        const sourceTypeId = form.getValues('sourceTypeId');
+        const items = batchItems; // snapshot of the list at submit time
+        let uploaded = 0;
+        const failed: Array<{ name: string; reason: string }> = [];
+        const markChunkFailed = (chunk: BatchItem[]) =>
+            chunk.forEach((item) => failed.push({ name: item.file.name, reason: t('batchChunkFailed') }));
+
         setBatchFailed([]);
-        batch.execute(formData);
+        setProgress({ done: 0, total: items.length });
+
+        for (let start = 0; start < items.length; start += BATCH_SEND_SIZE) {
+            const chunk = items.slice(start, start + BATCH_SEND_SIZE);
+
+            // Each group sends its own files and their expert categories, in the same order
+            const formData = new FormData();
+            formData.append('sourceTypeId', sourceTypeId);
+            chunk.forEach((item) => {
+                formData.append('files', item.file);
+                formData.append('expertClassTypeIds', item.classTypeId);
+            });
+
+            try {
+                const [data, err] = await batch.execute(formData);
+                if (err || !data) {
+                    markChunkFailed(chunk);
+                } else {
+                    uploaded += data.uploaded;
+                    failed.push(...data.failed);
+                }
+            } catch {
+                // network error, server stopped, etc.: this group failed, keep going
+                markChunkFailed(chunk);
+            }
+
+            setProgress({ done: Math.min(start + BATCH_SEND_SIZE, items.length), total: items.length });
+        }
+
+        setProgress(null);
+
+        if (uploaded > 0) {
+            toast({ title: t('batchUploaded', { count: uploaded }) });
+        }
+        if (failed.length > 0) {
+            setBatchFailed(failed);
+            setBatchItems(items.filter((item) => failed.some((f) => f.name === item.file.name)));
+            return;
+        }
+        router.push(`/projects/${project.slug}/data`);
     };
 
     return (
@@ -167,13 +210,6 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         <AlertDescription>
                             {error.message}
                         </AlertDescription>
-                    </Alert>
-                )}
-                {batch.isError && (
-                    <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>{t('errorOccurred')}</AlertTitle>
-                        <AlertDescription>{batch.error.message}</AlertDescription>
                     </Alert>
                 )}
                 {batchFailed.length > 0 && (
@@ -219,15 +255,17 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         zipFile={zipFile}
                         onZipChange={setZipFile}
                         classTypes={classTypes} 
-                        disabled={batch.isPending || isPending} 
+                        disabled={isUploading || isPending} 
                     />
                 ) : (
                     <UploadFields form={form} formFields={formFields} fields={fields} />
                 )}
                 <div className="flex justify-end">
                     {isBatch ? (
-                        <Button type="submit" disabled={(batchItems.length === 0 && !zipFile) || batch.isPending || isPending}>
-                            {t('submit')}
+                        <Button type="submit" disabled={(batchItems.length === 0 && !zipFile) || isUploading || isPending}>
+                            {progress
+                                ? t('batchProgress', { done: progress.done, total: progress.total })
+                                : t('submit')}
                         </Button>
                     ) : (
                         <SubmitButton text={t('submit')} />
