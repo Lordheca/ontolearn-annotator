@@ -72,6 +72,8 @@
       "batchSelect": "Images",
       "batchHint": "Choose up to {max} images. For larger sets, upload a zip.",
       "batchTooMany": "Up to {max} images per upload. For larger sets, upload a zip.",
+      "batchProgress": "Uploading {done} / {total}",
+      "batchChunkFailed": "Could not be uploaded. Try again.",
       "batchNotImage": "Only images can be added. Not added: {names}",
       "batchRemove": "Remove",
       "batchNoFiles": "Choose at least one image.",

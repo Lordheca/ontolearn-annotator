@@ -72,6 +72,8 @@
       "batchSelect": "Images",
       "batchHint": "Choisissez jusqu’à {max} images. Pour un ensemble plus grand, envoyez un zip.",
       "batchTooMany": "{max} images au maximum par envoi. Pour un ensemble plus grand, envoyez un zip.",
+      "batchProgress": "Envoi en cours : {done} / {total}",
+      "batchChunkFailed": "Impossible d’envoyer ce fichier. Réessayez.",
       "batchNotImage": "Seules les images peuvent être ajoutées. Non ajoutées : {names}",
       "batchRemove": "Retirer",
       "batchNoFiles": "Choisissez au moins une image.",
