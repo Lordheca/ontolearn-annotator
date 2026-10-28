@@ -1,6 +1,6 @@
 metadata:
   id: water_crystal_annotation_v1
-  version: 1.1.0
+  version: 1.2.0
   name: Water Crystal Annotation
   description: Scientific workflow for annotating water crystals
   author: NII Research Team
@@ -78,6 +78,17 @@ workflow:
       storeAs: crystal.class
 
       transitions:
+        - target: quality_assessment_irregular
+    # 3b. Quality assesment (irregular only)
+    - id: quality_assessment_irregular
+      type: choice
+      name: Crystal quality
+      prompt: Rate crystal quality
+      options:
+        source: quality_levels
+      storeAs: crystal.quality
+
+      transitions:
         - target: ask_subsections
 
     # 4. Ask for sub-sections (irregular only)
@@ -120,7 +131,7 @@ workflow:
       transitions:
         - target: ask_more_crystals
 
-    # 6. Quality assessment (non-irregular)
+    # 6. Quality assessment (regular crystals; irregulars use quality_assessment_irregular)
     - id: quality_assessment
       type: choice
       name: Crystal quality
