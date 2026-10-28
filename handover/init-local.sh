@@ -257,27 +257,35 @@ package policy
 # from the annotator's request in ontolearn-annotator/src/lib/abac-client.ts):
 #
 #   {
-#     "subject":      {"id": <userId>, "role": "ADMIN" | "USER", "email": <string>},
+#     "subject":      {"id": <userId>, "role": "ADMIN" | "USER" | "MACHINE", "email": <string>},
 #     "resource":     {"id": <projectId>, "type": <resource type, see below>},
 #     "action":       {"name": "read" | "write" | "delete" | "list" | "invite" | "edit"},
 #     "environments": {<env function name>: [<values>]}
 #   }
 #
 # `subject.role` is the caller's Role in THIS project, read from the annotator's
-# ProjectMember table (Prisma enum Role: ADMIN | USER). The annotator already denies
-# non-members before calling here, so a request reaching this policy always comes from
-# a member of resource.id — this policy decides what that member may do, not whether
-# they belong.
+# ProjectMember table (Prisma enum Role: ADMIN | USER), or MACHINE for a project API key.
+# The annotator already denies non-members before calling here, so a request reaching
+# this policy always comes from a member of resource.id — this policy decides what that
+# member may do, not whether they belong.
 #
 # Resource types and actions in use (ontolearn-annotator/src/lib/abac-action-categories.ts):
 #   settings    read, write
 #   data        read, write, delete
+#   source      read, write
 #   task        read, write
 #   playground  read, write
 #   project     read, write, delete
-#   statistics  read
+#   statistics  read, write
 #   user        list, invite, delete, edit
 #   sourceType  list
+#
+# Summary:
+#   ADMIN    everything in the project.
+#   USER     read and list everything; write on task, playground, data and source
+#            (annotate and upload). No delete, no settings, no project or member
+#            administration.
+#   MACHINE  read and write on data, task, playground and source; write on statistics.
 
 # Deny by default: an unknown role, resource type or action is refused.
 default allow := false
@@ -293,10 +301,30 @@ allow if {
 	input.action.name in {"read", "list"}
 }
 
-# A USER may also do the annotation work itself: complete tasks and use the playground.
+# A USER may also do the annotation work itself (complete tasks, use the playground)
+# and upload data: writing data and the Sources an upload creates. Deleting data stays
+# with ADMIN.
 allow if {
 	input.subject.role == "USER"
-	input.resource.type in {"task", "playground"}
+	input.resource.type in {"task", "playground", "data", "source"}
+	input.action.name == "write"
+}
+
+# A MACHINE (a project-scoped API key, see ApiKey in schema.prisma) drives the ML
+# pipeline scripts (examples/*/playground.py, upload.py, 03_inference/inference.py): it
+# may read and write data, tasks, playground tasks and sources within that one project.
+# It has no access to settings, project management or user administration; on
+# statistics it may only write (next rule).
+allow if {
+	input.subject.role == "MACHINE"
+	input.resource.type in {"data", "task", "playground", "source"}
+	input.action.name in {"read", "write"}
+}
+
+# A MACHINE may also report training statistics for its project.
+allow if {
+	input.subject.role == "MACHINE"
+	input.resource.type == "statistics"
 	input.action.name == "write"
 }
 REGO
