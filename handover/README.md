@@ -46,7 +46,7 @@ Sign in with the email provider and pick up the link in maildev - no SMTP needed
   Zenodo download are the one path never executed here, so validate them first;
   everything else in the script was tested against a fabricated archive.
 - **`abac/policy.rego`** - the real policy: `ADMIN` may do anything in its project,
-  `USER` may read and list everything plus write on `task` and `playground`, default deny.
+  `USER` may read and list everything plus write on `task`,`playground`, `data` and `source` (annotate and upload, no delete), `MACHINE` (API keys) reads and writes the pipeline resources, default deny.
   The Zenodo archive ships a *demo* policy instead (`role == "employee"`, matching
   `department`, a `Device_1` attribute) which the annotator's roles can never satisfy, so
   a fresh install denies everything and every project page 404s. `init-local.sh` detects
