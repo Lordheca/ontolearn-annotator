@@ -26,6 +26,7 @@ import {
   type MachineEvent,
 } from '../event-log';
 import type { WorkflowDefinition } from '../types';
+import { groupAnnotationsByContext } from '../../workflow-grouping';
 
 function loadWorkflow(transform: (yaml: string) => string = (y) => y): WorkflowDefinition {
   const yaml = readFileSync(
@@ -52,6 +53,7 @@ const SESSION: MachineEvent[] = [
   { type: 'AREA_SELECTED', data: area(2) },
   { type: 'NEXT', data: 'Singular Irregular' },
   { type: 'NEXT', data: 'Singular Irregular' }, // refine: keep the group
+  { type: 'NEXT', data: 'medium' },
   { type: 'YES', data: true }, // sub-sections
   { type: 'AREA_SELECTED', data: area(3) },
   { type: 'NEXT', data: ['Hexagon'] },
@@ -99,7 +101,8 @@ describe('recording the log', () => {
 
   it('nests choice answers under storeAs, as the save route expects', () => {
     expect(log[1].payload).toEqual({ crystal: { class: 'Hexagon' } });
-    expect(log[9].payload).toEqual({ subsection: { classes: ['Hexagon'] } });
+    expect(log[10].payload).toEqual({ subsection: { classes: ['Hexagon'] } });
+    expect(log[7].payload).toEqual({ crystal: { quality: 'medium' } });
     expect(log[0].payload).toEqual({ coordinates: area(1) });
   });
 
@@ -227,11 +230,11 @@ describe('going back (withoutLastStep + replay)', () => {
 
   it('after a loop answer: removes the step before it and the answer', () => {
     // The user answered "add another sub-section? yes" and is drawing the second one.
-    const upToSecondPass = log.slice(0, 11);
-    expect(upToSecondPass[10].stateId).toBe(LOOP_CHECK_STATE);
+    const upToSecondPass = log.slice(0, 12);
+    expect(upToSecondPass[11].stateId).toBe(LOOP_CHECK_STATE);
 
     const kept = withoutLastStep(workflow, upToSecondPass);
-    expect(kept).toEqual(log.slice(0, 9));
+    expect(kept).toEqual(log.slice(0, 10));
     const snapshot = replayEvents(compile(), workflow, kept).actor.getSnapshot();
     expect(snapshot.value).toEqual({ subsection_loop: 'select_subsection_classes' });
   });
@@ -285,7 +288,7 @@ describe('replay failure (ticket 7c, step 6)', () => {
     const wf = withActiveClasses(workflow, ALL_CLASSES);
     const result = replayEvents(compile(wf), wf, log);
     expect(result.stoppedAt).toBeNull();
-    expect(describePartialRestore(result, '1.1.0', '1.1.0')).toBeNull();
+    expect(describePartialRestore(result, '1.2.0', '1.2.0')).toBeNull();
   });
 
   it('stops at the first answer that uses a deactivated class', () => {
@@ -293,28 +296,28 @@ describe('replay failure (ticket 7c, step 6)', () => {
     const result = replayEvents(compile(wf), wf, log);
 
     // The second sub-section's classes were ["Dendrite", "Hexagon"].
-    expect(result.stoppedAt).toBe(12);
-    expect(result.applied).toEqual(log.slice(0, 12));
+    expect(result.stoppedAt).toBe(13);
+    expect(result.applied).toEqual(log.slice(0, 13));
     expect(result.actor.getSnapshot().value).toEqual({ subsection_loop: 'select_subsection_classes' });
-    expect(describePartialRestore(result, '1.1.0', '1.1.0')).toEqual({
+    expect(describePartialRestore(result, '1.2.0', '1.2.0')).toEqual({
       cause: 'options',
       lastStepName: 'Select sub-section area',
     });
   });
 
   it('a new version of the workflow that still fits replays in full', () => {
-    const bumped = loadWorkflow((yaml) => yaml.replace('version: 1.1.0', 'version: 1.2.0'));
+    const bumped = loadWorkflow((yaml) => yaml.replace('version: 1.2.0', 'version: 1.3.0'));
     const result = replayEvents(compile(bumped), bumped, log);
     expect(result.stoppedAt).toBeNull();
-    expect(describePartialRestore(result, '1.1.0', bumped.metadata.version)).toBeNull();
+    expect(describePartialRestore(result, '1.2.0', bumped.metadata.version)).toBeNull();
   });
 
   it('a new version that no longer fits names the last restored step', () => {
     const edited = loadWorkflow((yaml) =>
-      yaml.replace('version: 1.1.0', 'version: 1.2.0').replace(/quality_assessment/g, 'crystal_quality')
+      yaml.replace('version: 1.2.0', 'version: 1.3.0').replace(/quality_assessment/g, 'crystal_quality')
     );
     const result = replayEvents(compile(edited), edited, log);
-    expect(describePartialRestore(result, '1.1.0', edited.metadata.version)).toEqual({
+    expect(describePartialRestore(result, '1.2.0', edited.metadata.version)).toEqual({
       cause: 'version',
       lastStepName: 'Crystal class',
     });
@@ -322,7 +325,7 @@ describe('replay failure (ticket 7c, step 6)', () => {
 
   it('says so when not even the first step could be restored', () => {
     const edited = loadWorkflow((yaml) =>
-      yaml.replace('version: 1.1.0', 'version: 2.0.0').replace(/select_crystal_area/g, 'draw_crystal')
+      yaml.replace('version: 1.2.0', 'version: 2.0.0').replace(/select_crystal_area/g, 'draw_crystal')
     );
     const result = replayEvents(compile(edited), edited, log);
     expect(result.stoppedAt).toBe(0);
@@ -336,5 +339,97 @@ describe('replay failure (ticket 7c, step 6)', () => {
     expect(choiceValuesOf(workflow, findStateMeta(workflow, 'quality_assessment'))).toEqual(
       new Set(['low', 'medium', 'high'])
     );
+  });
+});
+
+describe('quality on the irregular path (F1-04)', () => {
+  // The class sources are not loaded here, so the refined child's name is not checked:
+  // any child name stands in for a real one.
+  const CHILD = 'Irregular child (test)';
+
+  const variants: [string, string, string][] = [
+    ['Singular Irregular, group kept', 'Singular Irregular', 'Singular Irregular'],
+    ['Singular Irregular, refined to a child', 'Singular Irregular', CHILD],
+    ['Multiple Irregulars, group kept', 'Multiple Irregulars', 'Multiple Irregulars'],
+    ['Multiple Irregulars, refined to a child', 'Multiple Irregulars', CHILD],
+  ];
+
+  it.each(variants)('%s: asks quality after the class, before sub-sections', (_label, group, refined) => {
+    const session: MachineEvent[] = [
+      { type: 'AREA_SELECTED', data: area(1) },
+      { type: 'NEXT', data: group },
+      { type: 'NEXT', data: refined },
+      { type: 'NEXT', data: 'low' }, // quality
+      { type: 'NO', data: false }, // no sub-sections
+      { type: 'NO', data: false }, // no more crystals
+    ];
+    const { log, snapshot } = recordLive(session);
+
+    expect(snapshot.value).toBe('final');
+    expect(log.map((e) => e.stateId)).toEqual([
+      'select_crystal_area',
+      'select_crystal_class',
+      'refine_crystal_class',
+      'quality_assessment_irregular',
+      'ask_subsections',
+      'ask_more_crystals',
+    ]);
+    expect(log[3].payload).toEqual({ crystal: { quality: 'low' } });
+
+    const replayed = replayEvents(compile(), workflow, log);
+    expect(replayed.stoppedAt).toBeNull();
+    expect(replayed.applied).toEqual(log);
+  });
+
+  it('a regular crystal still goes straight from the class to quality_assessment', () => {
+    const { log } = recordLive();
+    expect(log.slice(0, 4).map((e) => e.stateId)).toEqual([
+      'select_crystal_area',
+      'select_crystal_class',
+      'quality_assessment',
+      'ask_more_crystals',
+    ]);
+  });
+  it("groups the irregular quality with its crystal, not with the first sub-section", () => {
+    const { log } = recordLive();
+    const groups = groupAnnotationsByContext(log);
+
+    // Regular crystal, irregular crystal, then its two sub-sections.
+    expect(groups).toHaveLength(4);
+    expect(groups[1].parentState).toBeUndefined();
+    expect(groups[1].annotations.map((e) => e.stateId)).toEqual([
+      'select_crystal_area',
+      'select_crystal_class',
+      'refine_crystal_class',
+      'quality_assessment_irregular',
+    ]);
+    for (const sub of groups.slice(2)) {
+      expect(sub.parentState).toBe('subsection_loop');
+      expect(sub.annotations.some((e) => e.payload?.crystal?.quality)).toBe(false);
+    }
+  });
+  describe('an irregular image saved with v1.1.0', () => {
+    // v1.1.0 had no quality step on the irregular path: its trace is today's log
+    // without event 7 (the irregular quality answer).
+    const { log } = recordLive();
+    const v110Trace = [...log.slice(0, 7), ...log.slice(8)];
+
+    it('reopens up to the new step, with the partial-restore message', () => {
+      const result = replayEvents(compile(), workflow, v110Trace);
+
+      expect(result.stoppedAt).toBe(7);
+      expect(result.applied).toEqual(v110Trace.slice(0, 7));
+      expect(result.actor.getSnapshot().value).toBe('quality_assessment_irregular');
+      expect(describePartialRestore(result, '1.1.0', workflow.metadata.version)).toEqual({
+        cause: 'version',
+        lastStepName: 'Irregular type',
+      });
+    });
+
+    it('can be completed from there', () => {
+      const { actor } = replayEvents(compile(), workflow, v110Trace);
+      for (const event of SESSION.slice(7)) actor.send(event); // quality, then the rest
+      expect(actor.getSnapshot().value).toBe('final');
+    });
   });
 });
