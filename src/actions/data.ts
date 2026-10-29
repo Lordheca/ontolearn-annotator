@@ -19,6 +19,9 @@ export type FormState = {
     issues?: string[];
 };
 
+// Same refusal on every upload path (F1-12): zip, single image and small batch.
+const UPLOAD_FORBIDDEN = "You do not have permission to upload data to this project.";
+
 function singleFileFieldId(sourceType: { fields: { id: string; type: string }[] }): string | null {
     const [only, ...rest] = sourceType.fields;
     return only && rest.length === 0 && only.type === "FILE" ? only.id : null;
@@ -145,6 +148,13 @@ export const createData = authedProcedure
 
         if (!project) {
             throw new Error("Project not found");
+        }
+
+        // F1-12: createImageBatch already checked data:write; the zip and single-image
+        // paths did not. checkPermission also refuses non-members, which this action
+        // never checked either (it finds the project from the sourceTypeId alone).
+        if (!(await checkPermission(project.id, "data:write"))) {
+            throw new Error(UPLOAD_FORBIDDEN);
         }
 
         const singleFieldId = singleFileFieldId(sourceType);
@@ -321,7 +331,7 @@ export const createData = authedProcedure
             }
 
             if (!(await checkPermission(project.id, "data:write"))) {
-                throw new Error("You do not have permission to upload data to this project.");
+                throw new Error(UPLOAD_FORBIDDEN);
             }
 
             const chosenIds = Array.from(new Set(
