@@ -176,6 +176,31 @@
     }
   },
   "Project": {
+    "GettingStarted": {
+      "banner": "Finish setting up this project ({done} of 3 steps done).",
+      "bannerReadOnly": "This project is still being set up ({done} of 3 steps done).",
+      "open": "Getting started",
+      "title": "Getting started",
+      "description": "Complete these steps before uploading images or annotating.",
+      "step": "Step {n}",
+      "done": "Done",
+      "askAdmin": "Only a project admin can complete these steps. Ask a project admin.",
+      "classes": {
+        "title": "Add classes",
+        "description": "The classes annotators choose from. Needed to annotate.",
+        "action": "Add classes"
+      },
+      "workflow": {
+        "title": "Add the workflow YAML",
+        "description": "Settings → Annotations: the steps annotators follow. Needed to annotate.",
+        "action": "Add workflow"
+      },
+      "sourceTypes": {
+        "title": "Add source types",
+        "description": "Describe where images come from. Needed to upload.",
+        "action": "Add source type"
+      }
+    },
     "Create": {
       "title": "Create a project"
     },

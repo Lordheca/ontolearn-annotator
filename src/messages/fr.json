@@ -170,6 +170,31 @@
     }
   },
   "Project": {
+    "GettingStarted": {
+      "banner": "Terminez la configuration de ce projet ({done} étape(s) sur 3 terminée(s)).",
+      "bannerReadOnly": "Ce projet est encore en cours de configuration ({done} étape(s) sur 3 terminée(s)).",
+      "open": "Bien démarrer",
+      "title": "Bien démarrer",
+      "description": "Effectuez ces étapes avant d'importer des images ou d'annoter.",
+      "step": "Étape {n}",
+      "done": "Terminé",
+      "askAdmin": "Seul un administrateur du projet peut effectuer ces étapes. Contactez un administrateur du projet.",
+      "classes": {
+        "title": "Ajouter des classes",
+        "description": "Les classes parmi lesquelles les annotateurs choisissent. Nécessaire pour annoter.",
+        "action": "Ajouter des classes"
+      },
+      "workflow": {
+        "title": "Ajouter le workflow YAML",
+        "description": "Paramètres → Annotations : les étapes que suivent les annotateurs. Nécessaire pour annoter.",
+        "action": "Ajouter le workflow"
+      },
+      "sourceTypes": {
+        "title": "Ajouter des types de source",
+        "description": "Décrivent la provenance des images. Nécessaire pour importer.",
+        "action": "Ajouter un type de source"
+      }
+    },
     "Create": {
       "title": "Créer un projet"
     },
