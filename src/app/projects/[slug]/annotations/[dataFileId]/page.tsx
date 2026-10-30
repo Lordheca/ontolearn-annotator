@@ -4,6 +4,7 @@ import { WorkflowAnnotator } from "@/app/_components/workflow/workflow-annotator
 import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
 import { fetchProject } from "@/services/projects";
+import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
 import { summarizeCategories,toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
@@ -95,9 +96,14 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
     redirect("/login");
   }
   
-  const project = await fetchProject({ slug });
+  const project = await fetchProject({ slug, args: { include: setupInclude } });
   if (!project) {
     return notFound();
+  }
+  // Getting started: no active classes or no workflow YAML means the Annotator would open
+  // with an empty class list. The annotations page explains what is missing.
+  if (!canAnnotate(getSetupStatus(project))) {
+    redirect(`/projects/${slug}/annotations`);
   }
   const dataFile = await fetchDataFile(project.id, dataFileId);
   const annotations = await fetchAnnotations(project.id, dataFileId);
