@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/app/_components/ui/button';
 import { Label } from '@/app/_components/ui/label';
 import { Input } from '@/app/_components/ui/input';
@@ -26,6 +26,7 @@ import {
   type StepSuggestion,
   type SuggestionSource,
 } from '@/lib/class-hierarchy';
+import { classLabelWithCode } from '@/lib/class-label';
 
 // Annotorious/OpenSeadragon rely on browser globals; load client-side only
 const ImageSegmentation = dynamic(
@@ -145,7 +146,8 @@ export function resolveChoiceOptions(
   meta: any,
   context: any,
   imageClasses: ImageClasses,
-  showAll: boolean
+  showAll: boolean,
+  locale: string = 'en'
 ): { options: ChoiceOption[]; filtered: boolean } {
   const rules: ClassHierarchyRules = {
     level: meta.options?.level,
@@ -161,11 +163,11 @@ export function resolveChoiceOptions(
       data: context?.data,
       showAll,
     });
-    // Shown as "1.1 Microparticle"; the stored value stays the class name.
-    const codeOf = new Map(tree.map((c) => [c.name, c.code]));
+    // Shown as "1.1 Microparticle" (or "1.1 微粒子付き" in Japanese); the stored value stays the English class name.
+    const nodeOf = new Map(tree.map((c) => [c.name, c]));
     const labelOf = (name: string) => {
-      const code = codeOf.get(name);
-      return code ? `${code} ${name}` : name;
+      const node = nodeOf.get(name);
+      return node ? classLabelWithCode(node, locale) : name;
     };
     return {
       options: step.names.map((name) => ({ value: name, label: labelOf(name), keepsParent: name === step.keptParent })),
@@ -184,10 +186,10 @@ export function resolveChoiceOptions(
         if (typeof item === 'string') {
           return { value: item, label: item };
         }
-        // A class tree node (/classes?format=tree): shown as "1.1 Microparticle",
-        // stored as the class name.
+        // A class tree node (/classes?format=tree): shown as "1.1 Microparticle" in the user's language,
+        // stored as the English class name.
         if (typeof item?.name === 'string' && 'parent' in item) {
-          return { value: item.name, label: item.code ? `${item.code} ${item.name}` : item.name };
+          return { value: item.name, label: classLabelWithCode(item, locale) };
         }
         // Handle both {value, label} and {id, label} formats
         return {
@@ -561,11 +563,12 @@ function SuggestionRow({
   onPick: (value: string) => void;
   t: any;
 }) {
+  const locale = useLocale();
   if (suggestions.length === 0) return null;
 
   const classText = (name: string) => {
-    const code = tree.find((c) => c.name === name)?.code;
-    return code ? `${code} ${name}` : name;
+    const node = tree.find((c) => c.name === name);
+    return node ? classLabelWithCode(node, locale) : name;
   };
   const sourceText = (source: SuggestionSource) => {
     const percent = Math.round((source.confidence ?? 0) * 100);
@@ -610,8 +613,8 @@ function SuggestionRow({
 function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
   const [selectedValue, setSelectedValue] = useState<string>('');
   const [showAll, setShowAll] = useState(false);
-
-  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
+  const locale = useLocale();
+  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll, locale);
   const tree = classTreeOf(meta, context);
   const stepSuggestions = suggestionsForStep(
     imageClasses.suggestions,
@@ -691,10 +694,11 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
 function MultiChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any; context: any; imageClasses: ImageClasses; onEvent: (eventType: string, data?: any) => void; t: any }) {
   const [selectedOptions, setSelectedOptions] = useState<Array<{ value: string; label: string; rank: number }>>([]);
   const [availableValue, setAvailableValue] = useState<string>('');
-
+  const locale = useLocale();
+  
   // Same resolution as a choice step without hierarchy rules: static values, a list of
   // names, or a class tree shown as "1.1 Microparticle".
-  const { options: allOptions } = resolveChoiceOptions(meta, context, NO_IMAGE_CLASSES, false);
+  const { options: allOptions } = resolveChoiceOptions(meta, context, NO_IMAGE_CLASSES, false, locale);
   const tree = classTreeOf(meta, context);
   const stepSuggestions = suggestionsForStep(
     imageClasses.suggestions,

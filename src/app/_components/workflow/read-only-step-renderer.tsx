@@ -6,7 +6,8 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { labelForValue, type LabelledClass } from "@/lib/class-label";
 import type { HistoryStep } from "@/lib/workflow-engine/types";
 import { CheckCircle2 } from "lucide-react";
 import { ImageWithAreaOverlay } from "@/app/_components/common/image-with-area-overlay";
@@ -15,8 +16,11 @@ interface ReadOnlyStepProps {
   step: HistoryStep;
   stepNumber: number;
   imageUrl?: string;
+  /** Class names in the payload are shown as their label (display only). */
+  classes?: LabelledClass[];
 }
 
+const NO_CLASSES: LabelledClass[] = [];
 /**
  * Generic read-only step wrapper
  */
@@ -159,7 +163,8 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
 /**
  * Read-only choice display
  */
-export function ReadOnlyChoice({ step, stepNumber }: ReadOnlyStepProps) {
+export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadOnlyStepProps) {
+  const locale = useLocale();
   const selectedValue = step.annotation.payload;
 
   const getNestedValue = (obj: any): any => {
@@ -186,6 +191,7 @@ export function ReadOnlyChoice({ step, stepNumber }: ReadOnlyStepProps) {
     displayValue = String(selectedValue);
   }
   
+  displayValue = labelForValue(displayValue, classes, locale);
   return (
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
@@ -203,7 +209,8 @@ export function ReadOnlyChoice({ step, stepNumber }: ReadOnlyStepProps) {
 /**
  * Read-only multi-choice display
  */
-export function ReadOnlyMultiChoice({ step, stepNumber }: ReadOnlyStepProps) {
+export function ReadOnlyMultiChoice({ step, stepNumber, classes = NO_CLASSES }: ReadOnlyStepProps) {
+  const locale = useLocale();
   let selections: any[] = [];
   
   // Extract the actual selections from the payload
@@ -246,6 +253,7 @@ export function ReadOnlyMultiChoice({ step, stepNumber }: ReadOnlyStepProps) {
               } else {
                 displayValue = String(item);
               }
+              displayValue = labelForValue(displayValue, classes, locale);
               
               return (
                 <li key={index} className="flex items-center gap-2 text-sm">
@@ -308,16 +316,16 @@ export function ReadOnlyYesNo({ step, stepNumber }: ReadOnlyStepProps) {
 /**
  * Main router for read-only step rendering
  */
-export function ReadOnlyStepRenderer({ step, stepNumber, imageUrl }: ReadOnlyStepProps) {
+export function ReadOnlyStepRenderer({ step, stepNumber, imageUrl, classes }: ReadOnlyStepProps) {
   switch (step.stateType) {
     case 'area_select':
       return <ReadOnlyAreaSelect step={step} stepNumber={stepNumber} imageUrl={imageUrl} />;
     
     case 'choice':
-      return <ReadOnlyChoice step={step} stepNumber={stepNumber} />;
+      return <ReadOnlyChoice step={step} stepNumber={stepNumber} classes={classes} />;
     
     case 'multi_choice':
-      return <ReadOnlyMultiChoice step={step} stepNumber={stepNumber} />;
+      return <ReadOnlyMultiChoice step={step} stepNumber={stepNumber} classes={classes} />;
     
     case 'yes_no':
       return <ReadOnlyYesNo step={step} stepNumber={stepNumber} />;

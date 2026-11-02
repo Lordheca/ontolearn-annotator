@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/app/_components/ui/button';
 import { v4 as uuid } from 'uuid';
 // @ts-ignore
@@ -14,6 +14,7 @@ import { ZoomIn, ZoomOut, View, Maximize, Minimize, Hand } from 'lucide-react';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
+
 
 interface ImageSegmentationProps {
   imageUrl: string;
@@ -76,6 +77,7 @@ export function ImageSegmentation({
   classes,
 }: ImageSegmentationProps) {
   const t = useTranslations("Workflow.areaSelect");
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [annotate, setAnnotate] = useState<any>(null);
   const [selectedTool, setSelectedTool] = useState<'mouse' | 'rectangle' | 'polygon'>(
@@ -210,8 +212,8 @@ export function ImageSegmentation({
   }, []);
 
   const styledRegions = useMemo(
-    () => styleRegions(existingRegions ?? [], classes ?? []),
-    [existingRegions, classes]
+    () => styleRegions(existingRegions ?? [], classes ?? [], locale),
+    [existingRegions, classes, locale]
   );
   useEffect(() => {
     overlayRef.current?.update(styledRegions);

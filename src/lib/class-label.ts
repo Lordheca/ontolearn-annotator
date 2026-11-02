@@ -36,3 +36,12 @@ export function classLabelWithCode(
   const label = classLabel(c, locale);
   return c.code ? `${c.code} ${label}` : label;
 }
+
+/**
+ * The label of a value a step stored: the class's label when `value` is one of the
+ * class names, else `value` unchanged (quality levels, yes/no, free text).
+ */
+export function labelForValue(value: string, classes: LabelledClass[], locale: string): string {
+  const match = classes.find((c) => c.name === value);
+  return match ? classLabel(match, locale) : value;
+}

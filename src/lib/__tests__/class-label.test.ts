@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { classLabel, classLabelWithCode, readTranslations } from "../class-label";
+import { classLabel, classLabelWithCode, readTranslations, labelForValue } from "../class-label";
 
 const hexagon = { name: "Hexagon", code: "1.2", translations: { ja: "六角形", fr: "Hexagone" } };
 
@@ -46,5 +46,19 @@ describe("readTranslations", () => {
 
   it.each([null, undefined, "六角形", 42, ["六角形"]])("returns {} for %j", (value) => {
     expect(readTranslations(value)).toEqual({});
+  });
+});
+
+describe("labelForValue", () => {
+  const classes = [hexagon, { name: "Combination" }];
+
+  it("shows a stored class name as its label", () => {
+    expect(labelForValue("Hexagon", classes, "ja")).toBe("六角形");
+  });
+
+  it("leaves other values and untranslated classes as they are", () => {
+    expect(labelForValue("Good", classes, "ja")).toBe("Good");
+    expect(labelForValue("Combination", classes, "ja")).toBe("Combination");
+    expect(labelForValue("Hexagon", classes, "en")).toBe("Hexagon");
   });
 });

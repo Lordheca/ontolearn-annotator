@@ -5,6 +5,7 @@ import OpenSeadragon from 'openseadragon';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend';
+import { useLocale } from 'next-intl';
 
 function isDzi(url: string): boolean {
   return /\.dzi(\?|$)/.test(url);
@@ -27,6 +28,7 @@ export function RegionPreview({
   selectedId?: string | null;
   height?: string;
 }) {
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<RegionOverlay | null>(null);
   const [ready, setReady] = useState(false);
@@ -51,10 +53,10 @@ export function RegionPreview({
 
   const styled = useMemo(
     () =>
-      styleRegions(regions, classes).map((region) =>
+      styleRegions(regions, classes, locale).map((region) =>
         region.id === selectedId ? { ...region, highlighted: true } : region
       ),
-    [regions, classes, selectedId]
+    [regions, classes, selectedId, locale]
   );
 
   useEffect(() => {

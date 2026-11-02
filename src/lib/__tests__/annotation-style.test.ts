@@ -208,4 +208,13 @@ describe("styleRegions", () => {
     expect(styled.label).toBe("Round");
     expect(styled.color).toBe(CLASS_PALETTE[0]);
   });
+
+  it("labels a region in the user's language, with the same colour, falling back to English", () => {
+  const withJa: StyledClass[] = classes.map((c) =>
+    c.name === "Hexagon" ? { ...c, translations: { ja: "六角形" } } : c
+  );
+  const styled = styleRegions([region("Hexagon"), region("Singular Irregular")], withJa, "ja");
+  expect(styled.map((r) => r.label)).toEqual(["1.2 六角形", "1.7 Singular Irregular"]);
+  expect(styled[0]!.color).toBe(styleRegions([region("Hexagon")], classes)[0]!.color);
+  });
 });

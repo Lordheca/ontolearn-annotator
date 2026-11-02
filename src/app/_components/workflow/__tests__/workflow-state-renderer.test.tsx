@@ -58,6 +58,44 @@ describe('Choice steps with class hierarchy rules', () => {
     { name: 'Combination', code: '2.1', parent: null, hasChildren: false },
     { name: 'Multiple Irregulars', code: '2.4', parent: null, hasChildren: true },
   ];
+    const JA: Record<string, string> = {
+    Hexagon: '六角形',
+    'Singular Irregular': '単数の不定形',
+    'Simple Plate': '板状',
+    'Multiple Irregulars': '複数の不定形',
+  };
+  const jaTree: ClassNode[] = tree.map((c) => (JA[c.name] ? { ...c, translations: { ja: JA[c.name]! } } : c));
+  const jaSources = { class_tree: { type: 'static', data: jaTree } };
+
+  it('labels the options in Japanese and keeps the English name as the value', () => {
+    const context = { data: {}, dataSources: jaSources };
+    expect(resolveChoiceOptions(classStep, context, classes('Hexagon'), false, 'ja').options).toEqual([
+      { value: 'Hexagon', label: '1.2 六角形', keepsParent: false },
+      { value: 'Combination', label: '2.1 Combination', keepsParent: false }, // no translation
+    ]);
+  });
+
+  it('shows a Japanese suggestion button that still sends the English class name', () => {
+    const onEvent = vi.fn();
+    const machineWithClass = { config: { states: { select_crystal_class: { meta: classStep } } } };
+    render(
+      <NextIntlClientProvider locale="ja" messages={messages}>
+        <WorkflowStateRenderer
+          state={{ value: 'select_crystal_class', context: { data: {}, dataSources: jaSources } }}
+          machine={machineWithClass}
+          onEvent={onEvent}
+          projectId="project-1"
+          dataFileId="file-1"
+          userId="user-1"
+          imageClasses={{ expert: 'Simple Plate', suggestions: [{ name: 'Simple Plate', expert: true, ml: null }] }}
+        />
+      </NextIntlClientProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '1.7 単数の不定形 — Expert: 1.7.1 板状' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(onEvent).toHaveBeenCalledWith('NEXT', 'Singular Irregular');
+  });
   const dataSources = { class_tree: { type: 'static', data: tree } };
   const classStep = {
     type: 'choice',
@@ -248,5 +286,14 @@ describe('Sub-section (multi_choice) steps', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(onEvent).toHaveBeenCalledWith('NEXT', ['Simple Plate', 'Hexagon']);
+  });
+
+  it('labels the sub-section classes in Japanese, storing the English names', () => {
+  const jaSub: ClassNode[] = subTree.map((c) => (c.name === 'Hexagon' ? { ...c, translations: { ja: '六角形' } } : c));
+  const jaContext = { data: {}, dataSources: { sub_tree: { type: 'static', data: jaSub } } };
+  expect(resolveChoiceOptions(meta, jaContext, { expert: null, suggestions: [] }, false, 'ja').options).toEqual([
+      { value: 'Hexagon', label: '1.2 六角形' },
+      { value: 'Simple Plate', label: '1.7.1 Simple Plate' },
+  ]);
   });
 });

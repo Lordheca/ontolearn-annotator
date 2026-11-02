@@ -1,12 +1,9 @@
 import type { ImageCategories } from "@/lib/annotations";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { classLabelWithCode } from "@/lib/class-label";
 
 type Props = { categories: ImageCategories };
-type Category = { code: string | null; name: string };
-
-function labelText(category: Category) {
-    return category.code ? `${category.code} ${category.name}` : category.name;
-}
+type Category = { code: string | null; name: string; translations?: unknown};
 
 function percent(confidence: number) {
     return `${Math.round(confidence * 100)}%`;
@@ -18,6 +15,8 @@ function sameClass(a: Category, b: Category) {
 
 export function SuggestionsPanel({ categories }: Props) {
     const t = useTranslations("Annotations.suggestions")
+    const locale = useLocale();
+    const labelText = (category: Category) => classLabelWithCode(category, locale);
     const { expert, ml } = categories;
     const topLabel = ml?.labels[0];
     const agreement = expert && topLabel ? (sameClass(expert, topLabel) ? "agree" : "differ") : null;

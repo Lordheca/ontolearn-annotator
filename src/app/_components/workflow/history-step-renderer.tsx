@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import type { HistoryStep } from "@/lib/workflow-engine/types";
 import { WorkflowStateRenderer } from "./workflow-state-renderer";
 import { ReadOnlyStepRenderer } from "./read-only-step-renderer";
+import type { StyledClass } from "@/lib/annotation-style";
 
 interface HistoryStepRendererProps {
   step: HistoryStep;
@@ -20,6 +21,8 @@ interface HistoryStepRendererProps {
   context?: any;
   onEvent?: (eventType: string, data?: any) => void;
   imageUrl?: string;
+  /** Project classes, so a stored class name is shown in the user's language. */
+  classes?: StyledClass[];
 }
 
 /**
@@ -39,6 +42,7 @@ export function HistoryStepRenderer({
   dataFileId,
   userId,
   imageUrl,
+  classes,
 }: HistoryStepRendererProps & {
   machine?: any;
   projectId?: string;
@@ -49,7 +53,7 @@ export function HistoryStepRenderer({
   
   // Read-only mode for completed steps
   if (isReadOnly) {
-    return <ReadOnlyStepRenderer step={step} stepNumber={stepNumber} imageUrl={imageUrl} />;
+    return <ReadOnlyStepRenderer step={step} stepNumber={stepNumber} imageUrl={imageUrl} classes={classes} />;
   }
 
   // Active mode - show interactive form

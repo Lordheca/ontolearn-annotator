@@ -411,6 +411,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
                       isActive={false}
                       isReadOnly={true}
                       imageUrl={imageUrl}
+                      classes={classes}
                     />
                   </div>
                 );

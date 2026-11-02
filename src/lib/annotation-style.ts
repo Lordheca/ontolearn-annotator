@@ -4,6 +4,7 @@ import {
   groupAnnotationsByContext,
   type GroupableEvent,
 } from "@/lib/workflow-grouping";
+import { classLabelWithCode } from "./class-label";
 
 /**
  * Visual rules for drawn regions (ticket 7d): one colour per class, one line style
@@ -15,6 +16,8 @@ export type RegionLevel = "crystal" | "subsection";
 export interface StyledClass {
   code: string | null;
   name: string;
+  /** ClassType.translations, for the region labels (display only). */
+  translations?: unknown;
 }
 
 /** Colour of a region whose class has not been chosen yet. Not in the palette. */
@@ -126,7 +129,7 @@ export interface StyledRegion extends DrawnRegion {
 }
 
 /** Colour, line style and label for each region, from the project's class list. */
-export function styleRegions(regions: DrawnRegion[], allClasses: StyledClass[]): StyledRegion[] {
+export function styleRegions(regions: DrawnRegion[], allClasses: StyledClass[], locale: string = "en" ): StyledRegion[] {
   return regions.map((region) => {
     const cls = region.className
       ? allClasses.find((c) => c.name === region.className) ?? { code: null, name: region.className }
@@ -135,7 +138,8 @@ export function styleRegions(regions: DrawnRegion[], allClasses: StyledClass[]):
       ...region,
       color: classColor(cls, allClasses),
       ...levelStyle(region.level),
-      label: cls ? (cls.code ? `${cls.code} ${cls.name}` : cls.name) : null,
+      // Display only: colour and matching use the English name.
+      label: cls ? classLabelWithCode(cls, locale) : null,
     };
   });
 }

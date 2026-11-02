@@ -153,18 +153,19 @@ export type AnnotationWithTypes = {
   annotationTypes: {
     rank: number;
     confidence?: number | null;
-    classType: { id?: string; name: string; code?: string | null };
+    classType: { id?: string; name: string; code?: string | null; translations?: unknown };
   }[];
 };
 
 /** What the UI shows for one image. */
 export type ImageCategories = {
-  expert: { id?: string | null; code: string | null; name: string } | null;
+  /** `translations` (ClassType.translations) is for classLabel, display only. */
+  expert: { id?: string | null; code: string | null; name: string; translations?: unknown } | null;
   /** The newest ML annotation, labels in rank order. */
   ml: {
     modelVersion: string;
     createdAt: Date;
-    labels: { id?: string | null; code: string | null; name: string; confidence: number }[];
+    labels: { id?: string | null; code: string | null; name: string; translations?: unknown; confidence: number }[];
   } | null;
 };
 
@@ -186,7 +187,8 @@ export function summarizeCategories(annotations: AnnotationWithTypes[]): ImageCa
       ? { 
         id: expertType.classType.id ?? null,
         code: expertType.classType.code ?? null,
-        name: expertType.classType.name 
+        name: expertType.classType.name,
+        translations: expertType.classType.translations,
       }
       : null,
     ml: newestMl
@@ -197,6 +199,7 @@ export function summarizeCategories(annotations: AnnotationWithTypes[]): ImageCa
           id: t.classType.id ?? null,
           code: t.classType.code ?? null,
           name: t.classType.name,
+          translations: t.classType.translations,
           confidence: t.confidence ?? 0,
         })),
       }
