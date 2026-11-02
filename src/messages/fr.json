@@ -94,13 +94,7 @@
       "title": "Données",
       "upload": "Téléverser des données",
       "uploadDisabledNoSourceType": "Ajoutez un type de sources avant de téléverser des données.",
-      "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données.",
-      "noSourceTypes": {
-        "title": "Ce projet n'a pas encore de type de sources",
-        "description": "Un type de sources définit le type de données qui peuvent être téléversées dans ce projet. Ajoutez-en un pour commencer à téléverser des images.",
-        "add": "Ajouter un type de sources",
-        "askAdmin": "Demandez à un administrateur du projet d'en ajouter un."
-      }
+      "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données."
     },
     "Table": {
       "actions": "Actions",
@@ -217,6 +211,7 @@
       "visibilityPublic": "Public"
     },
     "Header": {
+      "annotationsDisabled": "Ajoutez d'abord des classes et un workflow (voir « Bien démarrer »).",
       "dashboard": "Tableau de bord",
       "data": "Données",
       "playground": "Terrain de jeu",
@@ -473,6 +468,10 @@
     }
   },
   "Annotations": {
+    "notReady": {
+      "title": "L'annotation n'est pas encore disponible",
+      "description": "Ce projet a besoin d'au moins une classe active et d'un workflow YAML. Utilisez « Bien démarrer » en haut de la page pour terminer sa configuration."
+    },
     "suggestions": {
       "label": "Catégories suggérées",
       "expert": "Catégorie de l'expert",

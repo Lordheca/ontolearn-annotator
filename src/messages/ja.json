@@ -93,13 +93,7 @@
       "title": "データ",
       "upload": "データのアップロード",
       "uploadDisabledNoSourceType": "データをアップロードする前に、ソースタイプを追加してください。",
-      "uploadDisabledNoPermission": "データをアップロードする権限がありません。",
-      "noSourceTypes": {
-        "title": "このプロジェクトにはまだソースタイプがありません",
-        "description": "ソースタイプは、このプロジェクトにアップロードできるデータの種類を定義します。画像のアップロードを始めるには、ソースタイプを追加してください。",
-        "add": "ソースタイプを追加",
-        "askAdmin": "プロジェクトの管理者に追加を依頼してください。"
-      }
+      "uploadDisabledNoPermission": "データをアップロードする権限がありません。"
     },
     "Table": {
       "actions": "アクション",
@@ -204,6 +198,7 @@
       "visibilityPublic": "パブリック"
     },
     "Header": {
+      "annotationsDisabled": "先にクラスとワークフローを追加してください（「はじめに」を参照）。",
       "dashboard": "ダッシュボード",
       "data": "データ",
       "playground": "プレイグラウンド",
@@ -494,6 +489,10 @@
     }
   },
   "Annotations": {
+    "notReady": {
+      "title": "まだアノテーションできません",
+      "description": "このプロジェクトには、有効なクラスが 1 つ以上とワークフロー YAML が必要です。ページ上部の「はじめに」から設定を完了してください。"
+    },
     "suggestions": {
       "label": "推奨カテゴリ",
       "expert": "専門家のカテゴリ",

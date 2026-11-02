@@ -94,13 +94,7 @@
       "title": "Data",
       "upload": "Upload Data",
       "uploadDisabledNoSourceType": "Add a source type before uploading data.",
-      "uploadDisabledNoPermission": "You don't have permission to upload data.",
-      "noSourceTypes": {
-        "title": "This project has no source types yet",
-        "description": "A source type defines what kind of data can be uploaded to this project. Add one to start uploading images.",
-        "add": "Add a source type",
-        "askAdmin": "Ask a project admin to add one."
-      }
+      "uploadDisabledNoPermission": "You don't have permission to upload data."
     },
     "Table": {
       "actions": "Actions",
@@ -223,6 +217,7 @@
       "visibilityPublic": "Public"
     },
     "Header": {
+      "annotationsDisabled": "Add classes and a workflow first (see Getting started).",
       "dashboard": "Dashboard",
       "data": "Data",
       "playground": "Playground",
@@ -528,6 +523,10 @@
     }
   },
   "Annotations": {
+    "notReady": {
+      "title": "Annotating isn't available yet",
+      "description": "This project needs at least one active class and a workflow YAML. Use Getting started at the top of the page to finish setting it up."
+    },
     "suggestions": {
       "label": "Suggested categories",
       "expert": "Expert category",
