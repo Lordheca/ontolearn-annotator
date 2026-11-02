@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import HeaderMenu from "@/app/_components/header/header-menu";
 import { GettingStarted } from "@/app/_components/projects/getting-started";
 import { checkPermission } from "@/lib/abac-client";
-import { getSetupStatus, setupInclude } from "@/lib/project-setup";
+import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
 import { fetchProject } from "@/services/projects";
 import { notFound } from "next/navigation";
 
@@ -29,8 +29,7 @@ export default async function Layout({
 
     return (
         <div className="flex min-h-screen w-full flex-col">
-            <HeaderMenu project={project} />
-            <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
+            <HeaderMenu project={project} annotationsEnabled={canAnnotate(status)} />            <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
                 {/* useSearchParams needs a Suspense boundary in the App Router. */}
                 <Suspense fallback={null}>
                     <GettingStarted slug={params.slug} status={status} canEditSettings={canEditSettings} />

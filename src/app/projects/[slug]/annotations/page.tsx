@@ -5,6 +5,7 @@ import { AnnotationsTableClient } from "@/app/_components/annotations/annotation
 // Goes through the service so a denied project:read becomes null -> notFound(), instead
 // of the unguarded lookup this page used to do.
 import { fetchProject } from "@/services/projects";
+import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
 import { summarizeCategories, summarizeFinalCategories } from "@/lib/annotations";
 import { fetchLegendClasses } from "@/lib/class-legend";
 import type { StyledClass } from "@/lib/annotation-style";
@@ -53,8 +54,7 @@ async function fetchDataFiles(projectId: string) {
 
 export default async function AnnotationsPage({ params }: { params: { slug: string } }) {
   const { slug } = params;
-  const project = await fetchProject({ slug });
-  if (!project) {
+  const project = await fetchProject({ slug, args: { include: setupInclude } });  if (!project) {
     return notFound();
   }
   const projectId = project.id;
@@ -80,12 +80,17 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   });
 
   return (
-    <AnnotationsPageContent slug={slug} dataFiles={dataFiles} projectName={project.name} classes={legendClasses} />
+    <AnnotationsPageContent
+      slug={slug}
+      dataFiles={dataFiles}
+      projectName={project.name}
+      classes={legendClasses}
+      ready={canAnnotate(getSetupStatus(project))}
+    />
   );
 }
 
-function AnnotationsPageContent({ slug, dataFiles, projectName, classes }: { slug: string; dataFiles: any; projectName: string; classes: StyledClass[] }) {
-  const t = useTranslations("Annotations");
+function AnnotationsPageContent({ slug, dataFiles, projectName, classes, ready }: { slug: string; dataFiles: any; projectName: string; classes: StyledClass[]; ready: boolean }) {  const t = useTranslations("Annotations");
 
   return (
     <div className="p-8 space-y-6">
@@ -93,6 +98,16 @@ function AnnotationsPageContent({ slug, dataFiles, projectName, classes }: { slu
         <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{t("title")}</h1>
         <p className="text-gray-600 dark:text-gray-400 mt-1">{t("subtitle", { projectName })}</p>
       </div>
+
+      {!ready && (
+        <div
+          role="status"
+          className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <p className="font-medium">{t("notReady.title")}</p>
+          <p>{t("notReady.description")}</p>
+        </div>
+      )}
 
       <AnnotationsTableClient slug={slug} dataFiles={dataFiles} classes={classes} />
     </div>
