@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { PermissionDeniedError, requireWrite } from "@/lib/abac-guards";
+import { Prisma } from "@prisma/client";
 import {
   ClassImportConflictError,
   ClassImportError,
   parseClassesCsv,
   planImport,
   summarizePlan,
+  type ClassTranslations,
 } from "@/lib/class-types-import";
 import { z } from "zod";
 
@@ -17,6 +19,11 @@ const importSchema = z.object({
   dryRun: z.boolean(),
 });
 
+// No translation is stored as NULL, not as an empty object.
+function translationsToJson(translations: ClassTranslations){
+  return Object.keys(translations).length > 0 ? translations : Prisma.DbNull;
+}
+
 /**
  * POST /api/projects/[slug]/class-types/import
  * Imports a class list (classes.csv) into the project's class types.
@@ -25,6 +32,7 @@ const importSchema = z.object({
  * the response says what the import would do; the real import returns the same shape.
  * The import only creates classes or adds information to existing ones: it never
  * deletes or deactivates a class.
+ * Translations (name_<locale> columns) are merged: the file fills or replaces the locale it has, and never removes removes one.
  */
 export async function POST(
   request: NextRequest,
@@ -70,7 +78,7 @@ export async function POST(
       async (tx) => {
         const existing = await tx.classType.findMany({
           where: { projectId: project.id },
-          select: { id: true, name: true, code: true, position: true, relatedId: true },
+          select: { id: true, name: true, code: true, position: true, relatedId: true, translations: true, },
         });
         const plan = planImport(rows, existing);
         if (dryRun) return summarizePlan(plan);
@@ -82,7 +90,7 @@ export async function POST(
           const { code, name, position } = action.row;
           if (action.kind === "create") {
             const created = await tx.classType.create({
-              data: { projectId: project.id, name, code, position, status: "ACTIVE" },
+              data: { projectId: project.id, name, code, position, status: "ACTIVE", translations: translationsToJson(action.row.translations), },
             });
             idByCode.set(code, created.id);
           } else {
@@ -90,7 +98,7 @@ export async function POST(
             if (action.kind !== "unchanged") {
               await tx.classType.update({
                 where: { id: action.id },
-                data: { name, code, position },
+                data: { name, code, position, translations: translationsToJson(action.row.translations) },
               });
             }
           }

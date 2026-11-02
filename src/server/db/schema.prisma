@@ -325,6 +325,9 @@ model ClassType {
   code            String?
   // Row order of the imported list = the model's output order. Null when not imported.
   position        Int?
+  // Names in other languages, by locale: { "ja": "六角形" }. Display only: `name` stays the
+  // value that annotations store and the workflow compares. Null = no translation.
+  translations    Json?
   status          ClassTypeStatus  @default(ACTIVE)
   // Parent class in the hierarchy ("1.7.3" -> the ClassType with code "1.7").
   relatedId       String?
