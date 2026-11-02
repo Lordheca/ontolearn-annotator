@@ -159,6 +159,8 @@ export async function checkPermission(
  * function only asks ABAC what that machine may do, not whether it belongs here.
  */
 
+const LAST_USED_RESOLUTION_MS = 60_000;
+
 export async function resolveApiKey(
   request: Request,
   projectId: string
@@ -180,10 +182,27 @@ export async function resolveApiKey(
     return null;
   }
 
-  // Don't block the request on this — fire and forget.
-  prisma.apiKey
-    .update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } })
-    .catch((e) => console.error("Failed to update ApiKey.lastUsedAt:", e));
+  // lastUsedAt only answers "is this key still in use?": minute precision is enough.
+  // Writing it on every request made the upload and inference workers (one shared
+  // key) update the same row concurrently, and MariaDB 11's snapshot isolation
+  // refused one of them (error 1020, "Record has changed since last read").
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - LAST_USED_RESOLUTION_MS);
+  if (!apiKey.lastUsedAt || apiKey.lastUsedAt < cutoff) {
+    // Don't block the request on this — fire and forget. updateMany is a single
+    // UPDATE (update() reads the row first), and the cutoff in the WHERE makes the
+    // other concurrent callers no-ops once one of them has written.
+    prisma.apiKey
+      .updateMany({
+        where: { id: apiKey.id, OR: [{ lastUsedAt: null }, { lastUsedAt: { lt: cutoff } }] },
+        data: { lastUsedAt: now },
+      })
+      .catch((e) => {
+        // Lost the race to another request that just wrote it: nothing to report.
+        if (String(e?.message).includes("1020")) return;
+        console.error("Failed to update ApiKey.lastUsedAt:", e);
+      });
+  }
 
   return { id: `apikey:${apiKey.id}`, role: "MACHINE", email: null };
 }
