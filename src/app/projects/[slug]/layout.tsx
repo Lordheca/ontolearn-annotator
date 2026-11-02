@@ -29,7 +29,12 @@ export default async function Layout({
 
     return (
         <div className="flex min-h-screen w-full flex-col">
-            <HeaderMenu project={project} annotationsEnabled={canAnnotate(status)} />            <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
+            <HeaderMenu
+                project={project}
+                annotationsEnabled={canAnnotate(status)}
+                gettingStarted={{ slug: params.slug, status, canEditSettings }}
+            />
+            <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
                 {/* useSearchParams needs a Suspense boundary in the App Router. */}
                 <Suspense fallback={null}>
                     <GettingStarted slug={params.slug} status={status} canEditSettings={canEditSettings} />

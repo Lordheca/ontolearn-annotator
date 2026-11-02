@@ -176,6 +176,8 @@
       "open": "Getting started",
       "title": "Getting started",
       "description": "Complete these steps before uploading images or annotating.",
+      "descriptionComplete": "This project is set up. You can change any of these in Settings.",
+      "progress": "{done}/{total} steps completed",
       "step": "Step {n}",
       "done": "Done",
       "askAdmin": "Only a project admin can complete these steps. Ask a project admin.",

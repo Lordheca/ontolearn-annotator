@@ -170,6 +170,8 @@
       "open": "Bien démarrer",
       "title": "Bien démarrer",
       "description": "Effectuez ces étapes avant d'importer des images ou d'annoter.",
+      "descriptionComplete": "Ce projet est configuré. Vous pouvez modifier chacun de ces éléments dans les Paramètres.",
+      "progress": "{done}/{total} étapes terminées",
       "step": "Étape {n}",
       "done": "Terminé",
       "askAdmin": "Seul un administrateur du projet peut effectuer ces étapes. Contactez un administrateur du projet.",

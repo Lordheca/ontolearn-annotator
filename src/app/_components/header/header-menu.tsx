@@ -2,6 +2,8 @@ import { Button } from "@/app/_components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/app/_components/ui/sheet";
 import { Project } from "@/lib/definitions";
 import { Brain, Menu } from "lucide-react";
+import { GettingStartedIcon } from "@/app/_components/projects/getting-started";
+import type { SetupStatus } from "@/lib/project-setup";
 import { getTranslations } from "next-intl/server";
 import { checkPermission } from "@/lib/abac-client";
 import Link from "next/link";
@@ -11,10 +13,13 @@ import HeaderLink from "./header-link";
 export default async function HeaderMenu({
   project,
   annotationsEnabled = true,
+  gettingStarted,
 }: {
   project?: Project;
   /** Getting started: false until the project has active classes and a workflow YAML. */
   annotationsEnabled?: boolean;
+  /** Getting started: shows the checklist icon (admins, setup complete). */
+  gettingStarted?: { slug: string; status: SetupStatus; canEditSettings: boolean };
 }) {
   const t = await getTranslations("Project.Header");
   
@@ -105,6 +110,7 @@ export default async function HeaderMenu({
         </SheetContent>
       </Sheet>
       <div className="flex w-full justify-end items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+        {gettingStarted && <GettingStartedIcon {...gettingStarted} />}
         <DropdownUser />
       </div>
     </header>

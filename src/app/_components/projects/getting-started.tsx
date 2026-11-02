@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Circle } from "lucide-react";
+import { CheckCircle2, Circle, ListChecks } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import {
   Dialog,
@@ -21,27 +21,121 @@ export const GETTING_STARTED_PARAM = "getting-started";
 type Props = {
   slug: string;
   status: SetupStatus;
-  /** settings:write — only admins get the buttons that open Settings. */
+  /** settings:write — only admins get the step buttons and the header icon. */
   canEditSettings: boolean;
 };
 
+function stepsOf(slug: string, status: SetupStatus) {
+  return [
+    { key: "classes", done: status.hasClasses, href: `/projects/${slug}/settings/class-types` },
+    { key: "sourceTypes", done: status.hasSourceTypes, href: `/projects/${slug}/settings/source-types/create` },
+    { key: "workflow", done: status.hasWorkflow, href: `/projects/${slug}/settings/annotations` },
+  ] as const;
+}
+
+/** The popup itself, shared by the banner (setup incomplete) and the header icon (complete). */
+function GettingStartedDialog({
+  slug,
+  status,
+  canEditSettings,
+  open,
+  onOpenChange,
+  onNavigate,
+}: Props & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** A step button was clicked: close without touching the URL, the link navigates. */
+  onNavigate: () => void;
+}) {
+  const t = useTranslations("Project.GettingStarted");
+  const steps = stepsOf(slug, status);
+  const doneCount = steps.filter((step) => step.done).length;
+  const complete = doneCount === steps.length;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="gap-6 p-8">
+        <DialogHeader className="space-y-2">
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{complete ? t("descriptionComplete") : t("description")}</DialogDescription>
+        </DialogHeader>
+
+        <ol className="grid gap-5">
+          {steps.map((step, i) => (
+            <li key={step.key} className="flex flex-col gap-4 rounded-lg border p-5">
+              <div className="flex items-start gap-3">
+                {step.done ? (
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-label={t("done")} />
+                ) : (
+                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                )}
+                <div className={step.done ? "space-y-1 opacity-60" : "space-y-1"}>
+                  <p className="font-medium">
+                    {t("step", { n: i + 1 })} · {t(`${step.key}.title`)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">{t(`${step.key}.description`)}</p>
+                </div>
+              </div>
+              {canEditSettings &&
+                (step.done ? (
+                  // Done: same button, greyed out, not clickable.
+                  <Button size="sm" variant="secondary" disabled className="w-52 self-center">
+                    {t(`${step.key}.action`)}
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" className="w-52 self-center">
+                    <Link href={step.href} onClick={onNavigate}>
+                      {t(`${step.key}.action`)}
+                    </Link>
+                  </Button>
+                ))}
+            </li>
+          ))}
+        </ol>
+
+        {!canEditSettings && (
+          <p className="text-center text-sm text-muted-foreground">{t("askAdmin")}</p>
+        )}
+
+        <p
+          className={
+            complete
+              ? "text-center text-sm font-semibold text-green-500"
+              : "text-center text-sm text-muted-foreground"
+          }
+        >
+          {t("progress", { done: doneCount, total: steps.length })}
+        </p>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Banner + popup while setup is incomplete (everyone sees the banner). */
 export function GettingStarted({ slug, status, canEditSettings }: Props) {
   const t = useTranslations("Project.GettingStarted");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(searchParams.get(GETTING_STARTED_PARAM) === "1");
+  const complete = isSetupComplete(status);
 
-  if (isSetupComplete(status)) {
+  // The App Router keeps layouts mounted between pages, so the status computed in
+  // layout.tsx would stay as it was on arrival. While setup is incomplete, re-render
+  // the server components on each navigation so the checkmarks follow Settings.
+  useEffect(() => {
+    if (!complete) {
+      router.refresh();
+    }
+    // Only on navigation: `complete` and `router` changing must not trigger a refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  if (complete) {
     return null;
   }
 
-  const steps = [
-    { key: "classes", done: status.hasClasses, href: `/projects/${slug}/settings/class-types` },
-    { key: "workflow", done: status.hasWorkflow, href: `/projects/${slug}/settings/annotations` },
-    { key: "sourceTypes", done: status.hasSourceTypes, href: `/projects/${slug}/settings/source-types/create` },
-  ] as const;
-  const doneCount = steps.filter((step) => step.done).length;
+  const doneCount = stepsOf(slug, status).filter((step) => step.done).length;
 
   const onOpenChange = (next: boolean) => {
     setOpen(next);
@@ -66,43 +160,40 @@ export function GettingStarted({ slug, status, canEditSettings }: Props) {
           {t("open")}
         </Button>
       </div>
+      <GettingStartedDialog
+        slug={slug}
+        status={status}
+        canEditSettings={canEditSettings}
+        open={open}
+        onOpenChange={onOpenChange}
+        onNavigate={() => setOpen(false)}
+      />
+    </>
+  );
+}
 
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("title")}</DialogTitle>
-            <DialogDescription>{t("description")}</DialogDescription>
-          </DialogHeader>
+/** Header icon once setup is complete: admins can still look at the steps. */
+export function GettingStartedIcon({ slug, status, canEditSettings }: Props) {
+  const t = useTranslations("Project.GettingStarted");
+  const [open, setOpen] = useState(false);
 
-          <ol className="grid gap-3">
-            {steps.map((step, i) => (
-              <li key={step.key} className="flex items-start gap-3 rounded-md border p-3">
-                {step.done ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-label={t("done")} />
-                ) : (
-                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-                )}
-                <div className="flex-1">
-                  <p className="font-medium">
-                    {t("step", { n: i + 1 })} · {t(`${step.key}.title`)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{t(`${step.key}.description`)}</p>
-                </div>
-                {canEditSettings && !step.done && (
-                  <Button asChild size="sm">
-                    {/* Navigating away drops the query string, so closing is enough. */}
-                    <Link href={step.href} onClick={() => setOpen(false)}>
-                      {t(`${step.key}.action`)}
-                    </Link>
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ol>
+  if (!canEditSettings || !isSetupComplete(status)) {
+    return null;
+  }
 
-          {!canEditSettings && <p className="text-sm text-muted-foreground">{t("askAdmin")}</p>}
-        </DialogContent>
-      </Dialog>
+  return (
+    <>
+      <Button variant="outline" size="icon" onClick={() => setOpen(true)} title={t("open")} aria-label={t("open")}>
+        <ListChecks className="h-5 w-5 text-green-500" />
+      </Button>
+      <GettingStartedDialog
+        slug={slug}
+        status={status}
+        canEditSettings={canEditSettings}
+        open={open}
+        onOpenChange={setOpen}
+        onNavigate={() => setOpen(false)}
+      />
     </>
   );
 }
