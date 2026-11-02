@@ -2,13 +2,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../../messages/en.json';
-import { GettingStarted } from '../getting-started';
+import { GettingStarted, GettingStartedIcon } from '../getting-started';
 import type { SetupStatus } from '@/lib/project-setup';
 
 // vi.mock is hoisted above the imports: vi.hoisted lets the mock share these.
-const nav = vi.hoisted(() => ({ replace: vi.fn(), search: new URLSearchParams() }));
+const nav = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn(), search: new URLSearchParams() }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: nav.replace }),
+  useRouter: () => ({ replace: nav.replace, refresh: nav.refresh }),
   usePathname: () => '/projects/demo',
   useSearchParams: () => nav.search,
 }));
@@ -69,6 +69,13 @@ describe('GettingStarted', () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     expect(screen.getByText(/Ask a project admin/)).toBeTruthy();
   });
+  it('shows the progress and greys out finished steps instead of removing their button', () => {
+    show({ ...NONE, hasClasses: true }, { query: 'getting-started=1' });
+
+    expect(screen.getByText('1/3 steps completed')).toBeTruthy();
+    const done = screen.getByRole('button', { name: 'Add classes' }) as HTMLButtonElement;
+    expect(done.disabled).toBe(true);
+  });
 
   it('closing removes ?getting-started=1 so a refresh does not reopen it', () => {
     show(NONE, { query: 'getting-started=1' });
@@ -76,5 +83,40 @@ describe('GettingStarted', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(nav.replace).toHaveBeenCalledWith('/projects/demo');
+  });
+});
+
+const ALL: SetupStatus = { hasClasses: true, hasWorkflow: true, hasSourceTypes: true };
+
+function showIcon(status: SetupStatus, admin = true) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <GettingStartedIcon slug="demo" status={status} canEditSettings={admin} />
+    </NextIntlClientProvider>
+  );
+}
+
+describe('GettingStartedIcon (header)', () => {
+  it('admin, setup complete: opens the popup with every step done and greyed out', () => {
+    showIcon(ALL);
+    fireEvent.click(screen.getByRole('button', { name: 'Getting started' }));
+
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('This project is set up. You can change any of these in Settings.')).toBeTruthy();
+    expect(screen.getByText('3/3 steps completed')).toBeTruthy();
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    for (const name of ['Add classes', 'Add source type', 'Add workflow']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
+  it('non-admin: no icon, even when setup is complete', () => {
+    const { container } = showIcon(ALL, false);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('setup incomplete: no icon (the banner covers it)', () => {
+    const { container } = showIcon({ ...ALL, hasWorkflow: false });
+    expect(container.innerHTML).toBe('');
   });
 });
