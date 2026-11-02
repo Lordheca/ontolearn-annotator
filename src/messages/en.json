@@ -94,13 +94,7 @@
       "title": "Data",
       "upload": "Upload Data",
       "uploadDisabledNoSourceType": "Add a source type before uploading data.",
-      "uploadDisabledNoPermission": "You don't have permission to upload data.",
-      "noSourceTypes": {
-        "title": "This project has no source types yet",
-        "description": "A source type defines what kind of data can be uploaded to this project. Add one to start uploading images.",
-        "add": "Add a source type",
-        "askAdmin": "Ask a project admin to add one."
-      }
+      "uploadDisabledNoPermission": "You don't have permission to upload data."
     },
     "Table": {
       "actions": "Actions",
@@ -176,6 +170,33 @@
     }
   },
   "Project": {
+    "GettingStarted": {
+      "banner": "Finish setting up this project ({done} of 3 steps done).",
+      "bannerReadOnly": "This project is still being set up ({done} of 3 steps done).",
+      "open": "Getting started",
+      "title": "Getting started",
+      "description": "Complete these steps before uploading images or annotating.",
+      "descriptionComplete": "This project is set up. You can change any of these in Settings.",
+      "progress": "{done}/{total} steps completed",
+      "step": "Step {n}",
+      "done": "Done",
+      "askAdmin": "Only a project admin can complete these steps. Ask a project admin.",
+      "classes": {
+        "title": "Add classes",
+        "description": "The classes annotators choose from. Needed to annotate.",
+        "action": "Add classes"
+      },
+      "workflow": {
+        "title": "Add the workflow YAML",
+        "description": "Settings → Annotations: the steps annotators follow. Needed to annotate.",
+        "action": "Add workflow"
+      },
+      "sourceTypes": {
+        "title": "Add source types",
+        "description": "Describe where images come from. Needed to upload.",
+        "action": "Add source type"
+      }
+    },
     "Create": {
       "title": "Create a project"
     },
@@ -198,6 +219,7 @@
       "visibilityPublic": "Public"
     },
     "Header": {
+      "annotationsDisabled": "Add classes and a workflow first (see Getting started).",
       "dashboard": "Dashboard",
       "data": "Data",
       "playground": "Playground",
@@ -503,6 +525,10 @@
     }
   },
   "Annotations": {
+    "notReady": {
+      "title": "Annotating isn't available yet",
+      "description": "This project needs at least one active class and a workflow YAML. Use Getting started at the top of the page to finish setting it up."
+    },
     "suggestions": {
       "label": "Suggested categories",
       "expert": "Expert category",

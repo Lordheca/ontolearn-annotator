@@ -1,5 +1,6 @@
 "use client";
 
+import { GETTING_STARTED_PARAM } from "@/app/_components/projects/getting-started";
 import {
     Form,
     FormControl,
@@ -76,8 +77,8 @@ export default function ProjectForm({
         }),
       });
       
-      router.push(`/projects/${values.slug}`);
-    } catch (err) {
+      router.push(`/projects/${values.slug}?${GETTING_STARTED_PARAM}=1`);
+        } catch (err) {
       // Error is already shown via error state
     }
   };

@@ -2,20 +2,44 @@ import { Button } from "@/app/_components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/app/_components/ui/sheet";
 import { Project } from "@/lib/definitions";
 import { Brain, Menu } from "lucide-react";
+import { GettingStartedIcon } from "@/app/_components/projects/getting-started";
+import type { SetupStatus } from "@/lib/project-setup";
 import { getTranslations } from "next-intl/server";
 import { checkPermission } from "@/lib/abac-client";
 import Link from "next/link";
 import DropdownUser from "./dropdown-user";
 import HeaderLink from "./header-link";
 
-export default async function HeaderMenu({ project }: { project?: Project }) {
-
+export default async function HeaderMenu({
+  project,
+  annotationsEnabled = true,
+  gettingStarted,
+}: {
+  project?: Project;
+  /** Getting started: false until the project has active classes and a workflow YAML. */
+  annotationsEnabled?: boolean;
+  /** Getting started: shows the checklist icon (admins, setup complete). */
+  gettingStarted?: { slug: string; status: SetupStatus; canEditSettings: boolean };
+}) {
   const t = await getTranslations("Project.Header");
   
   // Check permissions server-side
   const canReadData = project ? await checkPermission(project.id, "data:read") : false;
   const canWritePlayground = project ? await checkPermission(project.id, "playground:write") : false;
   const canReadTask = project ? await checkPermission(project.id, "task:read") : false;
+
+  
+  const annotationsLink = !project ? null : annotationsEnabled ? (
+    <HeaderLink href={`/projects/${project.slug}/annotations`}>{t('annotations')}</HeaderLink>
+  ) : (
+    <span
+      title={t('annotationsDisabled')}
+      aria-disabled="true"
+      className="cursor-not-allowed text-muted-foreground/50"
+    >
+      {t('annotations')}
+    </span>
+  );
 
   return (
     <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-10">
@@ -39,7 +63,7 @@ export default async function HeaderMenu({ project }: { project?: Project }) {
             {canReadTask && (
               <HeaderLink href={`/projects/${project.slug}/tasks`}>{t('tasks')}</HeaderLink>
             )}
-            <HeaderLink href={`/projects/${project.slug}/annotations`}>{t('annotations')}</HeaderLink>
+            {annotationsLink}
             <HeaderLink href={`/projects/${project.slug}/settings`}>{t('settings')}</HeaderLink>
           </>
         )}
@@ -78,7 +102,7 @@ export default async function HeaderMenu({ project }: { project?: Project }) {
                 {canReadTask && (
                   <HeaderLink href={`/projects/${project.slug}/tasks`}>{t('tasks')}</HeaderLink>
                 )}
-                <HeaderLink href={`/projects/${project.slug}/annotations`}>{t('annotations')}</HeaderLink>
+                {annotationsLink}
                 <HeaderLink href={`/projects/${project.slug}/settings`}>{t('settings')}</HeaderLink>
               </>
             )}
@@ -86,6 +110,7 @@ export default async function HeaderMenu({ project }: { project?: Project }) {
         </SheetContent>
       </Sheet>
       <div className="flex w-full justify-end items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+        {gettingStarted && <GettingStartedIcon {...gettingStarted} />}
         <DropdownUser />
       </div>
     </header>

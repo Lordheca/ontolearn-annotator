@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/_components/ui/t
 import { checkPermission } from "@/lib/abac-client";
 import { fetchProject } from "@/services/projects";
 import { fetchAllDataFiles } from "@/services/data";
-import { Plus, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,10 +33,7 @@ export default async function DataPage({ params }: { params: { slug: string } })
         notFound();
     }
 
-    const [canWriteData, canWriteSettings] = await Promise.all([
-        checkPermission(project.id, "data:write"),
-        checkPermission(project.id, "settings:write"),
-    ]);
+    const canWriteData = await checkPermission(project.id, "data:write");
     const hasSourceTypes = project.sourceTypes.length > 0;
     // File Storage Remediation Plan follow-up (found during Step 9
     // verification, 2026-09-24): this tab used to render project.data --
@@ -80,28 +77,8 @@ export default async function DataPage({ params }: { params: { slug: string } })
                         <TabsTrigger value="sources">{t('sources')}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="data">
-                        {hasSourceTypes ? (
-                            <DataTable columns={columns} data={dataFiles} />
-                        ) : (
-                            <div className="flex flex-col items-center gap-3 rounded-md border p-10 text-center">
-                                <p className="font-medium">{t('noSourceTypes.title')}</p>
-                                <p className="max-w-md text-sm text-muted-foreground">
-                                    {t('noSourceTypes.description')}
-                                </p>
-                                {canWriteSettings ? (
-                                    <Button asChild>
-                                        <Link href={`/projects/${params.slug}/settings/source-types/create`}>
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            {t('noSourceTypes.add')}
-                                        </Link>
-                                    </Button>
-                                ) : (
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('noSourceTypes.askAdmin')}
-                                    </p>
-                                )}
-                            </div>
-                        )}
+                        {/* Getting started (layout banner + popup) explains a missing source type. */}
+                        <DataTable columns={columns} data={dataFiles} />
                     </TabsContent>
                     <TabsContent value="sources">
                         <SourceDataTable columns={sourceColumns} data={project.sources} />

@@ -7,8 +7,10 @@ import { ClassTypesClient } from '../class-types-client';
 
 vi.mock('@/app/_components/ui/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
-// Les vraies traductions, pour ne pas dépendre d'un jeu de clés réécrit à la main.
 import enMessages from '@/messages/en.json';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}));
 
 beforeEach(() => {
   global.fetch = vi.fn().mockResolvedValue({

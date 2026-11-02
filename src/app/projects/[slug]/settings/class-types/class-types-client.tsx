@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/app/_components/ui/button";
+import { useRouter } from "next/navigation";
 import { Input } from "@/app/_components/ui/input";
 import {
   Table,
@@ -59,6 +60,7 @@ interface Props {
 
 export function ClassTypesClient({ slug, readOnly }: Props) {
   const t = useTranslations("Project.ClassTypes");
+  const router = useRouter();
   const { toast } = useToast();
 
   const [classTypes, setClassTypes] = useState<ClassType[]>([]);
@@ -84,13 +86,16 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
   const [importing, setImporting] = useState(false);
 
   // Load class types
-  const loadClassTypes = async () => {
+  const loadClassTypes = async (refreshLayout = true) => {
     try {
       setLoading(true);
       const response = await fetch(`/api/projects/${slug}/class-types`);
       if (!response.ok) throw new Error("Failed to fetch");
       const data = await response.json();
       setClassTypes(data);
+      if (refreshLayout) {
+        router.refresh();
+      }
     } catch (error) {
       toast({
         title: t("errors.load"),
@@ -102,7 +107,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
   };
 
   useEffect(() => {
-    loadClassTypes();
+    loadClassTypes(false);
   }, [slug]);
 
   // Filter class types
