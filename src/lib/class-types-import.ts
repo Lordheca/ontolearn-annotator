@@ -9,6 +9,9 @@
 // Every ClassImportError message is shown to the user as it is.
 
 import { locales } from "@/i18n";
+import { readTranslations, type ClassTranslations } from "./class-label";
+
+export { ClassTranslations};
 
 export const MAX_CLASSES = 500;
 export const MAX_NAME_LENGTH = 100;
@@ -31,12 +34,6 @@ export class ClassImportConflictError extends ClassImportError {
     this.name = "ClassImportConflictError";
   }
 }
-
-/**
- * Names of a class in other languages, by locale: { ja: "六角形" }.
- * The English name is ClassType.name and is never stored here.
- */
-export type ClassTranslations = Record<string, string>;
 
 export type ClassRow = {
   code: string;
@@ -102,16 +99,6 @@ function findTranslationColumns(header: string[]): { column: number; locale: str
     columns.push({ column, locale });
   });
   return columns;
-}
-
-/** Reads ClassType.translations as stored. Anything that is not a non-empty string is dropped. */
-export function readTranslations(value: unknown): ClassTranslations {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
-  const result: ClassTranslations = {};
-  for (const [locale, text] of Object.entries(value)) {
-    if (typeof text === "string" && text.trim() !== "") result[locale] = text;
-  }
-  return result;
 }
 
 /** The file wins for the locales it fills; the others are kept (an import never deletes). */

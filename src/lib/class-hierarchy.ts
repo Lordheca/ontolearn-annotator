@@ -1,6 +1,7 @@
 // The class hierarchy as the Annotator's class steps need it. Pure: no Prisma, so it
 // can be used by API routes and client components alike.
 import { sortByPosition } from "@/lib/class-types-order";
+import { readTranslations, type ClassTranslations } from "./class-label";
 import type { ClassSuggestion } from "./annotations";
 
 /** One class in `GET /api/projects/[slug]/classes?format=tree`. */
@@ -10,6 +11,8 @@ export type ClassNode = {
   /** Name of the parent class, null for a top-level class. */
   parent: string | null;
   hasChildren: boolean;
+  /** Translated names, for classLabel (display only). Omitted when the class has none. */
+  translations?: ClassTranslations;
 };
 
 /** The ClassType fields the tree is built from. */
@@ -19,6 +22,8 @@ export type ClassRow = {
   code: string | null;
   position: number | null;
   relatedId: string | null;
+  /** ClassType.translations as stored (JSON, may be null). */
+  translations?: unknown;
 };
 
 /**
@@ -26,6 +31,7 @@ export type ClassRow = {
  * a parent that is not among them (inactive) is ignored, so its children are treated
  * as top-level. `exclude` removes classes by name after the tree is built, so a class
  * keeps `hasChildren` and its children keep their `parent` even if it is excluded.
+ * Names (never translations) are what `exclude`, `parent` and the options compare.
  */
 export function toClassTree(classTypes: ClassRow[], exclude: string[] = []): ClassNode[] {
   const nameById = new Map(classTypes.map((c) => [c.id, c.name]));
@@ -35,12 +41,16 @@ export function toClassTree(classTypes: ClassRow[], exclude: string[] = []): Cla
 
   return sortByPosition(classTypes)
     .filter((c) => !exclude.includes(c.name))
-    .map((c) => ({
-      name: c.name,
-      code: c.code,
-      parent: (c.relatedId && nameById.get(c.relatedId)) || null,
-      hasChildren: parentIds.has(c.id),
-    }));
+    .map((c) => {
+      const translations = readTranslations(c.translations);
+      return {
+        name: c.name,
+        code: c.code,
+        parent: (c.relatedId && nameById.get(c.relatedId)) || null,
+        hasChildren: parentIds.has(c.id),
+        ...(Object.keys(translations).length > 0 ? { translations } : {}),
+      };
+    });
 }
 
 /** The class hierarchy rules of a choice step (same fields as ClassHierarchyOptions). */

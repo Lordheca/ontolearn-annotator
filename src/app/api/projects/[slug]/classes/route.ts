@@ -28,8 +28,9 @@ export async function GET(
       ? excludeParam.split(",").map(item => item.trim())
       : [];
     
-    // format=tree adds the hierarchy (parent, hasChildren) for the Annotator's class
-    // steps. Without it the response stays a list of names, as every workflow expects.
+    // format=tree adds the hierarchy (parent, hasChildren) and each class's translations
+    // (F1-06, display only) for the Annotator's class steps. Without it the response stays
+    // a list of English names, as every workflow expects.
     const format = searchParams.get("format");
 
     // Get project by slug

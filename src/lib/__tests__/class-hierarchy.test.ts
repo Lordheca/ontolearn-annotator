@@ -42,6 +42,21 @@ describe("toClassTree", () => {
     ]);
     expect(tree.at(-1)).toEqual({ name: "Hand typed", code: null, parent: null, hasChildren: false });
   });
+
+  it("carries each class's translations, and omits them for a class without any", () => {
+    const tree = toClassTree([
+      { id: "c12", name: "Hexagon", code: "1.2", position: 2, relatedId: null, translations: { ja: "六角形" } },
+      { id: "x", name: "Hand typed", code: null, position: null, relatedId: null, translations: null },
+    ]);
+    expect(tree[0]).toEqual({
+      name: "Hexagon",
+      code: "1.2",
+      parent: null,
+      hasChildren: false,
+      translations: { ja: "六角形" },
+    });
+    expect(tree[1]).not.toHaveProperty("translations");
+  });
 });
 
 describe("selectClassOptions", () => {
