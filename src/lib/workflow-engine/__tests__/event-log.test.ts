@@ -301,7 +301,7 @@ describe('replay failure (ticket 7c, step 6)', () => {
     expect(result.actor.getSnapshot().value).toEqual({ subsection_loop: 'select_subsection_classes' });
     expect(describePartialRestore(result, '1.2.0', '1.2.0')).toEqual({
       cause: 'options',
-      lastStepName: 'Select sub-section area',
+      lastStepName: expect.objectContaining({ en: 'Select sub-category area' }),
     });
   });
 
@@ -319,7 +319,7 @@ describe('replay failure (ticket 7c, step 6)', () => {
     const result = replayEvents(compile(edited), edited, log);
     expect(describePartialRestore(result, '1.2.0', edited.metadata.version)).toEqual({
       cause: 'version',
-      lastStepName: 'Crystal class',
+      lastStepName: expect.objectContaining({ en: 'Crystal class' }),
     });
   });
 
@@ -422,7 +422,7 @@ describe('quality on the irregular path (F1-04)', () => {
       expect(result.actor.getSnapshot().value).toBe('quality_assessment_irregular');
       expect(describePartialRestore(result, '1.1.0', workflow.metadata.version)).toEqual({
         cause: 'version',
-        lastStepName: 'Irregular type',
+        lastStepName: expect.objectContaining({ en: 'Irregular type' }),
       });
     });
 

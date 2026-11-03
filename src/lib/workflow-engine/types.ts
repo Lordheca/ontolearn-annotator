@@ -259,7 +259,7 @@ export interface ChoiceState extends BaseState {
     /** Static options (used if source is not provided) */
     values?: Array<{
       value: string;
-      label: string;
+      label: LocalizedText;
     }>;
   };
   /** Path to store selected value */
@@ -280,7 +280,7 @@ export interface MultiChoiceState extends BaseState {
     /** Static options (used if source is not provided) */
     values?: Array<{
       value: string;
-      label: string;
+      label: LocalizedText;
     }>;
   };
   /** Path to store selected values (array) */
@@ -358,7 +358,7 @@ export interface LoopState extends BaseState {
 export interface FinalState extends BaseState {
   type: 'final';
   /** Completion message */
-  message?: string;
+  message?: LocalizedText;
   /** Summary data to display */
   summary?: string[];
 }

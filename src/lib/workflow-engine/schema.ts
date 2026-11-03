@@ -21,7 +21,9 @@ import { isSupportedLocale, SUPPORTED_LOCALES } from './utils/localize';
 
 function localizedText(emptyMessage = 'Text cannot be empty') {
   return z
-    .union([z.string().min(1, emptyMessage), z.record(z.string(), z.string().min(1, emptyMessage))])
+    .union([z.string().min(1, emptyMessage), z.record(z.string(), z.string().min(1, emptyMessage))], {
+      required_error: emptyMessage,
+    })
     .superRefine((val, ctx) => {
       if (typeof val === 'string') return;
       const unknown = Object.keys(val).filter((k) => !isSupportedLocale(k));
@@ -288,7 +290,7 @@ export const LoopStateSchema = LoopStateSchemaBase.refine(
 
 export const FinalStateSchema = BaseStateSchema.extend({
   type: z.literal('final'),
-  message: z.string().optional(),
+  message: localizedText().optional(),
   summary: z.array(z.string()).optional(),
 }).strict();
 

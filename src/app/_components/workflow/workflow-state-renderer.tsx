@@ -854,6 +854,7 @@ function MultiChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta
  * Displays completion message with save button
  */
 function FinalRenderer({ meta, onEvent, t }: { meta: any; onEvent: (eventType: string, data?: any) => void; t: any }) {
+  const tx = useTx();
   const handleSave = () => {
     onEvent('SAVE');
   };
@@ -863,8 +864,8 @@ function FinalRenderer({ meta, onEvent, t }: { meta: any; onEvent: (eventType: s
       <div className="text-center">
         <div className="text-4xl mb-4">✅</div>
         <h2 className="text-2xl font-bold text-green-800">{t("final.title")}</h2>
-        {meta.message ? (
-          <p className="text-gray-600 mt-2">{meta.message}</p>
+        {tx(meta.message) ? (
+          <p className="text-gray-600 mt-2">{tx(meta.message)}</p>
         ) : (
           <p className="text-gray-600 mt-2">{t("final.message")}</p>
         )}
