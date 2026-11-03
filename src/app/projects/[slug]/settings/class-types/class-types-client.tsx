@@ -34,6 +34,7 @@ import { Plus, Search, Edit, Trash2, AlertCircle, Upload } from "lucide-react";
 import { Badge } from "@/app/_components/ui/badge";
 import { Alert, AlertDescription } from "@/app/_components/ui/alert";
 import type { ImportSummary } from "@/lib/class-types-import";
+import { readTranslations } from "@/lib/class-label";
 
 interface ClassType {
   id: string;
@@ -45,12 +46,16 @@ interface ClassType {
   /**Id of the parent class, when the class is a sub-class
    */
   relatedId: string | null;
+  /** Display names in other languages ({ ja: "六角形" }); null when none. */
+  translations: unknown;
   status: "ACTIVE" | "INACTIVE";
   createdAt: string;
   _count: {
     annotationTypes: number;
   };
 }
+
+const japaneseName = (classType: ClassType) => readTranslations(classType.translations).ja ?? "";
 
 interface Props {
   slug: string;
@@ -76,6 +81,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
 
   // Form states
   const [formName, setFormName] = useState("");
+  const [formNameJa, setFormNameJa] = useState("");
   const [formSubmitting, setFormSubmitting] = useState(false);
 
   //Import states
@@ -112,7 +118,8 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
 
   // Filter class types
   const filteredClassTypes = classTypes.filter((ct) => {
-    const matchesSearch = ct.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase();
+    const matchesSearch = ct.name.toLowerCase().includes(query) || japaneseName(ct).toLowerCase().includes(query);
     const matchesStatus = statusFilter === "all" || ct.status === statusFilter.toUpperCase();
     return matchesSearch && matchesStatus;
   });
@@ -126,7 +133,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
       const response = await fetch(`/api/projects/${slug}/class-types`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: formName.trim() }),
+        body: JSON.stringify({ name: formName.trim(), nameJa: formNameJa.trim() }),
       });
 
       if (!response.ok) {
@@ -144,6 +151,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
       toast({ title: t("success.created") });
       setAddDialogOpen(false);
       setFormName("");
+      setFormNameJa("");
       loadClassTypes();
     } catch (error) {
       toast({
@@ -166,7 +174,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: formName.trim() }),
+          body: JSON.stringify({ name: formName.trim(), nameJa: formNameJa.trim() }),
         }
       );
 
@@ -186,6 +194,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
       setEditDialogOpen(false);
       setSelectedClassType(null);
       setFormName("");
+      setFormNameJa("");
       loadClassTypes();
     } catch (error) {
       toast({
@@ -254,6 +263,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
   const openEditDialog = (classType: ClassType) => {
     setSelectedClassType(classType);
     setFormName(classType.name);
+    setFormNameJa(japaneseName(classType));
     setEditDialogOpen(true);
   };
 
@@ -387,6 +397,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
             <TableRow>
               <TableHead>{t("table.code")}</TableHead>
               <TableHead>{t("table.name")}</TableHead>
+              <TableHead>{t("table.nameJa")}</TableHead>
               <TableHead>{t("table.status")}</TableHead>
               <TableHead>{t("table.created")}</TableHead>
               <TableHead>{t("table.usage")}</TableHead>
@@ -396,13 +407,13 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
+                <TableCell colSpan={7} className="text-center py-8">
                   {t("loading", { ns: "Common" })}...
                 </TableCell>
               </TableRow>
             ) : filteredClassTypes.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
+                <TableCell colSpan={7} className="text-center py-8">
                   <div className="flex flex-col items-center gap-2">
                     <AlertCircle className="h-8 w-8 text-muted-foreground" />
                     <p className="font-medium">{t("empty")}</p>
@@ -418,6 +429,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
                   <TableCell className={classType.relatedId ? "font-medium pl-8" : "font-medium"}>
                     {classType.name}
                   </TableCell>
+                  <TableCell>{japaneseName(classType)}</TableCell>
                   <TableCell>
                     <Badge
                       variant={classType.status === "ACTIVE" ? "default" : "secondary"}
@@ -482,6 +494,18 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
                 onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               />
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="name-ja">{t("form.nameJa")}</Label>
+              <Input
+                id="name-ja"
+                lang="ja"
+                value={formNameJa}
+                onChange={(e) => setFormNameJa(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+              />
+              <p className="text-xs text-muted-foreground">{t("form.nameJaHelp")}</p>
+            </div>
           </div>
           <DialogFooter>
             <Button
@@ -489,6 +513,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
               onClick={() => {
                 setAddDialogOpen(false);
                 setFormName("");
+                setFormNameJa("");
               }}
             >
               {t("dialog.delete.cancel")}
@@ -518,6 +543,18 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
                 onKeyDown={(e) => e.key === "Enter" && handleUpdate()}
               />
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-name-ja">{t("form.nameJa")}</Label>
+              <Input
+                id="edit-name-ja"
+                lang="ja"
+                value={formNameJa}
+                onChange={(e) => setFormNameJa(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleUpdate()}
+              />
+              <p className="text-xs text-muted-foreground">{t("form.nameJaHelp")}</p>
+            </div>
           </div>
           <DialogFooter>
             <Button
@@ -526,6 +563,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
                 setEditDialogOpen(false);
                 setSelectedClassType(null);
                 setFormName("");
+                setFormNameJa("");
               }}
             >
               {t("dialog.delete.cancel")}

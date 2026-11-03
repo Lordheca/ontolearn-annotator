@@ -242,6 +242,7 @@
       "table": {
         "code": "コード",
         "name": "名前",
+        "nameJa": "日本語名",
         "status": "ステータス",
         "created": "作成日",
         "usage": "使用状況",
@@ -277,7 +278,9 @@
       "form": {
         "name": "クラスタイプ名",
         "namePlaceholder": "例：単数、六角形、樹枝状",
-        "nameRequired": "名前は必須です"
+        "nameRequired": "名前は必須です",
+        "nameJa": "日本語名（任意）",
+        "nameJaHelp": "日本語で利用するユーザーに表示されます。空欄の場合は英語名が表示されます。"
       },
       "actions": {
         "edit": "編集",

@@ -45,3 +45,15 @@ export function labelForValue(value: string, classes: LabelledClass[], locale: s
   const match = classes.find((c) => c.name === value);
   return match ? classLabel(match, locale) : value;
 }
+
+/**
+ * `stored` with the translation for `locale` set to `text`, or removed when `text` is
+ * empty (the English name is then shown). Other locales are kept.
+ */
+export function setTranslation(stored: unknown, locale: string, text: string): ClassTranslations {
+  const result = readTranslations(stored);
+  const value = text.trim();
+  if (value === "") delete result[locale];
+  else result[locale] = value;
+  return result;
+}

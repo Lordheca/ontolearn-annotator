@@ -275,6 +275,7 @@
       "table": {
         "code": "Code",
         "name": "Name",
+        "nameJa": "Japanese name",
         "status": "Status",
         "created": "Created",
         "usage": "Usage",
@@ -310,7 +311,9 @@
       "form": {
         "name": "Class Type Name",
         "namePlaceholder": "e.g., Singular, Hexagon, Dendrite",
-        "nameRequired": "Name is required"
+        "nameRequired": "Name is required",
+        "nameJa": "Japanese name (optional)",
+        "nameJaHelp": "Shown to users who use the platform in Japanese. Leave empty to show the English name."
       },
       "actions": {
         "edit": "Edit",

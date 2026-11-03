@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { classLabel, classLabelWithCode, readTranslations, labelForValue } from "../class-label";
+import { classLabel, classLabelWithCode, readTranslations, labelForValue, setTranslation } from "../class-label";
 
 const hexagon = { name: "Hexagon", code: "1.2", translations: { ja: "六角形", fr: "Hexagone" } };
 
@@ -60,5 +60,17 @@ describe("labelForValue", () => {
     expect(labelForValue("Good", classes, "ja")).toBe("Good");
     expect(labelForValue("Combination", classes, "ja")).toBe("Combination");
     expect(labelForValue("Hexagon", classes, "en")).toBe("Hexagon");
+  });
+});
+
+describe("setTranslation", () => {
+  it("sets or replaces a locale and keeps the others", () => {
+    expect(setTranslation({ fr: "Hexagone" }, "ja", " 六角形 ")).toEqual({ fr: "Hexagone", ja: "六角形" });
+    expect(setTranslation({ ja: "古い" }, "ja", "六角形")).toEqual({ ja: "六角形" });
+  });
+
+  it("removes the locale when the text is empty", () => {
+    expect(setTranslation({ ja: "六角形", fr: "Hexagone" }, "ja", "  ")).toEqual({ fr: "Hexagone" });
+    expect(setTranslation(null, "ja", "")).toEqual({});
   });
 });

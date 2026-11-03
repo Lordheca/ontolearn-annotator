@@ -8,6 +8,8 @@ import { sortByPosition } from "@/lib/class-types-order";
 // Validation schema
 const classTypeSchema = z.object({
   name: z.string().min(1).max(100),
+  // Japanese display name (F1-06). Optional; empty = no translation.
+  nameJa: z.string().trim().max(100).optional(),
 });
 
 const CLASS_TYPE_STATUSES = ["ACTIVE", "INACTIVE", "DEPRECATED"] as const;
@@ -120,7 +122,7 @@ export async function POST(
       );
     }
 
-    const { name } = validation.data;
+    const { name, nameJa } = validation.data;
 
     // Get project
     const project = await db.project.findUnique({
@@ -163,6 +165,7 @@ export async function POST(
         projectId: project.id,
         name,
         status: "ACTIVE",
+        ...(nameJa ? { translations: { ja: nameJa } } : {}),
       },
     });
 

@@ -3,6 +3,8 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { PermissionDeniedError, requireWrite } from "@/lib/abac-guards";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
+import { setTranslation } from "@/lib/class-label";
 
 /**
  * Editing the project's class vocabulary is an ADMIN act: the policy grants
@@ -24,6 +26,8 @@ async function denyIfNotAdmin(projectId: string) {
 const updateSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
+  // Japanese display name (F1-06): a text sets it, "" removes it, absent leaves it.
+  nameJa: z.string().trim().max(100).optional(),
 });
 
 /**
@@ -97,10 +101,17 @@ export async function PATCH(
       }
     }
 
-    // Update class type
+    // Update class type. Translations are display only: the name stays the stored value.
+    const { nameJa, ...fields } = validation.data;
+    const data: Prisma.ClassTypeUpdateInput = { ...fields };
+    if (nameJa !== undefined) {
+      const translations = setTranslation(classType.translations, "ja", nameJa);
+      data.translations = Object.keys(translations).length > 0 ? translations : Prisma.DbNull;
+    }
+
     const updated = await db.classType.update({
       where: { id },
-      data: validation.data,
+      data,
     });
 
     return NextResponse.json(updated);

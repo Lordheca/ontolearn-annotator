@@ -269,6 +269,7 @@
       "table": {
         "code": "Code",
         "name": "Nom",
+        "nameJa": "Nom japonais",
         "status": "Statut",
         "created": "Créé",
         "usage": "Utilisation",
@@ -304,7 +305,9 @@
       "form": {
         "name": "Nom du type de classe",
         "namePlaceholder": "ex : Singulier, Hexagone, Dendrite",
-        "nameRequired": "Le nom est requis"
+        "nameRequired": "Le nom est requis",
+        "nameJa": "Nom japonais (facultatif)",
+        "nameJaHelp": "Affiché aux utilisateurs qui utilisent la plateforme en japonais. Laisser vide pour afficher le nom anglais."
       },
       "actions": {
         "edit": "Modifier",
