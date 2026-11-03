@@ -188,7 +188,7 @@ export const ChoiceStateSchema = BaseStateSchema.extend({
     source: z.string().optional(),
     values: z.array(z.object({
       value: z.string().min(1),
-      label: z.string().min(1),
+      label: localizedText(),
     })).optional(),
     // Class hierarchy rules (ClassHierarchyOptions). Declared here because z.object
     // strips unknown keys: without them the rules would vanish silently on parse.
@@ -227,7 +227,7 @@ export const MultiChoiceStateSchema = BaseStateSchema.extend({
     source: z.string().optional(),
     values: z.array(z.object({
       value: z.string().min(1),
-      label: z.string().min(1),
+      label: localizedText(),
     })).optional(),
   }).refine(
     (data) => data.source || (data.values && data.values.length > 0),

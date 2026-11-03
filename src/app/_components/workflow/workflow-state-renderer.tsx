@@ -145,7 +145,8 @@ export function resolveChoiceOptions(
   meta: any,
   context: any,
   imageClasses: ImageClasses,
-  showAll: boolean
+  showAll: boolean,
+  locale: string = 'en'
 ): { options: ChoiceOption[]; filtered: boolean } {
   const rules: ClassHierarchyRules = {
     level: meta.options?.level,
@@ -174,7 +175,11 @@ export function resolveChoiceOptions(
   }
 
   // Resolve options from dataSources or use static values
-  let options = meta.options?.values || [];
+  // Inline values: label may be per-language; the stored value never is.
+  let options = (meta.options?.values || []).map((o: any) => ({
+    ...o,
+    label: localize(o.label, locale) || o.value,
+  }));
 
   if (meta.options?.source && context?.dataSources) {
     const sourceData = context.dataSources[meta.options.source];
@@ -192,8 +197,7 @@ export function resolveChoiceOptions(
         // Handle both {value, label} and {id, label} formats
         return {
           value: item.value || item.id,
-          label: item.label || item.value || item.id
-        };
+          label: localize(item.label, locale) || item.value || item.id        };
       });
     } else if (sourceData?.type === 'fetch') {
       // Fetch type should have been loaded already, but if not, show warning
@@ -621,7 +625,8 @@ function ChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta: any
   const [selectedValue, setSelectedValue] = useState<string>('');
   const [showAll, setShowAll] = useState(false);
 
-  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll);
+  const locale = useLocale();
+  const { options, filtered } = resolveChoiceOptions(meta, context, imageClasses, showAll, locale);
   const tree = classTreeOf(meta, context);
   const stepSuggestions = suggestionsForStep(
     imageClasses.suggestions,
@@ -705,7 +710,8 @@ function MultiChoiceRenderer({ meta, context, imageClasses, onEvent, t }: { meta
 
   // Same resolution as a choice step without hierarchy rules: static values, a list of
   // names, or a class tree shown as "1.1 Microparticle".
-  const { options: allOptions } = resolveChoiceOptions(meta, context, NO_IMAGE_CLASSES, false);
+  const locale = useLocale();
+  const { options: allOptions } = resolveChoiceOptions(meta, context, NO_IMAGE_CLASSES, false, locale);
   const tree = classTreeOf(meta, context);
   const stepSuggestions = suggestionsForStep(
     imageClasses.suggestions,
