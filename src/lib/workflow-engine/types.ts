@@ -15,6 +15,8 @@
  * 3. XState Machine → React UI (rendered)
  */
 
+import { LocalizedText } from "./utils/localize";
+
 // =============================================================================
 // METADATA
 // =============================================================================
@@ -212,9 +214,9 @@ export interface BaseState {
   /** Unique state identifier */
   id: string;
   /** Human-readable state name */
-  name?: string;
+  name?: LocalizedText;
   /** Optional description */
-  description?: string;
+  description?: LocalizedText;
   /** Transitions to other states */
   transitions?: Transition[];
 }
@@ -227,7 +229,7 @@ export interface TaskState extends BaseState {
   /** Fields to display in this task */
   fields: FieldDefinition[];
   /** Instructions or help text */
-  instructions?: string;
+  instructions?: LocalizedText;
 }
 
 /**
@@ -249,7 +251,7 @@ export interface BranchState extends BaseState {
 export interface ChoiceState extends BaseState {
   type: 'choice';
   /** Prompt text to display */
-  prompt: string;
+  prompt: LocalizedText;
   /** Options configuration */
   options: ClassHierarchyOptions & {
     /** DataSource reference to load options from */
@@ -270,7 +272,7 @@ export interface ChoiceState extends BaseState {
 export interface MultiChoiceState extends BaseState {
   type: 'multi_choice';
   /** Prompt or question to display */
-  prompt?: string;
+  prompt?: LocalizedText;
   /** Options configuration */
   options: {
     /** DataSource reference to load options from */
@@ -292,11 +294,11 @@ export interface MultiChoiceState extends BaseState {
 export interface YesNoState extends BaseState {
   type: 'yes_no';
   /** Question to ask */
-  question: string;
+  question: LocalizedText;
   /** Label for "yes" option */
-  yesLabel?: string;
+  yesLabel?: LocalizedText;
   /** Label for "no" option */
-  noLabel?: string;
+  noLabel?: LocalizedText;
   /** Target state for "yes" (alternative to using transitions) */
   yesTarget?: string;
   /** Target state for "no" (alternative to using transitions) */
@@ -319,7 +321,7 @@ export interface AreaSelectState extends BaseState {
   /** Fields to display after area selection */
   fields?: FieldDefinition[];
   /** Instructions */
-  instructions?: string;
+  instructions?: LocalizedText;
   /** Path to store area coordinates */
   storeAs?: string;
 }
@@ -340,7 +342,7 @@ export interface LoopState extends BaseState {
   /** Mode 2: Conditional repetition (do-while loop) */
   repeatWhile?: {
     type: 'yes_no';
-    question: string;
+    question: LocalizedText;
   };
   
   /** Sub-workflow steps to execute */
@@ -454,7 +456,7 @@ export interface HistoryStep {
   
   /** State identification */
   stateId: string;
-  stateName: string;
+  stateName: LocalizedText;
   stateType: 'area_select' | 'choice' | 'multi_choice' | 'yes_no' | 'loop' | 'final' | 'task' | 'branch';
   
   /** Timing */
