@@ -6,7 +6,8 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localize } from "@/lib/workflow-engine/utils/localize";
 import type { HistoryStep } from "@/lib/workflow-engine/types";
 import { WorkflowStateRenderer } from "./workflow-state-renderer";
 import { ReadOnlyStepRenderer } from "./read-only-step-renderer";
@@ -46,6 +47,7 @@ export function HistoryStepRenderer({
   userId?: string;
 }) {
   const t = useTranslations("Workflow.history");
+  const locale = useLocale();
   
   // Read-only mode for completed steps
   if (isReadOnly) {
@@ -61,7 +63,7 @@ export function HistoryStepRenderer({
             {t("stepLabel", { number: stepNumber })}
           </span>
           <span className="text-sm font-medium text-gray-700">
-            {step.stateName}
+            {localize(step.stateName, locale)}
           </span>
         </div>
         <WorkflowStateRenderer

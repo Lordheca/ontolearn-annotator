@@ -6,7 +6,8 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localize } from "@/lib/workflow-engine/utils/localize";
 import type { HistoryStep } from "@/lib/workflow-engine/types";
 import { CheckCircle2 } from "lucide-react";
 import { ImageWithAreaOverlay } from "@/app/_components/common/image-with-area-overlay";
@@ -26,6 +27,7 @@ export function ReadOnlyStepWrapper({
   children 
 }: ReadOnlyStepProps & { children: React.ReactNode }) {
   const t = useTranslations("Workflow.history");
+  const locale = useLocale();
   
   return (
     <div className="mb-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
@@ -34,7 +36,7 @@ export function ReadOnlyStepWrapper({
         <div className="flex-1">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-gray-900">
-              {t("stepLabelWithName", { number: stepNumber, name: step.stateName })}
+              {t("stepLabelWithName", { number: stepNumber, name: localize(step.stateName, locale) ?? step.stateId })}
             </h3>
             <span className="text-xs text-gray-500">
               {new Date(step.timestamp).toLocaleTimeString()}
