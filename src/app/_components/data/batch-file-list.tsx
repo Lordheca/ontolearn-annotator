@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { classLabelWithCode } from "@/lib/class-label";
 import { X } from "lucide-react";
 import { MAX_BATCH_IMAGES, isImageFileName } from "@/lib/upload-limits";
 import { Button } from "../ui/button";
@@ -9,7 +10,7 @@ import { Input } from "../ui/input";
 
 export type BatchItem = { file: File; classTypeId: string };
 
-export type ClassOption = { id: string; name: string; code: string | null };
+export type ClassOption = { id: string; name: string; code: string | null; translations?: unknown };
 
 type Props = {
     items: BatchItem[];
@@ -24,6 +25,7 @@ type Props = {
 
 export default function BatchFileList({ items, onItemsChange, zipFile, onZipChange, classTypes, disabled }: Props) {
     const t = useTranslations("Data.Form");
+    const locale = useLocale();
     const [message, setMessage] = useState<string | null>(null);
     const [previews, setPreviews] =  useState<string[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -132,7 +134,7 @@ export default function BatchFileList({ items, onItemsChange, zipFile, onZipChan
                                     <option value="">{t("batchNoCategory")}</option>
                                     {classTypes.map((classType) => (
                                         <option key={classType.id} value={classType.id}>
-                                            {classType.code ? `${classType.code} ${classType.name}` : classType.name}
+                                            {classLabelWithCode(classType, locale)}
                                         </option>
                                     ))}
                                 </select>

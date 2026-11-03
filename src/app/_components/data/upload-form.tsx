@@ -67,7 +67,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         fetch(`/api/projects/${project.slug}/class-types?status=ACTIVE`)
             .then ((response) => (response.ok ? response.json() : []))
             .then ((rows: ClassOption[]) => {
-                if (!cancelled) setClassTypes(rows.map(({ id, name, code }) => ({ id, name, code})));
+                if (!cancelled) setClassTypes(rows.map(({ id, name, code, translations }) => ({ id, name, code, translations})));
             })
             .catch(() => {
                 if (!cancelled) setClassTypes([]);

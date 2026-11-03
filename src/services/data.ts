@@ -50,7 +50,7 @@ export default async function fetchLastData(projectId: string): Promise<RecentDa
                         select: {
                             rank: true,
                             confidence: true,
-                            classType: { select: { id: true, name: true, code: true } },
+                            classType: { select: { id: true, name: true, code: true, translations: true } },
                         },
                     },
                 },
@@ -101,7 +101,7 @@ export async function fetchAllDataFiles(projectId: string): Promise<RecentDataFi
                         select: {
                             rank: true,
                             confidence: true,
-                            classType: { select: { id: true, name: true, code: true } },
+                            classType: { select: { id: true, name: true, code: true, translations: true } },
                         },
                     },
                 },

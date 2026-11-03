@@ -5,20 +5,24 @@ import { RecentDataFile } from "@/services/data";
 import { ColumnDef } from "@tanstack/react-table";
 import { Download } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-
-const classLabel = (c: { code: string | null; name: string }) =>
-    c.code ? `${c.code} ${c.name}` : c.name;
+import { useLocale } from "next-intl";
+import { classLabel, classLabelWithCode } from "@/lib/class-label";
 
 const empty = <span className="text-gray-400 dark:text-gray-500">-</span>;
 
+function ExpertCategoryCell({ file }: { file: RecentDataFile }) {
+    const locale = useLocale();
+    const expert = file.categories?.expert;
+    return expert ? <span>{classLabelWithCode(expert, locale)}</span> : empty;
+}
+
 function MlSuggestionCell({ file }: { file: RecentDataFile }) {
-    const t = useTranslations("Data.Table");
+    const locale = useLocale();
     const top = file.categories?.ml?.labels[0];
-    if (!top) return <span className="text-gray-400 dark:text-gray-500">-</span>
+    if (!top) return empty;
     return (
         <span>
-            {classLabel(top)}
+            {classLabelWithCode(top, locale)}
             <span className="text-gray-500 dark:text-gray-400">
                 {" . "}
                 {Math.round(top.confidence * 100)}%
@@ -28,15 +32,17 @@ function MlSuggestionCell({ file }: { file: RecentDataFile }) {
 }
 
 function FinalCategoryCell({ file }: { file: RecentDataFile }) {
+    const locale = useLocale();
     const finals = file.finalCategories ?? [];
     if (finals.length === 0) return empty;
     return (
-        <span title={finals.map(classLabel).join(", ")}>
-            {finals.slice(0, 2).map((c) => c.name).join(", ")}
-            {finals.length > 2 && <span className="text-gray-500 dark:text-gray-400"> +{finals.length = 2}</span>}
+        <span title={finals.map((c) => classLabelWithCode(c, locale)).join(", ")}>
+            {finals.slice(0, 2).map((c) => classLabel(c, locale)).join(", ")}
+            {finals.length > 2 && <span className="text-gray-500 dark:text-gray-400"> +{finals.length - 2}</span>}
         </span>
     );
 }
+
 export const columns: ColumnDef<RecentDataFile>[] = [
     {
         accessorKey: "name",
@@ -62,10 +68,7 @@ export const columns: ColumnDef<RecentDataFile>[] = [
     {
         id: "expertCategory",
         header: "expertCategory",
-        cell: ({ row }) => {
-            const expert = row.original.categories?.expert;
-            return expert ? classLabel(expert) : empty;
-        },
+        cell: ({ row }) => <ExpertCategoryCell file={row.original} />,
     },
     {
         id: "mlSuggestion",

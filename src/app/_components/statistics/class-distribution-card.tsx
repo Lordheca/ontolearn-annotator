@@ -2,11 +2,12 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/_components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/app/_components/ui/chart";
-import { useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { useLocale, useTranslations } from "next-intl";
+import { classLabel, classLabelWithCode } from "@/lib/class-label";
 
 type Props = {
-    distribution: { code: string | null; name: string; count: number }[];
+    distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     withExpert: number;
     withoutExpert: number;
 };
@@ -14,7 +15,10 @@ type Props = {
 /** Images per expert category, in legend order. One bar per class; the code labels the axis. */
 export default function ClassDistributionCard({ distribution, withExpert, withoutExpert }: Props) {
     const t = useTranslations("Project.Statistics");
-    const data = distribution.map((c) => ({ label: c.code ?? c.name, name: c.name, count: c.count }));
+    const locale = useLocale();
+    const data = distribution.map((c) => ({ label: c.code ?? classLabel(c, locale),
+        full: classLabelWithCode(c, locale),
+        count: c.count, }));
     const config = { count: { label: t("images"), color: "hsl(var(--chart-1))" } } satisfies ChartConfig;
 
     return (
@@ -36,10 +40,7 @@ export default function ClassDistributionCard({ distribution, withExpert, withou
                                 cursor={false}
                                 content={
                                     <ChartTooltipContent
-                                        labelFormatter={(_, payload) => {
-                                            const row = payload?.[0]?.payload;
-                                            return row ? `${row.label} ${row.name}` : "";
-                                        }}
+                                        labelFormatter={(_, payload) => payload?.[0]?.payload?.full ?? ""}
                                     />
                                 }
                             />

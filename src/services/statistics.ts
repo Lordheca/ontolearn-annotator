@@ -8,7 +8,7 @@ export type DashboardCategories = {
     agreement: { agree: number; compared: number };
     modelVersion: string | null;
     testAccuracy: number | null;
-    distribution: { code: string | null; name: string; count: number }[];
+    distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     withExpert: number;
     withoutExpert: number;
 };
@@ -35,7 +35,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
                             select: {
                                 rank: true,
                                 confidence: true,
-                                classType: { select: { id: true, name: true, code: true } },
+                                classType: { select: { id: true, name: true, code: true, translations: true } },
                             },
                         },
                     },
@@ -44,7 +44,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
         }),
         prisma.classType.findMany({
             where: { projectId },
-            select: { id: true, name: true, code: true, position: true, status: true },
+            select: { id: true, name: true, code: true, position: true, status: true, translations: true },
         }),
     ]);
 
@@ -73,7 +73,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
 
     const distribution = sortByPosition(classTypes)
         .filter((c) => c.status === "ACTIVE" || countByClassId.has(c.id))
-        .map((c) => ({ code: c.code, name: c.name, count: countByClassId.get(c.id) ?? 0 }));
+        .map((c) => ({ code: c.code, name: c.name, translations: c.translations, count: countByClassId.get(c.id) ?? 0 }));
 
     const modelVersion = newestMl?.version || null;
     return {

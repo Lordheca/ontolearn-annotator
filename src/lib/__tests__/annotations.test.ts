@@ -454,3 +454,23 @@ describe("buildClassSuggestions", () => {
     expect(toImageClasses({ expert: null, ml: null })).toEqual({ expert: null, suggestions: [] });
   });
 });
+
+describe("translations for display (F1-06)", () => {
+  const hexagon = { id: "c12", code: "1.2", name: "Hexagon", translations: { ja: "六角形" } };
+
+  it("summarizeCategories carries the class translations", () => {
+    const categories = summarizeCategories([
+      { author: "EXPERT", createdAt: "2026-11-01", annotationTypes: [{ rank: 1, classType: hexagon }] },
+      { author: "ML", modelVersion: "v1", createdAt: "2026-11-01", annotationTypes: [{ rank: 1, confidence: 0.9, classType: hexagon }] },
+    ]);
+    expect(categories.expert?.translations).toEqual({ ja: "六角形" });
+    expect(categories.ml?.labels[0]?.translations).toEqual({ ja: "六角形" });
+  });
+
+  it("summarizeFinalCategories carries the class translations", () => {
+    const finals = summarizeFinalCategories([
+      { author: "USER", createdAt: "2026-11-01", parentAnnotationId: null, annotationTypes: [{ rank: 1, classType: hexagon }] },
+    ]);
+    expect(finals).toEqual([{ id: "c12", code: "1.2", name: "Hexagon", translations: { ja: "六角形" } }]);
+  });
+});

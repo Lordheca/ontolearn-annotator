@@ -14,6 +14,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/_components/ui/tabs";
 import { styleRegions, type StyledClass } from "@/lib/annotation-style";
 import { regionsFromAoiPreviews, type AoiPreview } from "@/lib/aoi-preview";
+import { useLocale } from "next-intl";
+import { labelForValue } from "@/lib/class-label";
+import { Value } from "@radix-ui/react-select";
 
 const RegionPreview = dynamic(
   () => import("@/app/_components/data/region-preview").then((m) => m.RegionPreview),
@@ -49,8 +52,11 @@ export default function AoiPreviewModal({
   const [open, setOpen] = useState(false);
   const [selectedAoi, setSelectedAoi] = useState<number | null>(null);
 
+  const locale = useLocale();
+  const classText = (value: string) => labelForValue(value, classes, locale);
+
   const regions = useMemo(() => regionsFromAoiPreviews(aois), [aois]);
-  const styled = useMemo(() => styleRegions(regions, classes), [regions, classes]);
+  const styled = useMemo(() => styleRegions(regions, classes, locale), [regions, classes, locale]);
   const selectedId = selectedAoi !== null ? regions[selectedAoi]?.id ?? null : null;
 
   // Get all unique classes across all AOIs
@@ -173,10 +179,10 @@ export default function AoiPreviewModal({
                                 )
                               ).map((cls) => (
                                 <span
-                                  key={cls}
+                                  key={classText(cls)}
                                   className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium"
                                 >
-                                  {cls}
+                                  {classText(cls)}
                                 </span>
                               ))}
                             </div>
@@ -244,11 +250,11 @@ export default function AoiPreviewModal({
                                     .sort((a, b) => a.rank - b.rank)
                                     .map((cls) => (
                                       <span
-                                        key={`${cls.value}-${cls.rank}`}
+                                        key={`${classText(cls.value)}-${cls.rank}`}
                                         className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium"
-                                        title={cls.label || cls.value}
+                                        title={cls.label || cls.value }
                                       >
-                                        {cls.value}
+                                        {classText(cls.value)}
                                         {cls.rank > 0 && <span className="ml-1 text-blue-400 dark:text-blue-500">#{cls.rank}</span>}
                                       </span>
                                     ))}
@@ -278,7 +284,7 @@ export default function AoiPreviewModal({
                   return (
                     <div key={className} className="border dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-semibold text-sm dark:text-gray-200">{className}</h4>
+                        <h4 className="font-semibold text-sm dark:text-gray-200">{classText(className)}</h4>
                         <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">
                           {classAnnotations.length}
                         </span>

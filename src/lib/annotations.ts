@@ -207,7 +207,7 @@ export function summarizeCategories(annotations: AnnotationWithTypes[]): ImageCa
   };
 }
 
-export type FinalCategory = { id: string | null; code: string | null; name: string };
+export type FinalCategory = { id: string | null; code: string | null; name: string; translations?: unknown };
 
 export function summarizeFinalCategories(annotations: AnnotationWithTypes[]): FinalCategory[] {
   const time = (a: AnnotationWithTypes) => new Date(a.createdAt).getTime();
@@ -222,12 +222,12 @@ export function summarizeFinalCategories(annotations: AnnotationWithTypes[]): Fi
     const top = [...crystal.annotationTypes].sort((a, b) => a.rank - b.rank)[0];
     if (!top) continue;
 
-    const { id, code, name } = top.classType;
+    const { id, code, name, translations } = top.classType;
     const key = id ?? `${code ?? ""}|${name}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
-    result.push({ id: id ?? null, code: code ?? null, name });
+    result.push({ id: id ?? null, code: code ?? null, name, translations });
   }
 
   return result;

@@ -41,7 +41,7 @@ async function fetchDataFiles(projectId: string) {
             select: {
               rank: true,
               confidence: true,
-              classType: { select: { id: true, code: true, name: true } },
+              classType: { select: { id: true, code: true, name: true, translations: true } },
             },
           },
         },

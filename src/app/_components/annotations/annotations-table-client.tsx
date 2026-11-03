@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { classLabel, classLabelWithCode } from "@/lib/class-label";
 import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
@@ -28,15 +29,12 @@ type DataFile = {
     annotationTypes: Array<{
       rank: number;
       confidence: number | null;
-      classType: { id: string; code: string | null; name: string };
+      classType: { id: string; code: string | null; name: string; translations?: unknown };
     }>;
   }>;
   categories: ImageCategories;
   finalCategories: FinalCategory[];
 };
-
-const classLabel = (c: { code: string | null; name: string }) =>
-  c.code ? `${c.code} ${c.name}` : c.name;
 
 type Props = {
   slug: string;
@@ -53,6 +51,9 @@ type SortOrder = "asc" | "desc";
 
 export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }: Props) {
   const t = useTranslations("Annotations");
+  const locale = useLocale();
+  const classText = (c: { code: string | null; name: string; translations?: unknown }) =>
+    classLabelWithCode(c, locale);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [sortField, setSortField] = useState<SortField>("createdAt");
@@ -371,7 +372,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                       {df.categories.expert ? (
-                        classLabel(df.categories.expert)
+                        classText(df.categories.expert)
                       ) : (
                         <span className="text-gray-400 dark:text-gray-500">—</span>
                       )}
@@ -379,7 +380,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {topMl ? (
                         <span className="text-gray-900 dark:text-gray-100">
-                          {classLabel(topMl)}
+                          {classText(topMl)}
                           <span className="text-gray-500 dark:text-gray-400">
                             {" · "}
                             {Math.round(topMl.confidence * 100)}%
@@ -391,8 +392,8 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                       {finals.length > 0 ? (
-                        <span title={finals.map(classLabel).join(", ")}>
-                          {finals.slice(0, 2).map((c) => c.name).join(", ")}
+                        <span title={finals.map(classText).join(", ")}>
+                          {finals.slice(0, 2).map((c) => classLabel(c, locale))}
                           {finals.length > 2 && (
                             <span className="text-gray-500 dark:text-gray-400"> +{finals.length - 2}</span>
                           )}
