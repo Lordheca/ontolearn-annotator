@@ -32,7 +32,7 @@ function translationsToJson(translations: ClassTranslations){
  * the response says what the import would do; the real import returns the same shape.
  * The import only creates classes or adds information to existing ones: it never
  * deletes or deactivates a class.
- * Translations (name_<locale> columns) are merged: the file fills or replaces the locale it has, and never removes removes one.
+ * Translations (name_<locale> columns) are merged: the file fills or replaces the locale it has, and never removes one.
  */
 export async function POST(
   request: NextRequest,
@@ -98,7 +98,7 @@ export async function POST(
             if (action.kind !== "unchanged") {
               await tx.classType.update({
                 where: { id: action.id },
-                data: { name, code, position, translations: translationsToJson(action.row.translations) },
+                data: { name, code, position, translations: translationsToJson(action.translations) },
               });
             }
           }

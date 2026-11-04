@@ -16,7 +16,6 @@ import { styleRegions, type StyledClass } from "@/lib/annotation-style";
 import { regionsFromAoiPreviews, type AoiPreview } from "@/lib/aoi-preview";
 import { useLocale } from "next-intl";
 import { labelForValue } from "@/lib/class-label";
-import { Value } from "@radix-ui/react-select";
 
 const RegionPreview = dynamic(
   () => import("@/app/_components/data/region-preview").then((m) => m.RegionPreview),
@@ -179,7 +178,7 @@ export default function AoiPreviewModal({
                                 )
                               ).map((cls) => (
                                 <span
-                                  key={classText(cls)}
+                                  key={cls}
                                   className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium"
                                 >
                                   {classText(cls)}
@@ -250,7 +249,7 @@ export default function AoiPreviewModal({
                                     .sort((a, b) => a.rank - b.rank)
                                     .map((cls) => (
                                       <span
-                                        key={`${classText(cls.value)}-${cls.rank}`}
+                                        key={`${cls.value}-${cls.rank}`}
                                         className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium"
                                         title={cls.label || cls.value }
                                       >
