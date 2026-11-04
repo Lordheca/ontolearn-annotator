@@ -632,6 +632,9 @@
       "stopConfirm": "Stop annotating this image? Steps that were not saved will be lost."
     },
     "history": {
+      "areaSelected": "Area selected",
+      "selectedAreaAlt": "Selected area",
+      "noSelections": "No selections",
       "stepLabel": "Step {number}",
       "stepLabelWithName": "Step {number}: {name}"
     },
@@ -682,6 +685,7 @@
       "unclassified": "Class not chosen yet"
     },
     "areaSelect": {
+      "loadingImage": "Loading image…",
       "toolLabel": "Tool:",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",

@@ -86,6 +86,7 @@ function parsePoints(points: unknown): Array<{ x: number; y: number }> | undefin
 }
 
 export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepProps) {
+  const t = useTranslations("Workflow.history");
   const payload = step.annotation.payload;
 
   // Handle different payload formats
@@ -135,7 +136,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
         <div className="text-sm text-gray-700">
-          <span className="font-medium">Area selected</span>
+          <span className="font-medium">{t("areaSelected")}</span>
         </div>
         
         {imageUrl && coordinates && coordinates.length >= 3 ? (
@@ -144,7 +145,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
               imageUrl={imageUrl}
               coordinates={coordinates}
               coordinateSystem={coordinateSystem}
-              alt="Selected area"
+              alt={t("selectedAreaAlt")}
             />
           </>
         ) : (
@@ -206,6 +207,7 @@ export function ReadOnlyChoice({ step, stepNumber }: ReadOnlyStepProps) {
  * Read-only multi-choice display
  */
 export function ReadOnlyMultiChoice({ step, stepNumber }: ReadOnlyStepProps) {
+  const t = useTranslations("Workflow.history");
   let selections: any[] = [];
   
   // Extract the actual selections from the payload
@@ -262,7 +264,7 @@ export function ReadOnlyMultiChoice({ step, stepNumber }: ReadOnlyStepProps) {
             })}
           </ul>
         ) : (
-          <div className="text-sm text-gray-500">No selections</div>
+          <div className="text-sm text-gray-500">{t("noSelections")}</div>
         )}
       </div>
     </ReadOnlyStepWrapper>

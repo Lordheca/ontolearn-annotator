@@ -27,14 +27,17 @@ import {
   type SuggestionSource,
 } from '@/lib/class-hierarchy';
 
+function LoadingImage() {
+  const t = useTranslations('Workflow.areaSelect');
+  return <div className="p-4 border rounded bg-gray-50 text-sm text-gray-600">{t('loadingImage')}</div>;
+}
+
 // Annotorious/OpenSeadragon rely on browser globals; load client-side only
 const ImageSegmentation = dynamic(
   () => import('@/app/_components/data/image-segmentation').then((m) => m.ImageSegmentation),
   {
     ssr: false,
-    loading: () => (
-      <div className="p-4 border rounded bg-gray-50 text-sm text-gray-600">Loading image…</div>
-    ),
+    loading: () => <LoadingImage />,
   }
 );
 

@@ -577,6 +577,9 @@
       "stopConfirm": "Arrêter l’annotation de cette image ? Les étapes non enregistrées seront perdues."
     },
     "history": {
+      "areaSelected": "Zone sélectionnée",
+      "selectedAreaAlt": "Zone sélectionnée",
+      "noSelections": "Aucune sélection",
       "stepLabel": "Étape {number}",
       "stepLabelWithName": "Étape {number}: {name}"
     },
@@ -627,6 +630,7 @@
       "unclassified": "Classe pas encore choisie"
     },
     "areaSelect": {
+      "loadingImage": "Chargement de l'image…",
       "toolLabel": "Outil:",
       "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
