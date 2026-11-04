@@ -356,7 +356,52 @@
       "name": "名",
       "status": "ステータス",
       "labels": "専門家のカテゴリ",
-      "uploadedAt": "オンライン公開日"
+      "uploadedAt": "オンライン公開日",
+      "problems": "問題"
+    },
+    "Problems": {
+      "button": "問題 {count}件",
+      "more": "… ほか{count}件",
+      "labelLost": "専門家のカテゴリは適用されませんでした。",
+      "failure": {
+        "NOT_A_ZIP": "このファイルはzipファイルではありません。",
+        "UNEXPECTED": "予期しないエラーのため、アップロードが中断されました。"
+      },
+      "headings": {
+        "NOT_IMAGE": "画像ではないファイル",
+        "UNREADABLE": "開けなかった画像",
+        "DUPLICATE_IN_ZIP": "zip内で重複している画像",
+        "DUPLICATE": "このプロジェクトにすでにある画像",
+        "TOO_LARGE": "サイズが大きすぎる画像",
+        "UNSUPPORTED_TYPE": "受け付けられない種類のファイル",
+        "REFUSED": "受け付けられなかったファイル",
+        "UNKNOWN_CODE": "このプロジェクトのクラスではないラベル",
+        "LABEL_FILE_MULTIPLE": "複数のラベルファイル",
+        "LABEL_FILE_UNREADABLE": "読み込めなかったラベルファイル",
+        "LABEL_FILE_COLUMNS": "必要な列がないラベルファイル",
+        "LABEL_CONFLICT": "複数のラベルがある画像",
+        "LABEL_SAME_NAME": "ファイル名が同じ画像",
+        "LABEL_NOT_IN_ZIP": "画像がないラベルファイルの行",
+        "LABEL_MISSING": "ラベルファイルに行がない画像",
+        "OTHER": "その他"
+      },
+      "lines": {
+        "NOT_IMAGE": "このファイルは画像ではありません。スキップされました。",
+        "UNREADABLE": "この画像を開けませんでした。保存されていません。",
+        "DUPLICATE_IN_ZIP": "このzip内の{other}と同じ画像です。1回だけ保存されました。",
+        "DUPLICATE": "このプロジェクトにすでにある{other}と同じ画像です。再度保存はされていません。",
+        "TOO_LARGE": "この画像はサイズが大きすぎます（上限20 MB）。保存されていません。",
+        "UNSUPPORTED_TYPE": "この種類のファイルは受け付けられません。保存されていません。",
+        "REFUSED": "このファイルは受け付けられませんでした。保存されていません。",
+        "UNKNOWN_CODE": "ラベル{classCode}はこのプロジェクトのクラスではありません。画像は専門家のカテゴリなしで保存されました。",
+        "LABEL_FILE_MULTIPLE": "ラベルファイルが複数見つかりました。どれも使用されていません。",
+        "LABEL_FILE_UNREADABLE": "ラベルファイルを読み込めませんでした。専門家のカテゴリは取り込まれていません。",
+        "LABEL_FILE_COLUMNS": "ラベルファイルには image_name と label（または Img_name と Label）の列が必要です。専門家のカテゴリは取り込まれていません。",
+        "LABEL_CONFLICT": "ラベルファイルに複数のラベル（{codes}）があります。どれも適用されていません。",
+        "LABEL_SAME_NAME": "これらの画像はファイル名が同じです。どの画像にもラベルは適用されていません。",
+        "LABEL_NOT_IN_ZIP": "ラベルファイルのこの行に対応する画像がzip内にありません。",
+        "LABEL_MISSING": "ラベルファイルに行がありません。専門家のカテゴリなしで保存されました。"
+      }
     },
     "Labels": {
       "stored": "{count, plural, =0 {専門家のカテゴリは取り込まれませんでした} other {専門家のカテゴリを#件取り込みました}}",

@@ -5,6 +5,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Loader2 } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { useTranslations } from "next-intl";
+import { ProblemsCell } from "./problems-cell";
 
 // Written by upload.py into Source.statusInfo.labels for an annotated zip.
 type LabelsSummary = {
@@ -90,6 +91,11 @@ export const sourceColumns: ColumnDef<Source>[] = [
         accessorKey: "statusInfo",
         header: "labels",
         cell: ({ row }) => <LabelsSummaryCell statusInfo={row.original.statusInfo} />,
+    },
+    {
+        id: "problems",
+        header: "problems",
+        cell: ({ row }) => <ProblemsCell source={row.original} />,
     },
     {
         accessorKey: "uploadedAt",
