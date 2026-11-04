@@ -30,7 +30,10 @@ IMAGE_EXTENSIONS = {".jpg",".jpeg",".png", ".gif", ".bmp", ".webp", ".tiff"}
 LABEL_EXTENSIONS = {".csv", ".xlsx"}
 NAME_HEADERS = {"image_name", "img_name"}
 LABEL_HEADERS = {"label"}
-#At most this many messages of one kinf are listed; the totals are in the summary.
+# Problems are stored as entries {"code": ..., "file": ...} (TICKET-F1-14); the UI builds
+# the sentence in the user's language. Codes and fields: src/lib/source-problems.ts.
+# At most this many entries of one label-file list are stored, plus one MORE entry with
+# the rest; the totals are in the labels summary. Per-image problems are never capped.
 MAX_LISTED = 15
 POLL_SECONDS = 20
 
@@ -47,10 +50,14 @@ def patch_source(source_id, payload):
     response.raise_for_status()
 
 
-def send_error(source_id, message):
+def send_error(source_id, message, failure_code="UNEXPECTED", detail=None):
+    """Mark the Source FAILED. failure_code is NOT_A_ZIP or UNEXPECTED (the UI translates
+    it, with detail in small text); message stays in English for the logs and for
+    Sources stored before TICKET-F1-14."""
     log(f"Source {source_id} FAILED: {message}")
+    status_info = {"message": message, "failure": problem(failure_code, detail=detail)}
     try:
-        patch_source(source_id, {"status": "FAILED", "statusInfo": {"message": message}})
+        patch_source(source_id, {"status": "FAILED", "statusInfo": status_info})
     except requests.RequestException as e:
         log(f"Error: could not mark source {source_id} as FAILED: {e}")
 
@@ -159,11 +166,17 @@ def read_label_file(path):
         return parse_label_rows(read_xlsx_rows(path))
     return parse_label_rows(read_csv_rows(path))
 
-def capped(messages, what):
-    """Keep the first MAX_LISTED messages and say how many were left out."""
-    if len(messages) <= MAX_LISTED:
-        return messages
-    return messages[:MAX_LISTED] + [f"... and {len(messages) - MAX_LISTED} more {what}"]
+def problem(code, **fields):
+    """One entry of statusInfo.problems. Fields that are None are left out."""
+    return {"code": code, **{key: value for key, value in fields.items() if value is not None}}
+
+
+def capped(entries, code):
+    """Keep the first MAX_LISTED entries of a label-file list and replace the rest with
+    one MORE entry. Same rule as capProblems in src/lib/source-problems.ts."""
+    if len(entries) <= MAX_LISTED:
+        return entries
+    return entries[:MAX_LISTED] + [problem("MORE", of=code, count=len(entries) - MAX_LISTED)]
 
 def match_labels(entries, images):
     """Match label rows to images by file name (case-insensitive, folders ignored).
@@ -181,40 +194,38 @@ def match_labels(entries, images):
     for name, _ in images:
         names_by_key.setdefault(os.path.basename(name).lower(), []).append(name)
 
-    labels, conflicts, not_in_zip = {}, [], []
+    labels, conflicts, same_name, not_in_zip = {}, [], [], []
     for key, row in rows_by_key.items():
         names = names_by_key.get(key, [])
         if len(row["codes"]) > 1:
-            conflicts.append(
-                f"{row['name']} has more than one label in the label file "
-                f"({', '.join(sorted(row['codes']))}); none was applied"
-            )
+            # One file name with several labels: none is applied.
+            conflicts.append(problem("LABEL_CONFLICT", file=row["name"], codes=sorted(row["codes"])))
         elif len(names) > 1:
-            conflicts.append(
-                f"Images {', '.join(sorted(names))} have the same file name; "
-                "the label was not applied to any of them"
-            )
+            # Several images share the file name: the label is applied to none of them.
+            same_name.append(problem("LABEL_SAME_NAME", files=sorted(names)))
         elif names:
             labels[names[0]] = next(iter(row["codes"]))
         else:
-            not_in_zip.append(f"{row['name']} is in the label file but not in the zip")
+            not_in_zip.append(problem("LABEL_NOT_IN_ZIP", file=row["name"]))
 
+    # Stored without expert category.
     without_label = [
-        f"{name} has no row in the label file; uploaded without expert category"
+        problem("LABEL_MISSING", file=name)
         for key, names in names_by_key.items()
         if key not in rows_by_key
         for name in names
     ]
 
     problems = (
-        capped(conflicts, "labels that could not be applied")
-        + capped(not_in_zip, "rows of the label file with no image in the zip")
-        + capped(without_label, "images with no row in the label file")
+        capped(conflicts, "LABEL_CONFLICT")
+        + capped(same_name, "LABEL_SAME_NAME")
+        + capped(not_in_zip, "LABEL_NOT_IN_ZIP")
+        + capped(without_label, "LABEL_MISSING")
     )
     counts = {
         "notInZip": len(not_in_zip),
         "withoutLabel": len(without_label),
-        "conflicts": len(conflicts),
+        "conflicts": len(conflicts) + len(same_name),
     }
     return labels, problems, counts
 
@@ -228,7 +239,7 @@ def check_readable(path):
 def upload_image(source_id, name, path, expert_code=None):
     """POST one image to the platform.
 
-    Returns (problem, expert). problem is None or a message. expert is "STORED",
+    Returns (problem, expert). problem is None or a problem entry. expert is "STORED",
     "UNKNOWN_CODE", or None when no code was sent or the image was not stored."""
     content_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
     with open(path, "rb") as f:
@@ -238,23 +249,21 @@ def upload_image(source_id, name, path, expert_code=None):
             data={"expertCode": expert_code} if expert_code else None,
             headers=headers,
         )
+    # labelLost is only written when the image had a label that is now lost.
+    label_lost = True if expert_code else None
     if response.status_code == 409 and response.json().get("code") == "DUPLICATE":
         existing = response.json()["existing"]["name"]
-        problem = f"{name} is not unique in the existing sources (same image as {existing})"
-        if expert_code:
-            problem += "; its label was not applied"
-        return problem, None
+        return problem("DUPLICATE", file=name, other=existing, labelLost=label_lost), None
     if response.status_code == 400:
         # The platform refused this image (too large, unsupported extension...): report
         # it and go on with the rest of the zip instead of failing the whole source.
         try:
-            reason = response.json().get("error") or response.text
+            body = response.json()
+            route_code, reason = body.get("code"), body.get("error") or response.text
         except ValueError:
-            reason = response.text
-        problem = f"{name} was not stored ({reason[:200]})"
-        if expert_code:
-            problem += "; its label was not applied"
-        return problem, None
+            route_code, reason = None, response.text
+        code = route_code if route_code in ("TOO_LARGE", "UNSUPPORTED_TYPE") else "REFUSED"
+        return problem(code, file=name, detail=reason[:500], labelLost=label_lost), None
     response.raise_for_status()
 
     expert = response.json().get("expertCategory")
@@ -262,10 +271,7 @@ def upload_image(source_id, name, path, expert_code=None):
         return None, None
     if expert["stored"]:
         return None, "STORED"
-    return (
-        f"{name}: label '{expert['code']}' is not a class of this project; "
-        "uploaded without expert category"
-    ), "UNKNOWN_CODE"
+    return problem("UNKNOWN_CODE", file=name, classCode=expert["code"]), "UNKNOWN_CODE"
 
 
 def process_source(source):
@@ -287,7 +293,7 @@ def process_source(source):
             f.write(download.content)
 
         if not zipfile.is_zipfile(zip_path):
-            send_error(source_id, "The file is not a zip file")
+            send_error(source_id, "The file is not a zip file", "NOT_A_ZIP")
             return
 
         with zipfile.ZipFile(zip_path, "r") as zip_ref:
@@ -296,29 +302,23 @@ def process_source(source):
         images, skipped = list_files(extract_dir)
         root = label_root([name for name, _ in images] + skipped)
         label_files, skipped = split_label_files(skipped, root)
-        problems = [f"{name} is not an image and was skipped" for name in skipped]
+        problems = [problem("NOT_IMAGE", file=name) for name in skipped]
 
         labels = {}  # image name -> class code given by the expert
         label_summary = None  # filled in when one label file was read
         if len(label_files) > 1:
-            problems.append(
-                f"More than one label file found ({', '.join(sorted(label_files))}); none was used"
-            )
+            problems.append(problem("LABEL_FILE_MULTIPLE", files=sorted(label_files)))
         elif label_files:
             try:
                 entries = read_label_file(os.path.join(extract_dir, label_files[0]))
             except Exception as e:
                 entries = None
                 problems.append(
-                    f"The label file {label_files[0]} could not be read ({e}); "
-                    "no categories were imported"
+                    problem("LABEL_FILE_UNREADABLE", file=label_files[0], detail=str(e)[:500])
                 )
             else:
                 if entries is None:
-                    problems.append(
-                        f"The label file {label_files[0]} does not have the columns image_name "
-                        "and label; no categories were imported"
-                    )
+                    problems.append(problem("LABEL_FILE_COLUMNS", file=label_files[0]))
             if entries is not None:
                 labels, label_problems, counts = match_labels(entries, images)
                 problems.extend(label_problems)
@@ -332,14 +332,14 @@ def process_source(source):
                 check_readable(path)
             # PIL.UnidentifiedImageError is an OSError; DecompressionBombError is not.
             except (OSError, ValueError, Image.DecompressionBombError) as e:
-                problems.append(f"{name} could not be read as an image ({e})")
+                # PIL's message names the temporary path; show the name inside the zip.
+                detail = str(e).replace(path, name)[:500]
+                problems.append(problem("UNREADABLE", file=name, detail=detail))
                 continue
             with open(path, "rb") as f:
                 checksum = hashlib.md5(f.read()).hexdigest()
             if checksum in unique:
-                problems.append(
-                    f"Images {unique[checksum][0]}, {name} have the same checksum {checksum}"
-                )
+                problems.append(problem("DUPLICATE_IN_ZIP", file=name, other=unique[checksum][0]))
                 continue
             unique[checksum] = (name, path)
 
@@ -347,19 +347,18 @@ def process_source(source):
         # stored counts expert labels stored; images_stored counts DataFiles created.
         stored, unknown_code, images_stored = 0, [], 0
         for name, path in unique.values():
-            problem, expert = upload_image(source_id, name, path, labels.get(name))
+            image_problem, expert = upload_image(source_id, name, path, labels.get(name))
             if expert == "STORED":
                 stored += 1
             elif expert == "UNKNOWN_CODE":
-                unknown_code.append(problem)
-            elif problem:
-                # Duplicate of an image already in the project: not stored
-                problems.append(problem)
+                unknown_code.append(image_problem)
+            elif image_problem:
+                # Duplicate of an image already in the project, or refused: not stored
+                problems.append(image_problem)
                 continue
             images_stored += 1
-        problems.extend(
-            capped(unknown_code, "images with a label that is not a class of this project")
-        )
+        # Per-image problems: never capped (the user needs every file name).
+        problems.extend(unknown_code)
 
     status_info = {"problems": problems}
     if label_summary is not None:
@@ -372,7 +371,7 @@ def process_source(source):
 
 
     # One line per source, never one per image. The problem count includes the
-    # "... and N more" lines of capped lists.
+    # MORE entries of capped lists (one each).
     summary = f"Source {source_id} COMPLETED: {images_stored} images stored, {len(problems)} problems"
     if label_summary is not None:
         summary += (
@@ -410,7 +409,11 @@ def main():
             try:
                 process_source(source)
             except Exception as e:
-                send_error(source["id"], f"Unexpected error while processing the zip: {e}")
+                send_error(
+                    source["id"],
+                    f"Unexpected error while processing the zip: {e}",
+                    detail=str(e)[:500],
+                )
 
         time.sleep(POLL_SECONDS)
 
