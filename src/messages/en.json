@@ -525,6 +525,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "Overview", "details": "Details", "classes": "Classes ({count})" },
+      "qualityLevels": { "low": "Low", "medium": "Medium", "high": "High" },
+      "author": "Author:",
+      "date": "Date:",
+      "confidence": "Confidence:",
+      "quality": "Quality:",
+      "classifications": "Classifications:",
+      "noDetails": "No annotation details available.",
+      "noClassifications": "No classifications found",
+      "close": "Close"
+    },
     "notReady": {
       "title": "Annotating isn't available yet",
       "description": "This project needs at least one active class and a workflow YAML. Use Getting started at the top of the page to finish setting it up."

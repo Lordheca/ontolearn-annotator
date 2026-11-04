@@ -470,6 +470,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "Vue d'ensemble", "details": "Détails", "classes": "Classes ({count})" },
+      "qualityLevels": { "low": "Faible", "medium": "Moyenne", "high": "Élevée" },
+      "author": "Auteur :",
+      "date": "Date :",
+      "confidence": "Confiance :",
+      "quality": "Qualité :",
+      "classifications": "Classifications :",
+      "noDetails": "Aucun détail d'annotation disponible.",
+      "noClassifications": "Aucune classification trouvée",
+      "close": "Fermer"
+    },
     "notReady": {
       "title": "L'annotation n'est pas encore disponible",
       "description": "Ce projet a besoin d'au moins une classe active et d'un workflow YAML. Utilisez « Bien démarrer » en haut de la page pour terminer sa configuration."

@@ -491,6 +491,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "概要", "details": "詳細", "classes": "クラス（{count}）" },
+      "qualityLevels": { "low": "低", "medium": "中", "high": "高" },
+      "author": "作成者：",
+      "date": "日付：",
+      "confidence": "信頼度：",
+      "quality": "品質：",
+      "classifications": "分類：",
+      "noDetails": "アノテーションの詳細はありません。",
+      "noClassifications": "分類が見つかりません",
+      "close": "閉じる"
+    },
     "notReady": {
       "title": "まだアノテーションできません",
       "description": "このプロジェクトには、有効なクラスが 1 つ以上とワークフロー YAML が必要です。ページ上部の「はじめに」から設定を完了してください。"
