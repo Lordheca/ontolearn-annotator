@@ -28,7 +28,8 @@
       "themeDescription": "Select the theme for the interface.",
       "themeUpdated": "Theme updated!",
       "themeUpdatedDescription": "The theme has been updated to: {theme}",
-      "title": "Account Settings"
+      "title": "Account Settings",
+      "back": "Back"
     },
     "VerifyRequest": {
       "backToLogin": "Back to login",

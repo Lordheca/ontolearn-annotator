@@ -28,7 +28,8 @@
       "themeDescription": "ンターフェースのテーマを選択する",
       "themeUpdated": "テーマが更新されました！",
       "themeUpdatedDescription": "テーマが{theme}に更新された。",
-      "title": "アカウント設定"
+      "title": "アカウント設定",
+      "back": "戻る"
     },
     "VerifyRequest": {
       "backToLogin": "ログインに戻る",

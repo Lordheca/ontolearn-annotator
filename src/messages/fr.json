@@ -28,7 +28,8 @@
       "themeDescription": "Sélectionnez le thème de l'interface.",
       "themeUpdated": "Thème mis à jour !",
       "themeUpdatedDescription": "Le thème a été mis à jour vers : {theme}",
-      "title": "Paramètres du compte"
+      "title": "Paramètres du compte",
+      "back": "Retour"
     },
     "VerifyRequest": {
       "backToLogin": "Retour à la connexion",
