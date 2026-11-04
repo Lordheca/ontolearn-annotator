@@ -68,6 +68,21 @@
   },
   "Data": {
     "Form": {
+      "errors": {
+        "storeFailed": "Impossible d'enregistrer. Réessayez.",
+        "sourceTypeNotFound": "Type de source introuvable.",
+        "fieldRequired": "Le champ {field} est obligatoire.",
+        "fieldMustBeString": "Le champ {field} doit être du texte.",
+        "fieldOneFile": "Le champ {field} accepte un seul fichier. Pour plus, envoyez un zip.",
+        "projectNotFound": "Projet introuvable.",
+        "forbidden": "Vous n'avez pas la permission d'envoyer des données dans ce projet.",
+        "categoryPerImage": "Chaque image doit avoir une catégorie.",
+        "noImages": "Choisissez au moins une image.",
+        "tooManyImages": "{max} images maximum par envoi. Pour plus, envoyez un zip.",
+        "notImages": "Seules des images peuvent être envoyées ensemble. Pas une image : {names}",
+        "noMultipleImages": "Ce type de données n'accepte pas plusieurs images.",
+        "inactiveCategory": "Une des catégories choisies n'est pas une étiquette active de ce projet."
+      },
       "dataUploaded": "Données téléversées avec succès.",
       "batchSelect": "Images",
       "batchHint": "Choisissez jusqu’à {max} images. Pour un ensemble plus grand, envoyez un zip.",

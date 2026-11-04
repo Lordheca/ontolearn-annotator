@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Prisma, Project } from "@prisma/client";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { parseUploadError } from "@/lib/upload-errors";
 import { redirect, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -35,6 +36,10 @@ export type Props = {
 export default function UploadForm({ project, sourceTypes }: Props) {
     const { toast } = useToast();
     const t = useTranslations('Data.Form');
+    const describeError = (message: string | undefined) => {
+        const parsed = parseUploadError(message);
+        return parsed ? t(`errors.${parsed.code}`, parsed.params) : (message ?? '');
+    };
     const router = useRouter();
 
     const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
@@ -154,8 +159,10 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         const items = batchItems; // snapshot of the list at submit time
         let uploaded = 0;
         const failed: Array<{ name: string; reason: string }> = [];
-        const markChunkFailed = (chunk: BatchItem[]) =>
-            chunk.forEach((item) => failed.push({ name: item.file.name, reason: t('batchChunkFailed') }));
+        const markChunkFailed = (chunk: BatchItem[], message?: string) =>
+            chunk.forEach((item) =>
+                failed.push({ name: item.file.name, reason: message ? describeError(message) : t('batchChunkFailed') }),
+            );
 
         setBatchFailed([]);
         setProgress({ done: 0, total: items.length });
@@ -174,10 +181,10 @@ export default function UploadForm({ project, sourceTypes }: Props) {
             try {
                 const [data, err] = await batch.execute(formData);
                 if (err || !data) {
-                    markChunkFailed(chunk);
+                    markChunkFailed(chunk, err?.message);
                 } else {
                     uploaded += data.uploaded;
-                    failed.push(...data.failed);
+                    failed.push(...data.failed.map((f) => ({ ...f, reason: describeError(f.reason) })));
                 }
             } catch {
                 // network error, server stopped, etc.: this group failed, keep going
@@ -208,7 +215,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         <AlertCircle className="h-4 w-4" />
                         <AlertTitle>{t('errorOccurred')}</AlertTitle>
                         <AlertDescription>
-                            {error.message}
+                            {describeError(error.message)}
                         </AlertDescription>
                     </Alert>
                 )}
