@@ -65,25 +65,28 @@ export async function POST(request: Request, { params }: Props) {
     try {
         form = await request.formData();
     } catch {
-        return json({ error: "Expected a multipart/form-data body" }, 400);
+        return json({ code: "BAD_REQUEST", error: "Expected a multipart/form-data body" }, 400);
     }
 
     const file = form.get("file");
     if (!(file instanceof File)) {
-        return json({ error: "Missing multipart field 'file'" }, 400);
+        return json({ code: "BAD_REQUEST", error: "Missing multipart field 'file'" }, 400);
     }
-    if (file.size === 0 || file.size > MAX_BYTES) {
-        return json({ error: `File must be between 1 byte and ${MAX_BYTES} bytes` }, 400);
+    if (file.size > MAX_BYTES) {
+        return json({ code: "TOO_LARGE", error: `File must be between 1 byte and ${MAX_BYTES} bytes` }, 400);
+    }
+    if (file.size === 0) {
+        return json({ code: "BAD_REQUEST", error: "File is empty" }, 400);
     }
 
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
     if (!IMAGE_EXTENSIONS.includes(extension)) {
-        return json({ error: `Unsupported file extension '${extension}'` }, 400);
+        return json({ code: "UNSUPPORTED_TYPE", error: `Unsupported file extension '${extension}'` }, 400);
     }
 
     const rawExpertCode = form.get("expertCode");
     if (rawExpertCode !== null && typeof rawExpertCode !== "string") {
-        return json({ error: "Field 'expertCode' must be text" }, 400);
+        return json({ code: "BAD_REQUEST", error: "Field 'expertCode' must be text" }, 400);
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());

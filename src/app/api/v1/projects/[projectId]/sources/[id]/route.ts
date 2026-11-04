@@ -3,6 +3,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";                      
 import { checkPermissionForApiKey } from "@/lib/abac-client";
 import { checkAccessOrRespond } from "@/lib/abac-route-guard";
+import { statusInfoSchema } from "@/lib/source-problems";
 
 type Props = {
     params: {
@@ -10,24 +11,6 @@ type Props = {
         id: string;
     };
 };
-
-// Summary of an annotated zip, written by upload.py: how many rows of the label file
-// ended up as expert categories, and why the others did not.
-const labelsSummarySchema = z.object({
-    file: z.string(),
-    rows: z.number().int().nonnegative(),
-    stored: z.number().int().nonnegative(),
-    unknownCode: z.number().int().nonnegative(),
-    notInZip: z.number().int().nonnegative(),
-    withoutLabel: z.number().int().nonnegative(),
-    notApplied: z.number().int().nonnegative(),
-})
-
-const statusInfoSchema = z.object({
-    "message": z.string().optional(),
-    "problems": z.array(z.string()).optional(),
-    "labels": labelsSummarySchema.optional()
-})
 
 export async function PATCH(request: Request, { params } : Props) {
 
