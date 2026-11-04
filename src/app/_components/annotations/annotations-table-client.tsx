@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { classLabel, classLabelWithCode } from "@/lib/class-label";
+import { classLabelWithCode } from "@/lib/class-label";
 import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
@@ -393,7 +393,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                       {finals.length > 0 ? (
                         <span title={finals.map(classText).join(", ")}>
-                          {finals.slice(0, 2).map((c) => classLabel(c, locale))}
+                          {finals.slice(0, 2).map(classText).join(", ")}
                           {finals.length > 2 && (
                             <span className="text-gray-500 dark:text-gray-400"> +{finals.length - 2}</span>
                           )}
