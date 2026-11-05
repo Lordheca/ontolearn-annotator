@@ -4,13 +4,15 @@
 
 import { BlobReader, BlobWriter, ZipReader, type Entry } from "@zip.js/zip.js";
 import { baseName, labelFileToSend, zipLayout } from "@/lib/zip-entries";
+import type { StatusInfo, StoredProblem } from "@/lib/source-problems";
 
 /** Same value as ZIP_GROUP_SIZE in src/lib/zip-upload.ts (server module: copied, not imported). */
 export const ZIP_GROUP_SIZE = 10;
 
 // ---------- Types of the route contract (ticket §11) ----------
 
-export type ZipProblem = { code: string; file?: string; [key: string]: unknown };
+/** Problem as the server stores it (F1-14). StoredProblem, not SourceProblem: a newer server may send a code this version does not know. */
+export type ZipProblem = StoredProblem;
 
 export type ZipStartResult = {
     sourceId: string;
@@ -34,7 +36,7 @@ export type ZipFileStatus =
 
 export type ZipFileResult = { entry: string; status: ZipFileStatus; problem?: ZipProblem };
 
-export type ZipFinishResult = { imagesStored: number; statusInfo: unknown };
+export type ZipFinishResult = { imagesStored: number; statusInfo: StatusInfo };
 
 // ---------- Errors ----------
 
