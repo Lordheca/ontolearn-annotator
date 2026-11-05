@@ -21,6 +21,16 @@ import UploadFields from "./upload-fields";
 import BatchFileList, { BatchItem, ClassOption } from "./batch-file-list";
 import { BATCH_SEND_SIZE } from "@/lib/upload-limits";
 import { Button } from "../ui/button";
+import {
+    OpenedZip,
+    ZIP_GROUP_SIZE,
+    ZipUploadError,
+    finishZipUpload,
+    imagesToSend,
+    openZip,
+    sendZipGroup,
+    startZipUpload,
+} from "@/lib/zip-upload-client";
 
 export type SourceTypeWithFields = Prisma.SourceTypeGetPayload<{
     include: {
@@ -120,6 +130,54 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         return () => window.removeEventListener('beforeunload', warn);
     }, [isUploading]);
 
+    const uploadZip = async (file: File, sourceTypeId: string) => {
+        if (isUploading) return;
+        setBatchFailed([]);
+        setProgress({ done: 0, total: 0 }); // busy while the zip is opened and started
+
+        const failed: Array<{ name: string; reason: string }> = [];
+        let zip: OpenedZip | null = null;
+        try {
+            zip = await openZip(file);
+            const start = await startZipUpload(project.slug, sourceTypeId, file, zip);
+            const toSend = imagesToSend(zip, start);
+            const total = start.imageCount;
+            let done = total - toSend.length; // on resume, already-stored images count as done
+            setProgress({ done, total });
+
+            // One group at a time, never two in parallel (route contract §11.2)
+            for (let i = 0; i < toSend.length; i += ZIP_GROUP_SIZE) {
+                const group = toSend.slice(i, i + ZIP_GROUP_SIZE);
+                try {
+                    await sendZipGroup(project.slug, start.sourceId, zip, group, start.expertCodeByName);
+                } catch (err) {
+                    // 400 / 404 / 409: something is wrong with the whole upload, stop
+                    if (err instanceof ZipUploadError && !err.retryable) throw err;
+                    // network error or 5xx: this group failed, keep going
+                    group.forEach((name) => failed.push({ name, reason: t('batchChunkFailed') }));
+                }
+                done += group.length;
+                setProgress({ done, total });
+            }
+
+            if (failed.length > 0) {
+                setBatchFailed(failed);
+                return; // not finished: submitting the same zip again sends only what is missing
+            }
+
+            const result = await finishZipUpload(project.slug, start.sourceId);
+            toast({ title: t('batchUploaded', { count: result.imagesStored }) });
+            router.push(`/projects/${project.slug}/data`);
+        } catch (err) {
+            // Temporary: shows the error code; step 5 turns codes into translated messages
+            const reason = err instanceof ZipUploadError ? err.code : String(err);
+            setBatchFailed([{ name: file.name, reason }]);
+        } finally {
+            await zip?.close();
+            setProgress(null);
+        }
+    };
+
     const submitData = form.handleSubmit(async (data) => {
         const formData = new FormData();
         formData.append('sourceTypeId', data.sourceTypeId); 
@@ -145,11 +203,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         }
         event.preventDefault();
         if (zipFile && selectedSourceType) {
-            const formData = new FormData();
-            formData.append('sourceTypeId', selectedSourceType.id);
-            formData.append('destination', 'MANUAL');
-            formData.append(`fields[${selectedSourceType.fields[0].id}]`, zipFile);
-            execute(formData);
+            await uploadZip(zipFile, selectedSourceType.id);
             return;
         }
 
