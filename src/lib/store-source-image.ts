@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { putObject } from "@/lib/storage";
 import { createExpertAnnotation, resolveExpertCode } from "@/lib/annotations";
 import { deleteStoredObjects, storePreview } from "@/lib/image-upload";
+import { makePreview } from "@/lib/image-preview";
 
 // Stores one image of a multi-file Source (TICKET-F1-13, step 2). Shared by:
 //   - POST /api/v1/projects/[projectId]/sources/[id]/files (API key; upload.py unpacking a zip)
@@ -33,6 +34,12 @@ export type StoreSourceImageInput = {
      * another entry = two copies inside the zip (DUPLICATE_IN_ZIP).
      */
     zipEntry?: string;
+    /**
+     * Refuse images that cannot be decoded (UNREADABLE), as upload.py's check_readable
+     * does before sending. The browser route only: upload.py checks on its side. The
+     * decoded image is reused for the preview, so the original is decoded once.
+     */
+    checkReadable?: boolean;
 };
 
 export type ExpertCategoryResult =
@@ -44,6 +51,8 @@ type Existing = { id: string; name: string };
 export type StoreSourceImageResult =
     | { status: "STORED"; dataFile: DataFile; expertCategory?: ExpertCategoryResult }
     | { status: "REFUSED"; code: "TOO_LARGE" | "UNSUPPORTED_TYPE" | "BAD_REQUEST"; error: string }
+    /** Only with checkReadable: the bytes are not a decodable image. */
+    | { status: "UNREADABLE"; detail: string }
     /** Same bytes as an image of another Source of the project. */
     | { status: "DUPLICATE"; checksum: string; existing: Existing }
     /** Only with zipEntry: this entry of this Source is already stored (resume). */
@@ -60,7 +69,7 @@ function zipEntryOf(metadata: unknown): string | null {
 }
 
 export async function storeSourceImage(input: StoreSourceImageInput): Promise<StoreSourceImageResult> {
-    const { projectId, source, file, expertCode, zipEntry } = input;
+    const { projectId, source, file, expertCode, zipEntry, checkReadable } = input;
 
     if (file.size > SOURCE_IMAGE_MAX_BYTES) {
         return {
@@ -78,6 +87,22 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // undefined: not made yet (storePreview makes it). Checked before the dedupe, like
+    // upload.py: an unreadable file is reported as such even if its bytes are a copy.
+    let preview: Buffer | null | undefined;
+    if (checkReadable) {
+        try {
+            preview = await makePreview(buffer);
+        } catch (error) {
+            return { status: "UNREADABLE", detail: error instanceof Error ? error.message : String(error) };
+        }
+        // null: sharp did not recognise the bytes. Only bmp is a real image sharp cannot
+        // read; it is stored without preview, as on the other upload paths.
+        if (preview === null && extension !== "bmp") {
+            return { status: "UNREADABLE", detail: "The file is not a readable image" };
+        }
+    }
 
     // Checksum computed here, not trusted from the caller. MD5 matches what upload.py
     // has always used for dedupe; it is an identity check, not a security control.
@@ -114,7 +139,7 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
         expert.status === "FOUND" ? { "expert-category": expert.code } : undefined
     );
     // The original is what is stored and checksummed; the preview is only for display.
-    const previewKey = await storePreview(storageKey, buffer);
+    const previewKey = await storePreview(storageKey, buffer, preview);
 
     let dataFile: DataFile;
     try {

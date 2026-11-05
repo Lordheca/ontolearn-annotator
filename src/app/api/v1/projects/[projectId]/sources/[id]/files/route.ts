@@ -92,5 +92,9 @@ export async function POST(request: Request, { params }: Props) {
             return result.expertCategory
                 ? json({ ...result.dataFile, expertCategory: result.expertCategory }, 201)
                 : json(result.dataFile, 201);
+        case "UNREADABLE":
+            // Not reached: this route does not ask for checkReadable (upload.py checks
+            // readability itself). Kept so the switch covers every result.
+            return json({ code: "BAD_REQUEST", error: result.detail }, 400);
     }
 }

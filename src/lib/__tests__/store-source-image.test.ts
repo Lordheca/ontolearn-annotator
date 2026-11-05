@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import sharp from "sharp";
 import { createFakeSourceDb, imageFile, type FakeSourceState } from "./helpers/fake-source-db";
 import { createHash } from "crypto";
 
@@ -161,5 +162,37 @@ describe("storeSourceImage", () => {
         expect(deleteStoredObjectsMock).toHaveBeenCalledWith([key, `previews/${key}.jpg`]);
         expect(holder.db.state().dataFiles).toEqual([]);
         expect(holder.db.state().annotations).toEqual([]);
+    });
+
+        it("with checkReadable: refuses bytes that are not a decodable image, before the dedupe", async () => {
+        const result = await storeSourceImage({
+            projectId: PROJECT,
+            source: SOURCE,
+            file: imageFile("broken.jpg", "not a jpeg"),
+            expertCode: "1.2",
+            zipEntry: "broken.jpg",
+            checkReadable: true,
+        });
+        expect(result).toEqual({ status: "UNREADABLE", detail: "The file is not a readable image" });
+        expect(putObjectMock).not.toHaveBeenCalled();
+        expect(holder.db.state().dataFiles).toEqual([]);
+    });
+
+    it("with checkReadable: the preview made by the check is the one stored (one decode)", async () => {
+        const bytes = await sharp({ create: { width: 8, height: 6, channels: 3, background: "#f00" } }).jpeg().toBuffer();
+        const result = await storeSourceImage({
+            projectId: PROJECT,
+            source: SOURCE,
+            file: imageFile("a.jpg", bytes),
+            expertCode: null,
+            zipEntry: "a.jpg",
+            checkReadable: true,
+        });
+        expect(result.status).toBe("STORED");
+        const made = storePreviewMock.mock.calls[0]![2];
+        expect(Buffer.isBuffer(made)).toBe(true);
+        // Without checkReadable (upload.py's route) storePreview makes it itself.
+        await store(imageFile("b.jpg", "bytes-b"));
+        expect(storePreviewMock.mock.calls[1]![2]).toBeUndefined();
     });
 });

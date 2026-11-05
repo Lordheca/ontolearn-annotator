@@ -1,11 +1,13 @@
-// In-memory stand-in for the Prisma calls of storeSourceImage and the v1 files route
-// (TICKET-F1-13). $transaction restores a snapshot when the callback throws, like a
-// real rollback. Only the query shapes those two use are supported.
+// In-memory stand-in for the Prisma calls of the upload paths: storeSourceImage, the v1
+// files route and the browser zip-upload routes (TICKET-F1-13). $transaction restores a
+// snapshot when the callback throws, like a real rollback. Only the query shapes they use are supported.
 
 type Row = Record<string, any>;
 
 export type FakeSourceState = {
-    sources: Row[]; // { id, projectId, status, destination }
+    projects?: Row[]; // { id, slug }
+    sourceTypes?: Row[]; // { id, projectId, fields: [{ id, type }] }
+    sources: Row[]; // { id, projectId, status, destination, sourceTypeId?, statusInfo?, uploadedAt? }
     dataFiles: Row[]; // { id, sourceId, name, metadata, ... }
     classTypes: Row[]; // { id, projectId, code, status }
     annotations: Row[]; // { id, dataFileId, author, annotationTypes }
@@ -24,10 +26,43 @@ export function createFakeSourceDb(seed: FakeSourceState) {
     const projectOfSource = (sourceId: string) => state.sources.find((s) => s.id === sourceId)?.projectId;
 
     const client: any = {
-        source: {
+        project: {
+            findUnique: async ({ where }: any) => {
+                const row = (state.projects ?? []).find((p) => p.slug === where.slug);
+                return row ? { id: row.id } : null;
+            },
+        },
+        sourceType: {
             findFirst: async ({ where }: any) => {
+                const row = (state.sourceTypes ?? []).find((t) => t.id === where.id && t.projectId === where.projectId);
+                return row ? { id: row.id, fields: row.fields } : null;
+            },
+        },
+        source: {
+            findFirst: async ({ where, select }: any) => {
                 const row = state.sources.find((s) => s.id === where.id && s.projectId === where.projectId);
-                return row ? { id: row.id, status: row.status, destination: row.destination } : null;
+                return row ? pick(row, select) : null;
+            },
+            findMany: async ({ where, select }: any) =>
+                state.sources
+                    .filter(
+                        (s) =>
+                            s.projectId === where.projectId &&
+                            s.sourceTypeId === where.sourceTypeId &&
+                            s.status === where.status
+                    )
+                    .sort((a, b) => b.uploadedAt - a.uploadedAt)
+                    .map((s) => pick(s, select)),
+            create: async ({ data, select }: any) => {
+                const { fields, ...rest } = data;
+                const row = { id: `src-${++seq}`, uploadedAt: new Date(Date.UTC(2026, 10, 5, 0, 0, seq)), fields: fields.create, ...rest };
+                state.sources.push(row);
+                return pick(row, select);
+            },
+            update: async ({ where, data }: any) => {
+                const row = state.sources.find((s) => s.id === where.id);
+                Object.assign(row!, structuredClone(data));
+                return row;
             },
         },
         dataFile: {
@@ -40,6 +75,9 @@ export function createFakeSourceDb(seed: FakeSourceState) {
                 );
                 return row ? pick(row, select) : null;
             },
+            findMany: async ({ where, select }: any) =>
+                state.dataFiles.filter((f) => f.sourceId === where.sourceId).map((f) => pick(f, select)),
+            count: async ({ where }: any) => state.dataFiles.filter((f) => f.sourceId === where.sourceId).length,
             create: async ({ data }: any) => {
                 if (hooks.failOnDataFileCreate) throw new Error("simulated failure");
                 const row = { id: `df-${++seq}`, createdAt: new Date(0), updatedAt: new Date(0), ...data };
@@ -56,6 +94,12 @@ export function createFakeSourceDb(seed: FakeSourceState) {
             },
         },
         annotation: {
+            count: async ({ where }: any) =>
+                state.annotations.filter(
+                    (a) =>
+                        a.author === where.author &&
+                        state.dataFiles.some((f) => f.id === a.dataFileId && f.sourceId === where.dataFile.sourceId)
+                ).length,
             findFirst: async ({ where }: any) => {
                 const row = state.annotations.find((a) => a.dataFileId === where.dataFileId && a.author === where.author);
                 return row ? { id: row.id } : null;
@@ -85,6 +129,8 @@ export function createFakeSourceDb(seed: FakeSourceState) {
     return { client, hooks, state: () => state };
 }
 
-export function imageFile(name: string, content: BlobPart, type = "image/jpeg"): File {
-    return new File([content], name, { type });
+export function imageFile(name: string, content: string | Uint8Array, type = "image/jpeg"): File {
+    // A copy as a plain Uint8Array: Buffer / Uint8Array<ArrayBufferLike> are not a
+    // BlobPart for newer TypeScript lib types.
+    return new File([typeof content === "string" ? content : new Uint8Array(content)], name, { type });
 }
