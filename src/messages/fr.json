@@ -593,6 +593,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "Aiguillage", "evaluating": "Évaluation des conditions…" },
     "loading": "Chargement du flux de travail...",
     "navigation": {
       "previousStep": "Étape Précédente",
@@ -612,7 +613,7 @@
     },
     "loops": {
       "loop": "Boucle",
-      "iteration": "Itération {{number}}"
+      "iteration": "Itération {number}"
     },
     "actions": {
       "yes": "Oui",

@@ -68,6 +68,7 @@
   },
   "Data": {
     "Form": {
+      "errorOccurred": "エラーが発生しました",
       "errors": {
         "storeFailed": "保存できませんでした。もう一度お試しください。",
         "sourceTypeNotFound": "ソースタイプが見つかりません。",
@@ -614,6 +615,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "分岐", "evaluating": "条件を評価しています…" },
     "loading": "ワークフローを読み込み中...",
     "navigation": {
       "previousStep": "前のステップ",
@@ -633,7 +635,7 @@
     },
     "loops": {
       "loop": "ループ",
-      "iteration": "反復 {{number}}"
+      "iteration": "反復 {number}"
     },
     "actions": {
       "yes": "はい",

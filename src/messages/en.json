@@ -648,6 +648,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "Routing", "evaluating": "Evaluating conditions…" },
     "loading": "Loading workflow...",
     "navigation": {
       "previousStep": "Previous Step",
@@ -667,7 +668,7 @@
     },
     "loops": {
       "loop": "Loop",
-      "iteration": "Iteration {{number}}"
+      "iteration": "Iteration {number}"
     },
     "actions": {
       "yes": "Yes",
