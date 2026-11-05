@@ -14,6 +14,7 @@ import { createActor, type Actor, type AnyStateMachine } from 'xstate';
 import { addHistoryStep, createHistoryStep, initializeHistory } from './history-manager';
 import type { HistoryStep, WorkflowContext, WorkflowDefinition, WorkflowHistory, WorkflowState } from './types';
 import { DataPathNavigator } from './utils/DataPathNavigator';
+import type { LocalizedText } from './utils/localize';
 
 /** The state the loop compiler adds to ask "add another?" (LoopStateCompiler). */
 export const LOOP_CHECK_STATE = '__loop_check';
@@ -294,7 +295,7 @@ export interface PartialRestore {
   /** "version": the workflow changed since the save; "options": a saved answer is no longer offered. */
   cause: 'version' | 'options';
   /** Name of the last restored step; null when none could be restored. */
-  lastStepName: string | null;
+  lastStepName: LocalizedText | null;
 }
 
 export function describePartialRestore(

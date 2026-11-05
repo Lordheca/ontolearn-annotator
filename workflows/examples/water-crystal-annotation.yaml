@@ -22,12 +22,16 @@ dataSources:
     type: fetch
     endpoint: /api/projects/{slug}/classes?format=tree&exclude=Multiple Irregulars,Singular Irregular,No crystal
 
+  # Shown translated; the stored value stays low / medium / high.
   quality_levels:
     type: static
     data:
-      - low
-      - medium
-      - high
+      - value: low
+        label: { en: Low, ja: 低, fr: Faible }
+      - value: medium
+        label: { en: Medium, ja: 中, fr: Moyenne }
+      - value: high
+        label: { en: High, ja: 高, fr: Élevée }
 
 workflow:
   entry: select_crystal_area
@@ -37,7 +41,10 @@ workflow:
     # 1. Crystal area selection
     - id: select_crystal_area
       type: area_select
-      name: Select crystal area
+      name:
+        en: Select crystal area
+        ja: 結晶の領域を選択
+        fr: Sélectionner la zone du cristal
       imageSource: ${dataSources.images.data[0].url}
       toolType: rectangle
       allowMultiple: false
@@ -50,8 +57,14 @@ workflow:
     #    (regular classes, or the two irregular groups). "Show all classes" lifts the filter.
     - id: select_crystal_class
       type: choice
-      name: Crystal class
-      prompt: Select crystal class
+      name:
+        en: Crystal class
+        ja: 結晶クラス
+        fr: Classe du cristal
+      prompt:
+        en: Select crystal class
+        ja: 結晶クラスを選択してください
+        fr: Sélectionnez la classe du cristal
       options:
         source: class_tree
         level: top
@@ -69,8 +82,14 @@ workflow:
     #    Same storeAs: the refined answer replaces the group (only the most specific class is saved).
     - id: refine_crystal_class
       type: choice
-      name: Irregular type
-      prompt: Choose a more specific class, or keep the group
+      name:
+        en: Irregular type
+        ja: 不規則結晶の種類
+        fr: Type irrégulier
+      prompt:
+        en: Choose a more specific class, or keep the group
+        ja: より詳細なクラスを選択するか、グループのままにしてください
+        fr: Choisissez une classe plus précise, ou gardez le groupe
       options:
         source: class_tree
         childrenOf: crystal.class
@@ -79,11 +98,18 @@ workflow:
 
       transitions:
         - target: quality_assessment_irregular
-    # 3b. Quality assesment (irregular only)
+
+    # 3b. Quality assessment (irregular only)
     - id: quality_assessment_irregular
       type: choice
-      name: Crystal quality
-      prompt: Rate crystal quality
+      name:
+        en: Crystal quality
+        ja: 結晶の品質
+        fr: Qualité du cristal
+      prompt:
+        en: Rate crystal quality
+        ja: 結晶の品質を評価してください
+        fr: Évaluez la qualité du cristal
       options:
         source: quality_levels
       storeAs: crystal.quality
@@ -91,29 +117,44 @@ workflow:
       transitions:
         - target: ask_subsections
 
-    # 4. Ask for sub-sections (irregular only)
+    # 4. Ask for sub-categories (irregular only). Internal names keep "subsection".
     - id: ask_subsections
       type: yes_no
-      name: Sub-sections
-      question: Do you want to annotate sub-sections?
+      name:
+        en: Sub-categories
+        ja: サブカテゴリー
+        fr: Sous-catégories
+      question:
+        en: Do you want to annotate sub-categories?
+        ja: サブカテゴリーをアノテーションしますか？
+        fr: Voulez-vous annoter des sous-catégories ?
       storeAs: crystal.hasSubsections
       yesTarget: subsection_loop
       noTarget: ask_more_crystals
 
-    # 5. Sub-section loop
+    # 5. Sub-category loop
     - id: subsection_loop
       type: loop
-      name: Sub-section annotation
+      name:
+        en: Sub-category annotation
+        ja: サブカテゴリーのアノテーション
+        fr: Annotation des sous-catégories
       as: subsection
 
       repeatWhile:
         type: yes_no
-        question: Add another sub-section?
+        question:
+          en: Add another sub-category?
+          ja: 別のサブカテゴリーを追加しますか？
+          fr: Ajouter une autre sous-catégorie ?
 
       steps:
         - id: select_subsection_area
           type: area_select
-          name: Select sub-section area
+          name:
+            en: Select sub-category area
+            ja: サブカテゴリーの領域を選択
+            fr: Sélectionner la zone de la sous-catégorie
           toolType: rectangle
           allowMultiple: false
           imageSource: ${dataSources.images.data[0].url}
@@ -121,7 +162,10 @@ workflow:
 
         - id: select_subsection_classes
           type: multi_choice
-          name: Sub-section classes
+          name:
+            en: Sub-category classes
+            ja: サブカテゴリーのクラス
+            fr: Classes de la sous-catégorie
           options:
             source: sub_crystal_classes
           storeAs: subsection.classes
@@ -134,8 +178,14 @@ workflow:
     # 6. Quality assessment (regular crystals; irregulars use quality_assessment_irregular)
     - id: quality_assessment
       type: choice
-      name: Crystal quality
-      prompt: Rate crystal quality
+      name:
+        en: Crystal quality
+        ja: 結晶の品質
+        fr: Qualité du cristal
+      prompt:
+        en: Rate crystal quality
+        ja: 結晶の品質を評価してください
+        fr: Évaluez la qualité du cristal
       options:
         source: quality_levels
       storeAs: crystal.quality
@@ -146,8 +196,14 @@ workflow:
     # 7. More crystals loop
     - id: ask_more_crystals
       type: yes_no
-      name: More crystals
-      question: Are there other crystals to annotate?
+      name:
+        en: More crystals
+        ja: 他の結晶
+        fr: Autres cristaux
+      question:
+        en: Are there other crystals to annotate?
+        ja: 他にアノテーションする結晶はありますか？
+        fr: Y a-t-il d'autres cristaux à annoter ?
       storeAs: workflow.hasMoreCrystals
       yesTarget: select_crystal_area
       noTarget: final
@@ -155,4 +211,7 @@ workflow:
     # 8. End
     - id: final
       type: final
-      message: Annotation session completed
+      message:
+        en: Annotation session completed
+        ja: アノテーションが完了しました
+        fr: Session d'annotation terminée

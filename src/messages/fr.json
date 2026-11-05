@@ -69,6 +69,21 @@
   },
   "Data": {
     "Form": {
+      "errors": {
+        "storeFailed": "Impossible d'enregistrer. Réessayez.",
+        "sourceTypeNotFound": "Type de source introuvable.",
+        "fieldRequired": "Le champ {field} est obligatoire.",
+        "fieldMustBeString": "Le champ {field} doit être du texte.",
+        "fieldOneFile": "Le champ {field} accepte un seul fichier. Pour plus, envoyez un zip.",
+        "projectNotFound": "Projet introuvable.",
+        "forbidden": "Vous n'avez pas la permission d'envoyer des données dans ce projet.",
+        "categoryPerImage": "Chaque image doit avoir une catégorie.",
+        "noImages": "Choisissez au moins une image.",
+        "tooManyImages": "{max} images maximum par envoi. Pour plus, envoyez un zip.",
+        "notImages": "Seules des images peuvent être envoyées ensemble. Pas une image : {names}",
+        "noMultipleImages": "Ce type de données n'accepte pas plusieurs images.",
+        "inactiveCategory": "Une des catégories choisies n'est pas une étiquette active de ce projet."
+      },
       "dataUploaded": "Données téléversées avec succès.",
       "batchSelect": "Images",
       "batchHint": "Choisissez jusqu’à {max} images. Pour un ensemble plus grand, envoyez un zip.",
@@ -519,6 +534,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "Vue d'ensemble", "details": "Détails", "classes": "Classes ({count})" },
+      "qualityLevels": { "low": "Faible", "medium": "Moyenne", "high": "Élevée" },
+      "author": "Auteur :",
+      "date": "Date :",
+      "confidence": "Confiance :",
+      "quality": "Qualité :",
+      "classifications": "Classifications :",
+      "noDetails": "Aucun détail d'annotation disponible.",
+      "noClassifications": "Aucune classification trouvée",
+      "close": "Fermer"
+    },
     "notReady": {
       "title": "L'annotation n'est pas encore disponible",
       "description": "Ce projet a besoin d'au moins une classe active et d'un workflow YAML. Utilisez « Bien démarrer » en haut de la page pour terminer sa configuration."
@@ -615,6 +642,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "Aiguillage", "evaluating": "Évaluation des conditions…" },
     "loading": "Chargement du flux de travail...",
     "navigation": {
       "previousStep": "Étape Précédente",
@@ -626,12 +654,15 @@
       "stopConfirm": "Arrêter l’annotation de cette image ? Les étapes non enregistrées seront perdues."
     },
     "history": {
+      "areaSelected": "Zone sélectionnée",
+      "selectedAreaAlt": "Zone sélectionnée",
+      "noSelections": "Aucune sélection",
       "stepLabel": "Étape {number}",
       "stepLabelWithName": "Étape {number}: {name}"
     },
     "loops": {
       "loop": "Boucle",
-      "iteration": "Itération {{number}}"
+      "iteration": "Itération {number}"
     },
     "actions": {
       "yes": "Oui",
@@ -676,6 +707,7 @@
       "unclassified": "Classe pas encore choisie"
     },
     "areaSelect": {
+      "loadingImage": "Chargement de l'image…",
       "toolLabel": "Outil:",
       "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",

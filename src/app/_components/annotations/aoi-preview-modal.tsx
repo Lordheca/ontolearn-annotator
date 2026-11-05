@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { Button } from "@/app/_components/ui/button";
 import { User, Calendar, Award, Target, Layers } from "lucide-react";
@@ -48,6 +49,7 @@ export default function AoiPreviewModal({
   lastAnnotated,
   classes = NO_CLASSES,
 }: AoiPreviewModalProps) {
+  const t = useTranslations("Annotations.preview");
   const [open, setOpen] = useState(false);
   const [selectedAoi, setSelectedAoi] = useState<number | null>(null);
 
@@ -105,13 +107,13 @@ export default function AoiPreviewModal({
           <Tabs defaultValue="overview" className="flex-1 min-h-0 flex flex-col">
             <TabsList className="w-full justify-start border-b dark:border-gray-700 rounded-none bg-transparent p-0">
               <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 dark:data-[state=active]:border-blue-400">
-                Overview
+                {t("tabs.overview")}
               </TabsTrigger>
               <TabsTrigger value="details" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 dark:data-[state=active]:border-blue-400">
-                Details
+	              {t("tabs.details")}
               </TabsTrigger>
               <TabsTrigger value="classes" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 dark:data-[state=active]:border-blue-400">
-                Classes ({allClasses.length})
+                {t("tabs.classes", { count: allClasses.length })}
               </TabsTrigger>
             </TabsList>
 
@@ -213,13 +215,13 @@ export default function AoiPreviewModal({
                             <div className="grid grid-cols-2 gap-2 text-xs mb-2">
                               <div className="flex items-center gap-1">
                                 <User className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-                                <span className="text-gray-600 dark:text-gray-400">Author:</span>
+                                <span className="text-gray-600 dark:text-gray-400">{t("author")}</span>
                                 <span className="font-medium dark:text-gray-200">{ann.author || "—"}</span>
                               </div>
                               {ann.createdAt && (
                                 <div className="flex items-center gap-1">
                                   <Calendar className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-                                  <span className="text-gray-600 dark:text-gray-400">Date:</span>
+                                  <span className="text-gray-600 dark:text-gray-400">{t("date")}</span>
                                   <span className="font-medium dark:text-gray-200">
                                     {new Date(ann.createdAt).toLocaleDateString()}
                                   </span>
@@ -228,21 +230,24 @@ export default function AoiPreviewModal({
                               {typeof ann.confidence === "number" && (
                                 <div className="flex items-center gap-1">
                                   <Target className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-                                  <span className="text-gray-600 dark:text-gray-400">Confidence:</span>
+                                  <span className="text-gray-600 dark:text-gray-400">{t("confidence")}</span>
                                   <span className="font-medium dark:text-gray-200">{(ann.confidence * 100).toFixed(0)}%</span>
                                 </div>
                               )}
                               {ann.quality && (
                                 <div className="flex items-center gap-1">
                                   <Award className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-                                  <span className="text-gray-600 dark:text-gray-400">Quality:</span>
-                                  <span className="font-medium dark:text-gray-200">{ann.quality}</span>
-                                </div>
+                                  <span className="text-gray-600 dark:text-gray-400">{t("quality")}</span>
+                                  <span className="font-medium dark:text-gray-200">
+                                    {ann.quality === "low" || ann.quality === "medium" || ann.quality === "high"
+                                      ? t(`qualityLevels.${ann.quality}`)
+                                      : ann.quality}
+                                  </span>                                </div>
                               )}
                             </div>
                             {ann.classes && ann.classes.length > 0 && (
                               <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                                <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">Classifications:</div>
+                                <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">{t("classifications")}</div>
                                 <div className="flex flex-wrap gap-1">
                                   {ann.classes
                                     .slice()
@@ -264,7 +269,7 @@ export default function AoiPreviewModal({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-gray-500 dark:text-gray-400">No annotation details available.</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{t("noDetails")}</p>
                     )}
                   </div>
                 ))}
@@ -310,7 +315,7 @@ export default function AoiPreviewModal({
               {allClasses.length === 0 && (
                 <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                   <Award className="w-12 h-12 mx-auto mb-2 text-gray-300 dark:text-gray-600" />
-                  <p>No classifications found</p>
+                  <p>{t("noClassifications")}</p>
                 </div>
               )}
             </TabsContent>
@@ -318,7 +323,7 @@ export default function AoiPreviewModal({
         </div>
 
         <div className="flex justify-end pt-4 border-t dark:border-gray-700 mt-4">
-          <Button onClick={() => setOpen(false)}>Close</Button>
+          <Button onClick={() => setOpen(false)}>{t("close")}</Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localize } from "@/lib/workflow-engine/utils/localize";
 import type { Actor, AnyStateMachine } from "xstate";
 import { parseWorkflowDefinition } from "@/lib/workflow-engine/parser";
 import { compileWorkflowToMachine } from "@/lib/workflow-engine/compiler";
@@ -61,6 +62,7 @@ const NO_CLASSES: StyledClass[] = [];
 export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, imageUrl, workflowYaml, imageClasses = NO_IMAGE_CLASSES, sessionUpdatedAt = null, initialEvents = NO_EVENTS, savedWorkflowVersion = null, classes = NO_CLASSES }: WorkflowAnnotatorProps) {
   const router = useRouter();
   const t = useTranslations("Workflow");
+  const locale = useLocale();
   const [actor, setActor] = useState<Actor<AnyStateMachine> | null>(null);
   const [currentState, setCurrentState] = useState<any>(null);
   const [context, setContext] = useState<any>(null);
@@ -296,7 +298,7 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
           {partialRestore.cause === "version"
             ? t("restore.versionChanged") : t("restore.optionsChanged")}{" "}
           {partialRestore.lastStepName
-            ? t("restore.restoredUpTo", { step: partialRestore.lastStepName })
+            ? t("restore.restoredUpTo", { step: localize(partialRestore.lastStepName, locale) ?? "" })            
             : t("restore.nothingRestored")}
         </div>
       )}

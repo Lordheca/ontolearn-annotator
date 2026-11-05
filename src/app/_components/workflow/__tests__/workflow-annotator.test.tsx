@@ -12,6 +12,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 // Add this mock at the top with your other mocks
 vi.mock('next-intl', () => ({
   useTranslations: vi.fn(() => (key: string) => key),
+  useLocale: vi.fn(() => 'en'),
 }));
 
 // Mock XState

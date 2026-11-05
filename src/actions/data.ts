@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { v4 as uuidv4 } from 'uuid';
 import { PrismaClient, SourceStatus } from "@prisma/client";
 import { MAX_BATCH_IMAGES, extensionOf, isImageFileName } from "@/lib/upload-limits";
+import { uploadError } from "@/lib/upload-errors";
 import { checkPermission } from "@/lib/abac-client";
 import { createExpertAnnotation } from "@/lib/annotations";
 import { deleteStoredObjects, storePreview } from "@/lib/image-upload";
@@ -20,7 +21,6 @@ export type FormState = {
 };
 
 // Same refusal on every upload path (F1-12): zip, single image and small batch.
-const UPLOAD_FORBIDDEN = "You do not have permission to upload data to this project.";
 
 function singleFileFieldId(sourceType: { fields: { id: string; type: string }[] }): string | null {
     const [only, ...rest] = sourceType.fields;
@@ -113,16 +113,16 @@ export const createData = authedProcedure
         });
 
         if (!sourceType) {
-            throw new Error("Source type not found");
+            throw uploadError("sourceTypeNotFound");
         }
 
         sourceType.fields.forEach((field) => {
             if (field.type !== "STRING") return;
             if (!input[`fields[${field.id}]`]) {
-                throw new Error(`Field ${field.label} is required`);
+                throw uploadError("fieldRequired", { field: field.label });
             }
             if (typeof input[`fields[${field.id}]`] !== "string") {
-                throw new Error(`Field ${field.label} must be a string`);
+                throw uploadError("fieldMustBeString", { field: field.label });
             }
         });
 
@@ -130,9 +130,9 @@ export const createData = authedProcedure
         for (const field of sourceType.fields) {
             if (field.type !== "FILE") continue;
             const files = filesOf(field.id);
-            if (files.length === 0) throw new Error(`Field ${field.label} is required`);
+            if (files.length === 0) throw uploadError("fieldRequired", { field: field.label });
             if (files.length > 1) {
-                throw new Error(`Field ${field.label} accepts one file. For larger sets, upload a zip.`);
+                throw uploadError("fieldOneFile", { field: field.label });
             }
         }
 
@@ -147,14 +147,14 @@ export const createData = authedProcedure
         });
 
         if (!project) {
-            throw new Error("Project not found");
+            throw uploadError("projectNotFound");
         }
 
         // F1-12: createImageBatch already checked data:write; the zip and single-image
         // paths did not. checkPermission also refuses non-members, which this action
         // never checked either (it finds the project from the sourceTypeId alone).
         if (!(await checkPermission(project.id, "data:write"))) {
-            throw new Error(UPLOAD_FORBIDDEN);
+            throw uploadError("forbidden");
         }
 
         const singleFieldId = singleFileFieldId(sourceType);
@@ -291,7 +291,7 @@ export const createData = authedProcedure
                 : Array.isArray(input.expertClassTypeIds) ? input.expertClassTypeIds : [input.expertClassTypeIds];
             
             if (rawClassIds.length > 0 && rawClassIds.length !== rawFiles.length) {
-                throw new Error("Each image needs one category entry.");
+                throw uploadError("categoryPerImage");
             }
 
             const items = rawFiles
@@ -300,14 +300,14 @@ export const createData = authedProcedure
             const files = items.map((item) => item.file);
 
             if (files.length === 0) {
-                throw new Error("Choose at least one image.");
+                throw uploadError("noImages");
             }
             if (files.length > MAX_BATCH_IMAGES) {
-                throw new Error (`Up to ${MAX_BATCH_IMAGES} images per upload. For larger sets, upload a zip.`);
+                throw uploadError("tooManyImages", { max: MAX_BATCH_IMAGES });
             }
             const notImages = files.filter((file) => !isImageFileName(file.name));
             if (notImages.length > 0) {
-                throw new Error(`Only images can be uploaded together. Not an image: ${notImages.map((file) => file.name).join(", ")}`);
+                throw uploadError("notImages", { names: notImages.map((file) => file.name).join(", ") });
             }
 
             const sourceType = await prisma.sourceType.findUnique({
@@ -315,23 +315,23 @@ export const createData = authedProcedure
                 include: { fields: true },
             });
             if (!sourceType) {
-                throw new Error("Source type not found");
+                throw uploadError("sourceTypeNotFound");
             }
 
             const fieldId = singleFileFieldId(sourceType);
             if (!fieldId) {
-                throw new Error("This data type does not accept several images.");
+                throw uploadError("noMultipleImages");
             }
 
             const project = await prisma.project.findUnique({
                 where: { id: sourceType.projectId },
             });
             if (!project) {
-                throw new Error("Project not found");
+                throw uploadError("projectNotFound");
             }
 
             if (!(await checkPermission(project.id, "data:write"))) {
-                throw new Error(UPLOAD_FORBIDDEN);
+                throw uploadError("forbidden");
             }
 
             const chosenIds = Array.from(new Set(
@@ -342,7 +342,7 @@ export const createData = authedProcedure
                 select: { id: true, code: true },
             });
             if (chosenClasses.length !== chosenIds.length) {
-                throw new Error("One of the chosen categories is not an active label of this project.");
+                throw uploadError("inactiveCategory");
             }
             const codeByClassId = new Map(chosenClasses.map((c) => [c.id, c.code]));
 
@@ -358,7 +358,7 @@ export const createData = authedProcedure
                     uploaded++;
                 } catch (error) {
                     console.error(`Batch upload: ${file.name} could not be stored:`, error);
-                    failed.push({ name: file.name, reason: "Could not be stored. Try again." });
+                    failed.push({ name: file.name, reason: uploadError("storeFailed").message });
                 }
             }
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
+import { uploadError } from "@/lib/upload-errors";
 // ---------------------------------------------------------------------------
 // Mocks: no database, no MinIO, no ABAC. Only the calls the upload paths make.
 // ---------------------------------------------------------------------------
@@ -47,7 +47,7 @@ import { createData, createImageBatch } from "../data";
 const PROJECT = { id: "project-1", slug: "project-1" };
 const FIELD = { id: "field-1", type: "FILE", label: "File" };
 const SOURCE_TYPE = { id: "type-1", projectId: PROJECT.id, fields: [FIELD] };
-const FORBIDDEN = "You do not have permission to upload data to this project.";
+const FORBIDDEN = uploadError("forbidden").message;
 
 function createDataForm(fileName: string): FormData {
     const form = new FormData();

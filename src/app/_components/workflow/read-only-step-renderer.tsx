@@ -8,6 +8,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { labelForValue, type LabelledClass } from "@/lib/class-label";
+import { localize } from "@/lib/workflow-engine/utils/localize";
 import type { HistoryStep } from "@/lib/workflow-engine/types";
 import { CheckCircle2 } from "lucide-react";
 import { ImageWithAreaOverlay } from "@/app/_components/common/image-with-area-overlay";
@@ -30,6 +31,7 @@ export function ReadOnlyStepWrapper({
   children 
 }: ReadOnlyStepProps & { children: React.ReactNode }) {
   const t = useTranslations("Workflow.history");
+  const locale = useLocale();
   
   return (
     <div className="mb-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
@@ -38,7 +40,7 @@ export function ReadOnlyStepWrapper({
         <div className="flex-1">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-gray-900">
-              {t("stepLabelWithName", { number: stepNumber, name: step.stateName })}
+              {t("stepLabelWithName", { number: stepNumber, name: localize(step.stateName, locale) ?? step.stateId })}
             </h3>
             <span className="text-xs text-gray-500">
               {new Date(step.timestamp).toLocaleTimeString()}
@@ -88,6 +90,7 @@ function parsePoints(points: unknown): Array<{ x: number; y: number }> | undefin
 }
 
 export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepProps) {
+  const t = useTranslations("Workflow.history");
   const payload = step.annotation.payload;
 
   // Handle different payload formats
@@ -137,7 +140,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
         <div className="text-sm text-gray-700">
-          <span className="font-medium">Area selected</span>
+          <span className="font-medium">{t("areaSelected")}</span>
         </div>
         
         {imageUrl && coordinates && coordinates.length >= 3 ? (
@@ -146,7 +149,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
               imageUrl={imageUrl}
               coordinates={coordinates}
               coordinateSystem={coordinateSystem}
-              alt="Selected area"
+              alt={t("selectedAreaAlt")}
             />
           </>
         ) : (
@@ -211,6 +214,7 @@ export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadO
  */
 export function ReadOnlyMultiChoice({ step, stepNumber, classes = NO_CLASSES }: ReadOnlyStepProps) {
   const locale = useLocale();
+  const t = useTranslations("Workflow.history");
   let selections: any[] = [];
   
   // Extract the actual selections from the payload
@@ -268,7 +272,7 @@ export function ReadOnlyMultiChoice({ step, stepNumber, classes = NO_CLASSES }: 
             })}
           </ul>
         ) : (
-          <div className="text-sm text-gray-500">No selections</div>
+          <div className="text-sm text-gray-500">{t("noSelections")}</div>
         )}
       </div>
     </ReadOnlyStepWrapper>

@@ -69,6 +69,21 @@
   },
   "Data": {
     "Form": {
+      "errors": {
+        "storeFailed": "Could not be stored. Try again.",
+        "sourceTypeNotFound": "Source type not found.",
+        "fieldRequired": "Field {field} is required.",
+        "fieldMustBeString": "Field {field} must be text.",
+        "fieldOneFile": "Field {field} accepts one file. For larger sets, upload a zip.",
+        "projectNotFound": "Project not found.",
+        "forbidden": "You do not have permission to upload data to this project.",
+        "categoryPerImage": "Each image needs one category entry.",
+        "noImages": "Choose at least one image.",
+        "tooManyImages": "Up to {max} images per upload. For larger sets, upload a zip.",
+        "notImages": "Only images can be uploaded together. Not an image: {names}",
+        "noMultipleImages": "This data type does not accept several images.",
+        "inactiveCategory": "One of the chosen categories is not an active label of this project."
+      },
       "dataUploaded": "Data uploaded successfully.",
       "batchSelect": "Images",
       "batchHint": "Choose up to {max} images. For larger sets, upload a zip.",
@@ -574,6 +589,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "Overview", "details": "Details", "classes": "Classes ({count})" },
+      "qualityLevels": { "low": "Low", "medium": "Medium", "high": "High" },
+      "author": "Author:",
+      "date": "Date:",
+      "confidence": "Confidence:",
+      "quality": "Quality:",
+      "classifications": "Classifications:",
+      "noDetails": "No annotation details available.",
+      "noClassifications": "No classifications found",
+      "close": "Close"
+    },
     "notReady": {
       "title": "Annotating isn't available yet",
       "description": "This project needs at least one active class and a workflow YAML. Use Getting started at the top of the page to finish setting it up."
@@ -670,6 +697,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "Routing", "evaluating": "Evaluating conditions…" },
     "loading": "Loading workflow...",
     "navigation": {
       "previousStep": "Previous Step",
@@ -681,12 +709,15 @@
       "stopConfirm": "Stop annotating this image? Steps that were not saved will be lost."
     },
     "history": {
+      "areaSelected": "Area selected",
+      "selectedAreaAlt": "Selected area",
+      "noSelections": "No selections",
       "stepLabel": "Step {number}",
       "stepLabelWithName": "Step {number}: {name}"
     },
     "loops": {
       "loop": "Loop",
-      "iteration": "Iteration {{number}}"
+      "iteration": "Iteration {number}"
     },
     "actions": {
       "yes": "Yes",
@@ -731,6 +762,7 @@
       "unclassified": "Class not chosen yet"
     },
     "areaSelect": {
+      "loadingImage": "Loading image…",
       "toolLabel": "Tool:",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",

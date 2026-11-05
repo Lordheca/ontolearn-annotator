@@ -12,10 +12,32 @@
  */
 
 import { z } from 'zod';
+import { isSupportedLocale, SUPPORTED_LOCALES } from './utils/localize';
 
 // =============================================================================
 // METADATA SCHEMAS
 // =============================================================================
+
+
+function localizedText(emptyMessage = 'Text cannot be empty') {
+  return z
+    .union([z.string().min(1, emptyMessage), z.record(z.string(), z.string().min(1, emptyMessage))], {
+      required_error: emptyMessage,
+    })
+    .superRefine((val, ctx) => {
+      if (typeof val === 'string') return;
+      const unknown = Object.keys(val).filter((k) => !isSupportedLocale(k));
+      if (unknown.length > 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Unknown language key(s): ${unknown.join(', ')}. Allowed: ${SUPPORTED_LOCALES.join(', ')}`,
+        });
+      }
+      if (!val.en) {
+        ctx.addIssue({ code: 'custom', message: 'A per-language text must include "en"' });
+      }
+    });
+}
 
 export const WorkflowMetadataSchema = z.object({
   id: z.string().min(1, 'Workflow ID is required'),
@@ -144,15 +166,15 @@ export const TransitionSchema = z.object({
 
 const BaseStateSchema = z.object({
   id: z.string().min(1, 'State ID is required'),
-  name: z.string().optional(),
-  description: z.string().optional(),
+  name: localizedText().optional(),
+  description: localizedText().optional(),
   transitions: z.array(TransitionSchema).optional(),
 });
 
 export const TaskStateSchema = BaseStateSchema.extend({
   type: z.literal('task'),
   fields: z.array(FieldDefinitionSchema).min(1, 'Task must have at least one field'),
-  instructions: z.string().optional(),
+  instructions: localizedText().optional(),
 }).strict();
 
 export const BranchStateSchema = BaseStateSchema.extend({
@@ -163,12 +185,12 @@ export const BranchStateSchema = BaseStateSchema.extend({
 
 export const ChoiceStateSchema = BaseStateSchema.extend({
   type: z.literal('choice'),
-  prompt: z.string().min(1, 'Prompt is required'),
+  prompt: localizedText('Prompt is required'),
   options: z.object({
     source: z.string().optional(),
     values: z.array(z.object({
       value: z.string().min(1),
-      label: z.string().min(1),
+      label: localizedText(),
     })).optional(),
     // Class hierarchy rules (ClassHierarchyOptions). Declared here because z.object
     // strips unknown keys: without them the rules would vanish silently on parse.
@@ -202,12 +224,12 @@ export const ChoiceStateSchema = BaseStateSchema.extend({
 
 export const MultiChoiceStateSchema = BaseStateSchema.extend({
   type: z.literal('multi_choice'),
-  prompt: z.string().optional(),
+  prompt: localizedText().optional(),
   options: z.object({
     source: z.string().optional(),
     values: z.array(z.object({
       value: z.string().min(1),
-      label: z.string().min(1),
+      label: localizedText(),
     })).optional(),
   }).refine(
     (data) => data.source || (data.values && data.values.length > 0),
@@ -219,9 +241,9 @@ export const MultiChoiceStateSchema = BaseStateSchema.extend({
 
 const YesNoStateSchemaBase = BaseStateSchema.extend({
   type: z.literal('yes_no'),
-  question: z.string().min(1, 'Question is required'),
-  yesLabel: z.string().optional(),
-  noLabel: z.string().optional(),
+  question: localizedText('Question is required'),
+  yesLabel: localizedText().optional(),
+  noLabel: localizedText().optional(),
   yesTarget: z.string().optional(),
   noTarget: z.string().optional(),
   storeAs: z.string().optional(),
@@ -243,7 +265,7 @@ export const AreaSelectStateSchema = BaseStateSchema.extend({
   toolType: z.enum(['rectangle', 'polygon', 'both']).default('both'),
   allowMultiple: z.boolean().default(false),
   fields: z.array(FieldDefinitionSchema).optional(),
-  instructions: z.string().optional(),
+  instructions: localizedText().optional(),
   storeAs: z.string().optional(),
 }).strict();
 
@@ -254,7 +276,7 @@ const LoopStateSchemaBase = BaseStateSchema.extend({
   over: z.string().optional(),
   repeatWhile: z.object({
     type: z.literal('yes_no'),
-    question: z.string().min(1, 'Question is required'),
+    question: localizedText('Question is required'),
   }).optional(),
   steps: z.array(z.any()).min(1, 'Loop must have at least one step'),
   storeAs: z.string().optional(),
@@ -268,7 +290,7 @@ export const LoopStateSchema = LoopStateSchemaBase.refine(
 
 export const FinalStateSchema = BaseStateSchema.extend({
   type: z.literal('final'),
-  message: z.string().optional(),
+  message: localizedText().optional(),
   summary: z.array(z.string()).optional(),
 }).strict();
 

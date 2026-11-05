@@ -69,6 +69,22 @@
   },
   "Data": {
     "Form": {
+      "errorOccurred": "エラーが発生しました",
+      "errors": {
+        "storeFailed": "保存できませんでした。もう一度お試しください。",
+        "sourceTypeNotFound": "ソースタイプが見つかりません。",
+        "fieldRequired": "「{field}」は必須です。",
+        "fieldMustBeString": "「{field}」はテキストで入力してください。",
+        "fieldOneFile": "「{field}」には1ファイルのみアップロードできます。それ以上はzipでアップロードしてください。",
+        "projectNotFound": "プロジェクトが見つかりません。",
+        "forbidden": "このプロジェクトにデータをアップロードする権限がありません。",
+        "categoryPerImage": "各画像にカテゴリーを1つ指定してください。",
+        "noImages": "画像を1枚以上選択してください。",
+        "tooManyImages": "1回のアップロードは{max}枚までです。それ以上はzipでアップロードしてください。",
+        "notImages": "一緒にアップロードできるのは画像のみです。画像ではないファイル：{names}",
+        "noMultipleImages": "このデータタイプは複数の画像を受け付けません。",
+        "inactiveCategory": "選択したカテゴリーの1つは、このプロジェクトの有効なラベルではありません。"
+      },
       "dataUploaded": "データは正常にアップロードされました。",
       "batchSelect": "画像",
       "batchHint": "最大{max}枚の画像を選択できます。それ以上はzipでアップロードしてください。",
@@ -540,6 +556,18 @@
     }
   },
   "Annotations": {
+    "preview": {
+      "tabs": { "overview": "概要", "details": "詳細", "classes": "クラス（{count}）" },
+      "qualityLevels": { "low": "低", "medium": "中", "high": "高" },
+      "author": "作成者：",
+      "date": "日付：",
+      "confidence": "信頼度：",
+      "quality": "品質：",
+      "classifications": "分類：",
+      "noDetails": "アノテーションの詳細はありません。",
+      "noClassifications": "分類が見つかりません",
+      "close": "閉じる"
+    },
     "notReady": {
       "title": "まだアノテーションできません",
       "description": "このプロジェクトには、有効なクラスが 1 つ以上とワークフロー YAML が必要です。ページ上部の「はじめに」から設定を完了してください。"
@@ -636,6 +664,7 @@
     }
   },
   "Workflow": {
+    "branch": { "routing": "分岐", "evaluating": "条件を評価しています…" },
     "loading": "ワークフローを読み込み中...",
     "navigation": {
       "previousStep": "前のステップ",
@@ -647,12 +676,15 @@
       "stopConfirm": "この画像のアノテーションを中止しますか？保存していないステップは失われます。"
     },
     "history": {
+      "areaSelected": "領域を選択済み",
+      "selectedAreaAlt": "選択した領域",
+      "noSelections": "選択なし",
       "stepLabel": "ステップ {number}",
       "stepLabelWithName": "ステップ {number}: {name}"
     },
     "loops": {
       "loop": "ループ",
-      "iteration": "反復 {{number}}"
+      "iteration": "反復 {number}"
     },
     "actions": {
       "yes": "はい",
@@ -697,6 +729,7 @@
       "unclassified": "クラス未選択"
     },
     "areaSelect": {
+      "loadingImage": "画像を読み込み中…",
       "toolLabel": "ツール:",
       "zoomIn": "拡大",
       "zoomOut": "縮小",
