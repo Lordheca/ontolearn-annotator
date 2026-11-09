@@ -42,9 +42,7 @@ workflow:
 `;
 
       const parsed = parseWorkflowDefinition(yaml);
-      const machine = compileWorkflowToMachine(parsed, {
-        testOptions: ['Option A', 'Option B']
-      });
+      const machine = compileWorkflowToMachine(parsed);
 
       expect(machine).toBeDefined();
     });
@@ -89,9 +87,7 @@ workflow:
 `;
 
       const parsed = parseWorkflowDefinition(yaml);
-      const machine = compileWorkflowToMachine(parsed, {
-        paths: ['A', 'B']
-      });
+      const machine = compileWorkflowToMachine(parsed);
 
       expect(machine).toBeDefined();
     });
@@ -172,9 +168,7 @@ workflow:
 `;
 
       const parsed = parseWorkflowDefinition(yaml);
-      const machine = compileWorkflowToMachine(parsed, {
-        items: ['Item 1', 'Item 2']
-      });
+      const machine = compileWorkflowToMachine(parsed);
 
       expect(machine).toBeDefined();
     });
@@ -221,9 +215,7 @@ workflow:
 `;
 
       const parsed = parseWorkflowDefinition(yaml);
-      const machine = compileWorkflowToMachine(parsed, {
-        classes: ['Singular Irregular', 'Regular']
-      });
+      const machine = compileWorkflowToMachine(parsed);
 
       expect(machine).toBeDefined();
     });
