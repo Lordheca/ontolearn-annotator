@@ -44,13 +44,12 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Choose Option',
         stateType: 'choice',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: 'Option A',
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -69,13 +68,12 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Choose Option',
         stateType: 'choice',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: {},
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -95,13 +93,12 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Continue?',
         stateType: 'yes_no',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: { answer: true },
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -120,13 +117,12 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Continue?',
         stateType: 'yes_no',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: { answer: false },
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -147,7 +143,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: {
@@ -160,7 +156,6 @@ describe('ReadOnlyStepRenderer', () => {
           },
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -180,13 +175,12 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: ['Option 1', 'Option 2'],
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
@@ -206,7 +200,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
           payload: {
@@ -218,7 +212,6 @@ describe('ReadOnlyStepRenderer', () => {
           },
         },
         contextSnapshot: {
-          metadata: {},
           currentState: 'step1',
           dataSources: {},
           data: {},
