@@ -6,7 +6,7 @@
     },
     "Menu": {
       "logout": "Se déconnecter",
-      "settings": "Paramètres utilisateur",
+      "settings": "Paramètres du compte",
       "toggleUserMenu": "Afficher/Masquer le menu utilisateur"
     },
     "Settings": {
