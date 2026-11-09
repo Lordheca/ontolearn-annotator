@@ -4,23 +4,24 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { loadDataSources } from '../data-source-loader';
+import type { StaticDataSource, WorkflowDefinition } from '../types';
 
 describe('Data Source Loader', () => {
   describe('loadDataSources', () => {
     it('should return workflow unchanged when no data sources defined', async () => {
-      const workflowDef = {
+      const workflowDef: WorkflowDefinition = {
         metadata: { id: 'test', name: 'Test', version: '1.0.0' },
         workflow: { entry: 'step1', states: [] },
       };
 
-      const result = await loadDataSources(workflowDef, 'test-project');
+      const result = await loadDataSources(workflowDef, { slug: 'test-project' });
 
       expect(result).toEqual(workflowDef);
       expect(result.dataSources).toBeUndefined();
     });
 
     it('should keep static data sources unchanged', async () => {
-      const workflowDef = {
+      const workflowDef: WorkflowDefinition = {
         metadata: { id: 'test', name: 'Test', version: '1.0.0' },
         dataSources: {
           options: {
@@ -31,16 +32,16 @@ describe('Data Source Loader', () => {
         workflow: { entry: 'step1', states: [] },
       };
 
-      const result = await loadDataSources(workflowDef, 'test-project');
+      const result = await loadDataSources(workflowDef, { slug: 'test-project' });
 
       expect(result.dataSources).toBeDefined();
       expect(result.dataSources!.options).toBeDefined();
       expect(result.dataSources!.options.type).toBe('static');
-      expect(result.dataSources!.options.data).toEqual(['Option A', 'Option B', 'Option C']);
+      expect((result.dataSources!.options as StaticDataSource).data).toEqual(['Option A', 'Option B', 'Option C']);
     });
 
     it('should keep multiple static data sources unchanged', async () => {
-      const workflowDef = {
+      const workflowDef: WorkflowDefinition = {
         metadata: { id: 'test', name: 'Test', version: '1.0.0' },
         dataSources: {
           options1: {
@@ -55,10 +56,10 @@ describe('Data Source Loader', () => {
         workflow: { entry: 'step1', states: [] },
       };
 
-      const result = await loadDataSources(workflowDef, 'test-project');
+      const result = await loadDataSources(workflowDef, { slug: 'test-project' });
 
-      expect(result.dataSources!.options1.data).toEqual(['A', 'B']);
-      expect(result.dataSources!.options2.data).toEqual(['C', 'D']);
+      expect((result.dataSources!.options1 as StaticDataSource).data).toEqual(['A', 'B']);
+      expect((result.dataSources!.options2 as StaticDataSource).data).toEqual(['C', 'D']);
     });
 
     it('should fetch and convert fetch-type data sources to static', async () => {
@@ -69,7 +70,7 @@ describe('Data Source Loader', () => {
 
       global.fetch = mockFetch;
 
-      const workflowDef = {
+      const workflowDef: WorkflowDefinition = {
         metadata: { id: 'test', name: 'Test', version: '1.0.0' },
         dataSources: {
           apiOptions: {
@@ -84,7 +85,7 @@ describe('Data Source Loader', () => {
 
       expect(mockFetch).toHaveBeenCalledWith('/api/test');
       expect(result.dataSources!.apiOptions.type).toBe('static');
-      expect(result.dataSources!.apiOptions.data).toEqual(['API Option 1', 'API Option 2']);
+      expect((result.dataSources!.apiOptions as StaticDataSource).data).toEqual(['API Option 1', 'API Option 2']);
     });
 
     it('should handle failed API requests gracefully with empty array', async () => {
@@ -96,7 +97,7 @@ describe('Data Source Loader', () => {
 
       global.fetch = mockFetch;
 
-      const workflowDef = {
+      const workflowDef: WorkflowDefinition = {
         metadata: { id: 'test', name: 'Test', version: '1.0.0' },
         dataSources: {
           apiOptions: {
@@ -111,7 +112,7 @@ describe('Data Source Loader', () => {
 
       expect(result.dataSources!.apiOptions).toBeDefined();
       expect(result.dataSources!.apiOptions.type).toBe('static');
-      expect(result.dataSources!.apiOptions.data).toEqual([]);
+      expect((result.dataSources!.apiOptions as StaticDataSource).data).toEqual([]);
     });
   });
 });
