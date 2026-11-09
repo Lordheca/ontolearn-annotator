@@ -18,6 +18,7 @@ import Link from "next/link";
 export default function DropdownUser() {
   const t = useTranslations("Account.Menu");
   const session = useSession()
+  const label = session?.data?.user?.name || session?.data?.user?.email;
 
   return (
     <DropdownMenu>
@@ -32,8 +33,12 @@ export default function DropdownUser() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{session?.data?.user?.name}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        {label && (
+          <>
+            <DropdownMenuLabel className="max-w-64 truncate font-normal">{label}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem asChild>
           <Link href="/account/settings">{t('settings')}</Link>
         </DropdownMenuItem>

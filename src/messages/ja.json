@@ -6,7 +6,7 @@
     },
     "Menu": {
       "logout": "サインアウト",
-      "settings": "設定",
+      "settings": "ユーザー設定",
       "toggleUserMenu": "ユーザーメニューの切り替え"
     },
     "Settings": {
