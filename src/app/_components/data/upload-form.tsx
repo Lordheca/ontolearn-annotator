@@ -4,8 +4,8 @@ import { createData, createImageBatch } from "@/actions/data";
 import { createDataInputSchema } from "@/lib/validation-schemas/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Prisma, Project } from "@prisma/client";
-import { AlertCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { parseUploadError } from "@/lib/upload-errors";
 import { redirect, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -21,6 +21,20 @@ import UploadFields from "./upload-fields";
 import BatchFileList, { BatchItem, ClassOption } from "./batch-file-list";
 import { BATCH_SEND_SIZE } from "@/lib/upload-limits";
 import { Button } from "../ui/button";
+import {
+    OpenedZip,
+    ZIP_GROUP_SIZE,
+    ZipFinishResult,
+    ZipStartResult,
+    ZipUploadError,
+    finishZipUpload,
+    imagesToSend,
+    openZip,
+    sendZipGroup,
+    startZipUpload,
+} from "@/lib/zip-upload-client";
+import { LabelsSummaryCell } from "../source/columns";
+import { ProblemsCell } from "../source/problems-cell";
 
 export type SourceTypeWithFields = Prisma.SourceTypeGetPayload<{
     include: {
@@ -32,7 +46,25 @@ export type Props = {
     project: Project;
     sourceTypes: SourceTypeWithFields[];
 }
-
+// Error codes of the zip-upload routes (ticket §11) that have a message in Data.Form.zipErrors.
+// ZIP_UNREADABLE: zip.js could not read the file; UNKNOWN: any code this version does not know.
+const ZIP_ERROR_CODES = [
+    "ZIP_UNREADABLE",
+    "BAD_REQUEST",
+    "TOO_LARGE",
+    "LABEL_FILE_MISMATCH",
+    "SOURCE_TYPE_NOT_FILE",
+    "SOURCE_TYPE_NOT_FOUND",
+    "PROJECT_NOT_FOUND",
+    "UNAUTHORIZED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "SOURCE_CLOSED",
+    "INCOMPLETE",
+    "NETWORK",
+    "UNKNOWN",
+] as const;
+type ZipErrorCode = (typeof ZIP_ERROR_CODES)[number];
 export default function UploadForm({ project, sourceTypes }: Props) {
     const { toast } = useToast();
     const t = useTranslations('Data.Form');
@@ -46,6 +78,11 @@ export default function UploadForm({ project, sourceTypes }: Props) {
     const [classTypes, setClassTypes] = useState<ClassOption[]>([]);
     const [batchFailed, setBatchFailed] = useState<Array<{ name: string; reason: string }>>([]);
     const [zipFile, setZipFile] = useState<File | null>(null);
+        // Result of the last finished zip upload, shown like a row of the Sources tab
+    const [zipSummary, setZipSummary] = useState<{ name: string; startedAt: string; result: ZipFinishResult } | null>(null);
+        // A zip whose start said `resumed`: waiting for the user to choose Continue (the zip stays open)
+    const [pendingResume, setPendingResume] = useState<{ file: File; zip: OpenedZip; start: ZipStartResult } | null>(null);
+    const format = useFormatter();
 
     const form = useForm<z.infer<typeof createDataInputSchema>>({
         resolver: zodResolver(createDataInputSchema),
@@ -120,6 +157,103 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         return () => window.removeEventListener('beforeunload', warn);
     }, [isUploading]);
 
+    // TICKET-F1-13: read the zip in the browser and send its images in groups of 10.
+    // If a group fails, the upload stays PROCESSING: choosing the same zip and submitting
+    // again resumes it (the server skips what it already has).
+
+    // Switch on the code, never on the English `error` text (route contract §11).
+    // An error that is not from a route comes from zip.js: the file is not a readable zip.
+    const showZipError = (file: File, err: unknown) => {
+        const raw = err instanceof ZipUploadError ? err.code : "ZIP_UNREADABLE";
+        const code: ZipErrorCode = (ZIP_ERROR_CODES as readonly string[]).includes(raw)
+            ? (raw as ZipErrorCode)
+            : "UNKNOWN";
+        const missing = err instanceof ZipUploadError ? Number(err.body.missing ?? 0) : 0;
+        if (!(err instanceof ZipUploadError)) console.error(err); // keep the details for debugging
+        setBatchFailed([{ name: file.name, reason: t(`zipErrors.${code}`, { missing }) }]);
+    };
+
+    // Sends the images the server does not have yet, then finishes. Always closes the zip.
+    const sendZip = async (file: File, zip: OpenedZip, start: ZipStartResult) => {
+        const failed: Array<{ name: string; reason: string }> = [];
+        try {
+            const toSend = imagesToSend(zip, start);
+            const total = start.imageCount;
+            let done = total - toSend.length; // on resume, already-stored images count as done
+            setProgress({ done, total });
+
+            // One group at a time, never two in parallel (route contract §11.2)
+            for (let i = 0; i < toSend.length; i += ZIP_GROUP_SIZE) {
+                const group = toSend.slice(i, i + ZIP_GROUP_SIZE);
+                try {
+                    await sendZipGroup(project.slug, start.sourceId, zip, group, start.expertCodeByName);
+                } catch (err) {
+                    // 400 / 404 / 409: something is wrong with the whole upload, stop
+                    if (err instanceof ZipUploadError && !err.retryable) throw err;
+                    // network error or 5xx: this group failed, keep going
+                    group.forEach((name) => failed.push({ name, reason: t('batchChunkFailed') }));
+                }
+                done += group.length;
+                setProgress({ done, total });
+            }
+
+            if (failed.length > 0) {
+                setBatchFailed(failed);
+                return; // not finished: submitting the same zip again sends only what is missing
+            }
+
+            const result = await finishZipUpload(project.slug, start.sourceId);
+            toast({ title: t('batchUploaded', { count: result.imagesStored }) });
+            // Stay on the page and show the summary; the user goes to Data when ready
+            setZipSummary({ name: file.name, startedAt: start.startedAt, result });
+            setZipFile(null);
+        } catch (err) {
+            showZipError(file, err);
+        } finally {
+            await zip.close();
+            setProgress(null);
+        }
+    };
+
+    // Opens the zip and calls start. A new upload is sent at once; a resumed one asks first.
+    const uploadZip = async (file: File, sourceTypeId: string) => {
+        if (isUploading || pendingResume) return;
+        setBatchFailed([]);
+        setZipSummary(null);
+        setProgress({ done: 0, total: 0 }); // busy while the zip is opened and started
+
+        let zip: OpenedZip | null = null;
+        try {
+            zip = await openZip(file);
+            const start = await startZipUpload(project.slug, sourceTypeId, file, zip);
+            const opened = zip;
+            zip = null; // from here, sendZip or the resume prompt closes it
+            if (start.resumed) {
+                setPendingResume({ file, zip: opened, start });
+                return;
+            }
+            await sendZip(file, opened, start);
+        } catch (err) {
+            showZipError(file, err);
+        } finally {
+            await zip?.close(); // only if start failed
+            setProgress(null);
+        }
+    };
+
+    const continueResume = () => {
+        if (!pendingResume) return;
+        const { file, zip, start } = pendingResume;
+        setPendingResume(null);
+        void sendZip(file, zip, start);
+    };
+
+    // The upload stays PROCESSING: choosing the zip again later asks again
+    const cancelResume = () => {
+        void pendingResume?.zip.close();
+        setPendingResume(null);
+    };
+
     const submitData = form.handleSubmit(async (data) => {
         const formData = new FormData();
         formData.append('sourceTypeId', data.sourceTypeId); 
@@ -145,11 +279,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         }
         event.preventDefault();
         if (zipFile && selectedSourceType) {
-            const formData = new FormData();
-            formData.append('sourceTypeId', selectedSourceType.id);
-            formData.append('destination', 'MANUAL');
-            formData.append(`fields[${selectedSourceType.fields[0].id}]`, zipFile);
-            execute(formData);
+            await uploadZip(zipFile, selectedSourceType.id);
             return;
         }
 
@@ -232,6 +362,59 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         </AlertDescription>
                     </Alert>
                 )}
+                {zipSummary && (
+                    <Alert>
+                        <CheckCircle2 className="h-4 w-4" />
+                        <AlertTitle>
+                            {t('zipDone', { name: zipSummary.name, count: zipSummary.result.imagesStored })}
+                        </AlertTitle>
+                        <AlertDescription className="space-y-2">
+                            <LabelsSummaryCell statusInfo={zipSummary.result.statusInfo} />
+                            <ProblemsCell
+                                source={{
+                                    name: zipSummary.name,
+                                    status: "COMPLETED",
+                                    statusInfo: zipSummary.result.statusInfo,
+                                    uploadedAt: new Date(zipSummary.startedAt),
+                                }}
+                            />
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="h-auto px-0"
+                                onClick={() => router.push(`/projects/${project.slug}/data`)}
+                            >
+                                {t('zipGoToData')}
+                            </Button>
+                        </AlertDescription>
+                    </Alert>
+                )}
+                                {pendingResume && (
+                    <Alert>
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription className="space-y-3">
+                            <p>
+                                {t('zipResume', {
+                                    date: format.dateTime(new Date(pendingResume.start.startedAt), {
+                                        dateStyle: 'medium',
+                                        timeStyle: 'short',
+                                    }),
+                                    stored: pendingResume.start.storedEntries.length,
+                                    total: pendingResume.start.imageCount,
+                                })}
+                            </p>
+                            <div className="flex gap-2">
+                                <Button type="button" size="sm" onClick={continueResume}>
+                                    {t('zipResumeContinue')}
+                                </Button>
+                                <Button type="button" size="sm" variant="outline" onClick={cancelResume}>
+                                    {t('zipResumeCancel')}
+                                </Button>
+                            </div>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
                 <FormField
                     control={form.control}
                     name="sourceTypeId"
@@ -245,6 +428,8 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                                     setBatchItems([]);
                                     setZipFile(null);
                                     setBatchFailed([]);
+                                    setZipSummary(null);
+                                    cancelResume();
                                     fields.forEach((field) => {
                                         append({ id: field.id, value: '' })
                                     });
@@ -262,14 +447,14 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         zipFile={zipFile}
                         onZipChange={setZipFile}
                         classTypes={classTypes} 
-                        disabled={isUploading || isPending} 
+                        disabled={isUploading || isPending || pendingResume !== null}
                     />
                 ) : (
                     <UploadFields form={form} formFields={formFields} fields={fields} />
                 )}
                 <div className="flex justify-end">
                     {isBatch ? (
-                        <Button type="submit" disabled={(batchItems.length === 0 && !zipFile) || isUploading || isPending}>
+                        <Button type="submit" disabled={(batchItems.length === 0 && !zipFile) || isUploading || isPending || pendingResume !== null}>
                             {progress
                                 ? t('batchProgress', { done: progress.done, total: progress.total })
                                 : t('submit')}

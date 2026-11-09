@@ -96,7 +96,11 @@ function ProblemSection({ group }: { group: ProblemGroup }) {
     );
 }
 
-export function ProblemsCell({ source }: { source: Source }) {
+// Only what the cell reads: a full Source (Sources tab) fits, and so does the
+// summary the upload form builds after a zip upload (TICKET-F1-13).
+export type ProblemsSource = Pick<Source, "name" | "status" | "uploadedAt"> & { statusInfo: unknown };
+
+export function ProblemsCell({ source }: { source: ProblemsSource }) {
     const t = useTranslations("Source.Problems");
     const format = useFormatter();
     const problems = readProblems(source.statusInfo);

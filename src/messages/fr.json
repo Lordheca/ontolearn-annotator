@@ -102,7 +102,28 @@
       "sourceType": "Type de source",
       "submit": "Téléverser",
       "title": "Téléverser des données",
-      "missingSourceType": "Pour ajouter d'autres types de sources, allez dans <link>Paramètres → Types de sources</link>."
+      "missingSourceType": "Pour ajouter d'autres types de sources, allez dans <link>Paramètres → Types de sources</link>.",
+      "zipDone": "{name} : {count, plural, one {# image enregistrée} other {# images enregistrées}}",
+      "zipGoToData": "Aller aux données",
+      "zipResume": "Ce zip a été partiellement envoyé le {date} : {stored} images sur {total} enregistrées. Continuer ?",
+      "zipResumeContinue": "Continuer",
+      "zipResumeCancel": "Plus tard",
+      "zipErrors": {
+        "ZIP_UNREADABLE": "Ce fichier n'a pas pu être lu comme un zip.",
+        "BAD_REQUEST": "L'envoi a été refusé. Réessayez.",
+        "TOO_LARGE": "Le fichier d'étiquettes est trop volumineux (10 Mo maximum).",
+        "LABEL_FILE_MISMATCH": "Le fichier d'étiquettes du zip n'a pas pu être identifié. Vérifiez qu'il n'y a qu'un seul fichier .csv ou .xlsx à la racine.",
+        "SOURCE_TYPE_NOT_FILE": "Ce type de source n'accepte pas de zip.",
+        "SOURCE_TYPE_NOT_FOUND": "Type de source introuvable.",
+        "PROJECT_NOT_FOUND": "Projet introuvable.",
+        "UNAUTHORIZED": "Votre session a expiré. Reconnectez-vous.",
+        "FORBIDDEN": "Vous n'avez pas l'autorisation d'envoyer des données dans ce projet.",
+        "NOT_FOUND": "Cet envoi n'existe plus.",
+        "SOURCE_CLOSED": "Cet envoi est déjà terminé.",
+        "INCOMPLETE": "{missing, plural, one {# image n'a pas été envoyée} other {# images n'ont pas été envoyées}}. Envoyez à nouveau le zip pour les envoyer.",
+        "NETWORK": "Connexion perdue. Envoyez à nouveau le zip pour reprendre là où il s'est arrêté.",
+        "UNKNOWN": "Une erreur s'est produite. Envoyez à nouveau le zip pour reprendre là où il s'est arrêté."
+      }
     },
     "List": {
       "data": "Données",
