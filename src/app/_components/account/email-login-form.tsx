@@ -30,6 +30,7 @@ export default function EmailLoginForm({ action }: EmailLoginFormProps) {
           name="email"
           placeholder="email@example.com"
           required
+          className="focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
         />
       </div>
       <Button type="submit" className="w-full">
