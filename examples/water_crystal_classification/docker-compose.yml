@@ -24,16 +24,20 @@ services:
       dockerfile: ./03_inference/Dockerfile
     volumes:
       - ./03_inference:/app
-      # Host folder, relative to this file. Not MODEL_DIR: that one is the worker's
-      # own variable (set to /model below) and may hold a path for a local run.
-      - ${INFERENCE_MODEL_DIR:-./01_playground}:/model:ro
+      # Host folder with the .joblib model file, relative to this file. Not MODEL_DIR:
+      # that one is the worker's own variable (set to /model below) and may hold a path
+      # for a local run.
+      - ${INFERENCE_MODEL_DIR:-./model}:/model:ro
+      # DINOv3 weights (~1.2 GB) are downloaded once and kept across restarts.
+      - hf-cache:/root/.cache/huggingface
     environment:
       PROJECT_ID: ${PROJECT_ID}
       PLATFORM_URL: ${PLATFORM_URL}
       API_KEY: ${API_KEY}
       MODEL_DIR: /model
-      MODEL_FILE: ${MODEL_FILE:-model.keras}
+      MODEL_FILE: ${MODEL_FILE:-dinov3_probe_vitl16_448x672.joblib}
       MODEL_VERSION: ${MODEL_VERSION}
+      HF_TOKEN: ${HF_TOKEN}
     # Lets the container reach a platform running on the host (npm run dev).
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -65,3 +69,6 @@ services:
     # `docker compose stop upload` is immediate instead of waiting 10 s.
     init: true
     command: ["python3", "-u", "/app/upload.py"]
+
+volumes:
+  hf-cache:
