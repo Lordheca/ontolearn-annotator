@@ -4,6 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { parseWorkflowDefinition } from '../parser';
+import type { LoopState, StaticDataSource } from '../types';
 
 describe('Workflow Parser', () => {
   describe('parseWorkflowDefinition', () => {
@@ -91,9 +92,9 @@ workflow:
       const result = parseWorkflowDefinition(yaml);
 
       expect(result.dataSources).toBeDefined();
-      expect(result.dataSources.options).toBeDefined();
-      expect(result.dataSources.options.type).toBe('static');
-      expect(result.dataSources.options.data).toHaveLength(2);
+      expect(result.dataSources!.options).toBeDefined();
+      expect(result.dataSources!.options.type).toBe('static');
+      expect((result.dataSources!.options as StaticDataSource).data).toHaveLength(2);
     });
 
     it('should parse workflow with loop state', () => {
@@ -146,8 +147,8 @@ workflow:
       const result = parseWorkflowDefinition(yaml);
 
       expect(result.workflow.states[0].type).toBe('loop');
-      expect(result.workflow.states[0].steps).toBeDefined();
-      expect(result.workflow.states[0].steps).toHaveLength(2);
+      expect((result.workflow.states[0] as LoopState).steps).toBeDefined();
+      expect((result.workflow.states[0] as LoopState).steps).toHaveLength(2);
     });
 
     it('should parse conditional transitions', () => {
@@ -193,8 +194,8 @@ workflow:
 
       const state = result.workflow.states[0];
       expect(state.transitions).toHaveLength(2);
-      expect(state.transitions[0].when).toBe('data.choice == "A"');
-      expect(state.transitions[1].when).toBe('data.choice == "B"');
+      expect(state.transitions![0].when).toBe('data.choice == "A"');
+      expect(state.transitions![1].when).toBe('data.choice == "B"');
     });
   });
 });
