@@ -19,8 +19,8 @@ describe('water-crystal-annotation.yaml (F1-05)', () => {
     ...def.workflow.states.flatMap((s: any) => s.steps ?? []),
   ];
 
-  it('parses, version 1.2.0', () => {
-    expect(def.metadata.version).toBe('1.2.0');
+  it('parses, version 1.3.0', () => {
+    expect(def.metadata.version).toBe('1.3.0');
   });
 
   it('every step name has en and ja', () => {
