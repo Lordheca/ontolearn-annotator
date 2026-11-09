@@ -13,7 +13,7 @@ import type { WorkflowContext, WorkflowState } from '@/lib/workflow-engine/types
 
 describe('History Navigation', () => {
   const createMockContext = (state: string, data: any = {}): WorkflowContext => ({
-    metadata: { sessionId: 'test' },
+    metadata: { id: 'test-workflow', version: '1.0.0', name: 'Test workflow' },
     currentState: state,
     dataSources: {},
     data,
@@ -103,14 +103,14 @@ describe('History Navigation', () => {
       const loopContext1 = createMockContext('loop_step', { items: [{ value: 'item1' }] });
       const loopAnnotation1 = { id: 'ann-1', payload: { value: 'item1' } };
       const loopStep1 = createHistoryStep('loop_step', loopState1, loopAnnotation1, loopContext1);
-      loopStep1.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 2 };
+      loopStep1.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       history = addHistoryStep(history, loopStep1);
 
       // Loop iteration 2
       const loopContext2 = createMockContext('loop_step', { items: [{ value: 'item1' }, { value: 'item2' }] });
       const loopAnnotation2 = { id: 'ann-2', payload: { value: 'item2' } };
       const loopStep2 = createHistoryStep('loop_step', loopState1, loopAnnotation2, loopContext2);
-      loopStep2.loopContext = { parentLoopId: 'main_loop', iteration: 1, totalIterations: 2 };
+      loopStep2.loopContext = { parentStateId: 'main_loop', iteration: 1 };
       history = addHistoryStep(history, loopStep2);
 
       // Verify both iterations are in history
@@ -134,7 +134,7 @@ describe('History Navigation', () => {
       const nestedContext1 = createMockContext('select_subsection_area', { subsection: { area: 'area1' } });
       const nestedAnnotation1 = { id: 'ann-nested-1', payload: { area: 'area1' } };
       const nestedStep1 = createHistoryStep('select_subsection_area', nestedState1, nestedAnnotation1, nestedContext1);
-      nestedStep1.parentState = 'subsection_loop';
+      nestedStep1.loopContext = { parentStateId: 'subsection_loop', iteration: 0 };
       history = addHistoryStep(history, nestedStep1);
 
       // Nested loop step 2
@@ -142,13 +142,13 @@ describe('History Navigation', () => {
       const nestedContext2 = createMockContext('select_subsection_classes', { subsection: { classes: ['A', 'B'] } });
       const nestedAnnotation2 = { id: 'ann-nested-2', payload: { classes: ['A', 'B'] } };
       const nestedStep2 = createHistoryStep('select_subsection_classes', nestedState2, nestedAnnotation2, nestedContext2);
-      nestedStep2.parentState = 'subsection_loop';
+      nestedStep2.loopContext = { parentStateId: 'subsection_loop', iteration: 0 };
       history = addHistoryStep(history, nestedStep2);
 
       // Verify nested steps have parent reference
       expect(history.steps).toHaveLength(3);
-      expect(history.steps[1].parentState).toBe('subsection_loop');
-      expect(history.steps[2].parentState).toBe('subsection_loop');
+      expect(history.steps[1].loopContext?.parentStateId).toBe('subsection_loop');
+      expect(history.steps[2].loopContext?.parentStateId).toBe('subsection_loop');
     });
   });
 
