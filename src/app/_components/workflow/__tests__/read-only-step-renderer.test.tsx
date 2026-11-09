@@ -8,7 +8,11 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import { ReadOnlyStepRenderer } from '../read-only-step-renderer';
-import type { HistoryStep } from '@/lib/workflow-engine/types';
+import type { HistoryStep, WorkflowState } from '@/lib/workflow-engine/types';
+
+// ReadOnlyStepRenderer does not read stateMeta: a minimal one satisfies the type.
+const testMeta = (type: HistoryStep['stateType']) =>
+  ({ id: 'test-state', type, name: 'Test state', transitions: [] }) as unknown as WorkflowState;
 
 // Mock the image overlay component to simplify tests
 vi.mock('@/app/_components/common/image-with-area-overlay', () => ({
@@ -44,6 +48,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Choose Option',
         stateType: 'choice',
+        stateMeta: testMeta('choice'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -68,6 +73,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Choose Option',
         stateType: 'choice',
+        stateMeta: testMeta('choice'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -93,6 +99,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Continue?',
         stateType: 'yes_no',
+        stateMeta: testMeta('yes_no'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -117,6 +124,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Continue?',
         stateType: 'yes_no',
+        stateMeta: testMeta('yes_no'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -143,6 +151,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
+        stateMeta: testMeta('multi_choice'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -175,6 +184,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
+        stateMeta: testMeta('multi_choice'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
@@ -200,6 +210,7 @@ describe('ReadOnlyStepRenderer', () => {
         stateId: 'step1',
         stateName: 'Select Classes',
         stateType: 'multi_choice',
+        stateMeta: testMeta('multi_choice'),
         timestamp: new Date().toISOString(),
         annotation: {
           id: 'ann-1',
