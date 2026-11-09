@@ -17,7 +17,7 @@ describe('History Manager', () => {
 
   beforeEach(() => {
     mockContext = {
-      metadata: { sessionId: 'test-session' },
+      metadata: { id: 'test-workflow', version: '1.0.0', name: 'Test workflow' },
       currentState: 'step1',
       dataSources: {},
       data: { test: 'value' },
@@ -27,6 +27,8 @@ describe('History Manager', () => {
       id: 'step1',
       type: 'choice',
       name: 'Test Step',
+      prompt: 'Test prompt',
+      options: {},
       storeAs: 'data.choice',
       transitions: [],
     };
