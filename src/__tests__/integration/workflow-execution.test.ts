@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { createActor } from 'xstate';
+import { createActor, type AnyStateMachine } from 'xstate';
 import { parseWorkflowDefinition } from '@/lib/workflow-engine/parser';
 import { compileWorkflowToMachine } from '@/lib/workflow-engine/compiler';
 import {
@@ -21,7 +21,7 @@ describe('Workflow Execution Integration', () => {
     it('should execute complete simple workflow', () => {
       const parsed = parseWorkflowDefinition(simpleChoiceWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -42,7 +42,7 @@ describe('Workflow Execution Integration', () => {
     it('should store selected value in context', () => {
       const parsed = parseWorkflowDefinition(simpleChoiceWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -58,7 +58,7 @@ describe('Workflow Execution Integration', () => {
     it('should follow irregular path when condition matches', () => {
       const parsed = parseWorkflowDefinition(conditionalTransitionWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -75,7 +75,7 @@ describe('Workflow Execution Integration', () => {
     it('should follow regular path when condition matches', () => {
       const parsed = parseWorkflowDefinition(conditionalTransitionWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -90,7 +90,7 @@ describe('Workflow Execution Integration', () => {
     it('should handle yes in extra step', () => {
       const parsed = parseWorkflowDefinition(conditionalTransitionWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -108,7 +108,7 @@ describe('Workflow Execution Integration', () => {
     it('should handle no in extra step and loop back', () => {
       const parsed = parseWorkflowDefinition(conditionalTransitionWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -127,7 +127,7 @@ describe('Workflow Execution Integration', () => {
     it('should follow yes path', () => {
       const parsed = parseWorkflowDefinition(yesNoWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -143,7 +143,7 @@ describe('Workflow Execution Integration', () => {
     it('should follow no path', () => {
       const parsed = parseWorkflowDefinition(yesNoWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -159,7 +159,7 @@ describe('Workflow Execution Integration', () => {
     it('should complete irregular crystal path', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -184,7 +184,7 @@ describe('Workflow Execution Integration', () => {
     it('should complete regular crystal path', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -207,7 +207,7 @@ describe('Workflow Execution Integration', () => {
     it('should handle Multiple Irregulars path', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -223,7 +223,7 @@ describe('Workflow Execution Integration', () => {
     it('should preserve all collected data', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -242,7 +242,7 @@ describe('Workflow Execution Integration', () => {
     it('should store data at correct nested path', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -257,7 +257,7 @@ describe('Workflow Execution Integration', () => {
     it('should preserve data from previous steps', () => {
       const parsed = parseWorkflowDefinition(conditionalTransitionWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -275,7 +275,7 @@ describe('Workflow Execution Integration', () => {
     it('should not lose data on state transitions', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -298,7 +298,7 @@ describe('Workflow Execution Integration', () => {
     it('should make data sources available in context', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
@@ -311,7 +311,7 @@ describe('Workflow Execution Integration', () => {
     it('should allow states to reference data sources', () => {
       const parsed = parseWorkflowDefinition(crystalAnnotationWorkflow);
       const compiled = compileWorkflowToMachine(parsed);
-      const machine = compiled.machine;
+      const machine: AnyStateMachine = compiled.machine;
       
       const actor = createActor(machine);
       actor.start();
