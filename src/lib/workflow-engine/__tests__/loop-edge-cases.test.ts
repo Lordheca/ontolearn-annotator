@@ -15,7 +15,7 @@ import type { WorkflowContext, WorkflowState } from '../types';
 
 describe('Loop Replay - Edge Cases', () => {
   const createMockContext = (state: string, data: any = {}): WorkflowContext => ({
-    metadata: { sessionId: 'test-session' },
+    metadata: { id: 'test-workflow', version: '1.0.0', name: 'Test workflow' },
     currentState: state,
     dataSources: {},
     data,
@@ -39,7 +39,7 @@ describe('Loop Replay - Edge Cases', () => {
       const loop1Context = createMockContext('main_loop', { mainItems: [] });
       const loop1Annotation = { id: 'ann-loop1', payload: {} };
       const loop1Step = createHistoryStep('main_loop', loop1State, loop1Annotation, loop1Context);
-      loop1Step.loopContext = { parentLoopId: null, iteration: 0, totalIterations: 2 };
+      loop1Step.loopContext = { parentLoopId: null, iteration: 0 };
       history = addHistoryStep(history, loop1Step);
 
       // Level 2: Sub loop (nested in main loop)
@@ -47,7 +47,7 @@ describe('Loop Replay - Edge Cases', () => {
       const loop2Context = createMockContext('sub_loop', { mainItems: [{ subItems: [] }] });
       const loop2Annotation = { id: 'ann-loop2', payload: {} };
       const loop2Step = createHistoryStep('sub_loop', loop2State, loop2Annotation, loop2Context);
-      loop2Step.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 2 };
+      loop2Step.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       history = addHistoryStep(history, loop2Step);
 
       // Level 3: Inner loop (nested in sub loop)
@@ -57,7 +57,7 @@ describe('Loop Replay - Edge Cases', () => {
       });
       const loop3Annotation = { id: 'ann-loop3', payload: {} };
       const loop3Step = createHistoryStep('inner_loop', loop3State, loop3Annotation, loop3Context);
-      loop3Step.loopContext = { parentLoopId: 'sub_loop', iteration: 0, totalIterations: 2 };
+      loop3Step.loopContext = { parentStateId: 'sub_loop', iteration: 0 };
       history = addHistoryStep(history, loop3Step);
 
       // Add a step inside innermost loop
@@ -67,16 +67,15 @@ describe('Loop Replay - Edge Cases', () => {
       });
       const innerStepAnnotation = { id: 'ann-inner', payload: { value: 'test' } };
       const innerStep = createHistoryStep('inner_step', innerStepState, innerStepAnnotation, innerStepContext);
-      innerStep.loopContext = { parentLoopId: 'inner_loop', iteration: 0, totalIterations: 2 };
-      innerStep.parentState = 'inner_loop';
+      innerStep.loopContext = { parentStateId: 'inner_loop', iteration: 0 };
       history = addHistoryStep(history, innerStep);
 
       // Verify all levels are tracked
       expect(history.steps).toHaveLength(4);
       expect(history.steps[0].loopContext?.parentLoopId).toBeNull();
-      expect(history.steps[1].loopContext?.parentLoopId).toBe('main_loop');
-      expect(history.steps[2].loopContext?.parentLoopId).toBe('sub_loop');
-      expect(history.steps[3].parentState).toBe('inner_loop');
+      expect(history.steps[1].loopContext?.parentStateId).toBe('main_loop');
+      expect(history.steps[2].loopContext?.parentStateId).toBe('sub_loop');
+      expect(history.steps[3].loopContext?.parentStateId).toBe('inner_loop');
 
       // Verify we can go back through nested loops
       const backResult = goBackInHistory(history);
@@ -94,7 +93,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-outer0', payload: {} },
         createMockContext('outer_loop', { outerItems: [{}] })
       );
-      outer0.loopContext = { parentLoopId: null, iteration: 0, totalIterations: 2 };
+      outer0.loopContext = { parentLoopId: null, iteration: 0 };
       history = addHistoryStep(history, outer0);
 
       // Inner loop - iteration 0 (inside outer iteration 0)
@@ -104,7 +103,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-inner0-0', payload: {} },
         createMockContext('inner_loop', { outerItems: [{ innerItems: [{}] }] })
       );
-      inner0_0.loopContext = { parentLoopId: 'outer_loop', iteration: 0, totalIterations: 2 };
+      inner0_0.loopContext = { parentStateId: 'outer_loop', iteration: 0 };
       history = addHistoryStep(history, inner0_0);
 
       // Inner loop - iteration 1 (inside outer iteration 0)
@@ -114,7 +113,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-inner0-1', payload: {} },
         createMockContext('inner_loop', { outerItems: [{ innerItems: [{}, {}] }] })
       );
-      inner0_1.loopContext = { parentLoopId: 'outer_loop', iteration: 1, totalIterations: 2 };
+      inner0_1.loopContext = { parentStateId: 'outer_loop', iteration: 1 };
       history = addHistoryStep(history, inner0_1);
 
       // Outer loop - iteration 1
@@ -124,7 +123,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-outer1', payload: {} },
         createMockContext('outer_loop', { outerItems: [{}, {}] })
       );
-      outer1.loopContext = { parentLoopId: null, iteration: 1, totalIterations: 2 };
+      outer1.loopContext = { parentLoopId: null, iteration: 1 };
       history = addHistoryStep(history, outer1);
 
       // Inner loop - iteration 0 (inside outer iteration 1)
@@ -134,7 +133,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-inner1-0', payload: {} },
         createMockContext('inner_loop', { outerItems: [{}, { innerItems: [{}] }] })
       );
-      inner1_0.loopContext = { parentLoopId: 'outer_loop', iteration: 0, totalIterations: 2 };
+      inner1_0.loopContext = { parentStateId: 'outer_loop', iteration: 0 };
       history = addHistoryStep(history, inner1_0);
 
       // Verify iteration tracking
@@ -158,7 +157,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-valid', payload: { value: 'valid' } },
         createMockContext('loop_step', { items: [{ value: 'valid' }] })
       );
-      validStep.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 2 };
+      validStep.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       validStep.validation = { isValid: true, errors: [] };
       history = addHistoryStep(history, validStep);
 
@@ -169,7 +168,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-error', payload: { value: '' } },
         createMockContext('loop_step', { items: [{ value: 'valid' }, { value: '' }] })
       );
-      errorStep.loopContext = { parentLoopId: 'main_loop', iteration: 1, totalIterations: 2 };
+      errorStep.loopContext = { parentStateId: 'main_loop', iteration: 1 };
       errorStep.validation = { isValid: false, errors: ['Value is required'] };
       history = addHistoryStep(history, errorStep);
 
@@ -190,7 +189,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-error', payload: { value: '' } },
         createMockContext('loop_step', { items: [{ value: '' }] })
       );
-      errorStep.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 1 };
+      errorStep.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       errorStep.validation = { isValid: false, errors: ['Value is required'] };
       history = addHistoryStep(history, errorStep);
 
@@ -216,7 +215,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-fixed', payload: { value: 'corrected' } },
         createMockContext('loop_step', { items: [{ value: 'corrected' }] })
       );
-      fixedStep.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 1 };
+      fixedStep.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       fixedStep.validation = { isValid: true, errors: [] };
       
       const correctedHistory = addHistoryStep(backResult!, fixedStep);
@@ -238,7 +237,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-loop', payload: {} },
         createMockContext('main_loop', { items: [] })
       );
-      loop1.loopContext = { parentLoopId: null, iteration: 0, totalIterations: 3 };
+      loop1.loopContext = { parentLoopId: null, iteration: 0 };
       history = addHistoryStep(history, loop1);
 
       // First iteration
@@ -248,7 +247,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-iter1', payload: { value: 'first' } },
         createMockContext('loop_step', { items: [{ value: 'first' }] })
       );
-      iter1.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 3 };
+      iter1.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       history = addHistoryStep(history, iter1);
 
       // User navigates away (interruption)
@@ -277,7 +276,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-loop', payload: {} },
         createMockContext('main_loop', { items: [{ value: 'first' }] })
       );
-      loop1.loopContext = { parentLoopId: null, iteration: 0, totalIterations: 3 };
+      loop1.loopContext = { parentLoopId: null, iteration: 0 };
       history = addHistoryStep(history, loop1);
 
       // Interruption
@@ -301,7 +300,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-resumed', payload: {} },
         createMockContext('main_loop', { items: [{ value: 'first' }, { value: 'second' }] })
       );
-      resumed.loopContext = { parentLoopId: null, iteration: 1, totalIterations: 3 };
+      resumed.loopContext = { parentLoopId: null, iteration: 1 };
       resumed.metadata = { resumed: true, resumedFromIteration: 0 };
       
       const resumedHistory = addHistoryStep(backResult!, resumed);
@@ -326,7 +325,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-loop', payload: {} },
         createMockContext('main_loop', { items: [] })
       );
-      loopEntry.loopContext = { parentLoopId: null, iteration: 0, totalIterations: maxIterations };
+      loopEntry.loopContext = { parentLoopId: null, iteration: 0 };
       history = addHistoryStep(history, loopEntry);
 
       // Add all iterations
@@ -337,7 +336,7 @@ describe('Loop Replay - Edge Cases', () => {
           { id: `ann-iter${i}`, payload: { value: `item${i}` } },
           createMockContext('loop_step', { items: Array(i + 1).fill({}) })
         );
-        iterStep.loopContext = { parentLoopId: 'main_loop', iteration: i, totalIterations: maxIterations };
+        iterStep.loopContext = { parentStateId: 'main_loop', iteration: i };
         history = addHistoryStep(history, iterStep);
       }
 
@@ -386,7 +385,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-iter1', payload: { id: 1, value: 'first' } },
         createMockContext('loop_step', iter1Context)
       );
-      iter1.loopContext = { parentLoopId: 'main_loop', iteration: 0, totalIterations: 2 };
+      iter1.loopContext = { parentStateId: 'main_loop', iteration: 0 };
       history = addHistoryStep(history, iter1);
 
       // Second iteration
@@ -397,7 +396,7 @@ describe('Loop Replay - Edge Cases', () => {
         { id: 'ann-iter2', payload: { id: 2, value: 'second' } },
         createMockContext('loop_step', iter2Context)
       );
-      iter2.loopContext = { parentLoopId: 'main_loop', iteration: 1, totalIterations: 2 };
+      iter2.loopContext = { parentStateId: 'main_loop', iteration: 1 };
       history = addHistoryStep(history, iter2);
 
       // Go back to first iteration
@@ -420,7 +419,7 @@ describe('Loop Replay - Edge Cases', () => {
         createMockContext('loop_step', { items: [{ value: 'test' }] })
       );
       loopStep.loopContext = { 
-        parentLoopId: 'main_loop', 
+        parentStateId: 'main_loop', 
         iteration: 2, 
         totalIterations: 5,
         metadata: { loopName: 'Main Loop', startTime: Date.now() }
@@ -441,7 +440,7 @@ describe('Loop Replay - Edge Cases', () => {
 
       // Verify loop metadata is preserved
       const restoredStep = backResult!.steps[backResult!.currentIndex];
-      expect(restoredStep.loopContext?.parentLoopId).toBe('main_loop');
+      expect(restoredStep.loopContext?.parentStateId).toBe('main_loop');
       expect(restoredStep.loopContext?.iteration).toBe(2);
       expect(restoredStep.loopContext?.totalIterations).toBe(5);
       expect(restoredStep.loopContext?.metadata?.loopName).toBe('Main Loop');
