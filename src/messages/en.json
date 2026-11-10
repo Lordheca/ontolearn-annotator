@@ -102,7 +102,28 @@
       "sourceType": "Source Type",
       "submit": "Upload",
       "title": "Upload Data",
-      "missingSourceType": "To add more source types, go to <link>Settings → Source types</link>."
+      "missingSourceType": "To add more source types, go to <link>Settings → Source types</link>.",
+      "zipDone": "{name}: {count, plural, one {# image stored} other {# images stored}}",
+      "zipGoToData": "Go to Data",
+      "zipResume": "This zip was partly uploaded on {date}: {stored} of {total} images stored. Continue?",
+      "zipResumeContinue": "Continue",
+      "zipResumeCancel": "Not now",
+      "zipErrors": {
+        "ZIP_UNREADABLE": "This file could not be read as a zip.",
+        "BAD_REQUEST": "The upload was refused. Try again.",
+        "TOO_LARGE": "The label file is too large (10 MB maximum).",
+        "LABEL_FILE_MISMATCH": "The label file of the zip could not be identified. Check that there is only one .csv or .xlsx file at the root.",
+        "SOURCE_TYPE_NOT_FILE": "This source type does not accept a zip.",
+        "SOURCE_TYPE_NOT_FOUND": "Source type not found.",
+        "PROJECT_NOT_FOUND": "Project not found.",
+        "UNAUTHORIZED": "Your session has ended. Sign in again.",
+        "FORBIDDEN": "You do not have permission to upload data to this project.",
+        "NOT_FOUND": "This upload no longer exists.",
+        "SOURCE_CLOSED": "This upload is already finished.",
+        "INCOMPLETE": "{missing, plural, one {# image was} other {# images were}} not sent. Upload the zip again to send them.",
+        "NETWORK": "Connection lost. Upload the zip again to continue where it stopped.",
+        "UNKNOWN": "Something went wrong. Upload the zip again to continue where it stopped."
+      }
     },
     "List": {
       "data": "Data",

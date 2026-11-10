@@ -102,7 +102,28 @@
       "sourceType": "ソースタイプ",
       "submit": "アップロード",
       "title": "データのアップロード",
-      "missingSourceType": "ソースタイプをさらに追加するには、<link>設定 → ソースタイプ</link>を開いてください。"
+      "missingSourceType": "ソースタイプをさらに追加するには、<link>設定 → ソースタイプ</link>を開いてください。",
+      "zipDone": "{name}：{count, plural, other {#枚の画像を保存しました}}",
+      "zipGoToData": "データへ移動",
+      "zipResume": "このzipは{date}に途中までアップロードされています（{total}枚中{stored}枚保存済み）。続けますか？",
+      "zipResumeContinue": "続ける",
+      "zipResumeCancel": "後で",
+      "zipErrors": {
+        "ZIP_UNREADABLE": "このファイルはzipとして読み込めませんでした。",
+        "BAD_REQUEST": "アップロードが拒否されました。もう一度お試しください。",
+        "TOO_LARGE": "ラベルファイルが大きすぎます（最大10 MB）。",
+        "LABEL_FILE_MISMATCH": "zip内のラベルファイルを特定できませんでした。ルートに.csvまたは.xlsxファイルが1つだけあることを確認してください。",
+        "SOURCE_TYPE_NOT_FILE": "このソースタイプはzipに対応していません。",
+        "SOURCE_TYPE_NOT_FOUND": "ソースタイプが見つかりません。",
+        "PROJECT_NOT_FOUND": "プロジェクトが見つかりません。",
+        "UNAUTHORIZED": "セッションの有効期限が切れました。もう一度ログインしてください。",
+        "FORBIDDEN": "このプロジェクトにデータをアップロードする権限がありません。",
+        "NOT_FOUND": "このアップロードは存在しません。",
+        "SOURCE_CLOSED": "このアップロードはすでに完了しています。",
+        "INCOMPLETE": "{missing}枚の画像が送信されていません。もう一度zipをアップロードして送信してください。",
+        "NETWORK": "接続が切れました。もう一度zipをアップロードすると、中断したところから再開します。",
+        "UNKNOWN": "エラーが発生しました。もう一度zipをアップロードすると、中断したところから再開します。"
+      }
     },
     "List": {
       "data": "データ",

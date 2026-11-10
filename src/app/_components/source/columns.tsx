@@ -33,7 +33,7 @@ function readLabelsSummary(statusInfo: unknown): LabelsSummary | null {
     };
 }
 
-function LabelsSummaryCell({ statusInfo }: { statusInfo: unknown }) {
+export function LabelsSummaryCell({ statusInfo }: { statusInfo: unknown }) {
     const t = useTranslations("Source.Labels");
     const summary = readLabelsSummary(statusInfo);
     if (!summary) {
