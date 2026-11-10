@@ -4,17 +4,21 @@ Polls the platform for the images that MODEL_VERSION has not classified yet, run
 model on each one and saves the 3 most likely classes as an ML suggestion. It looks at
 images, not at uploads, so it covers zips, single images and small batches alike.
 
+The model is a frozen DINOv3 backbone (downloaded from Hugging Face) plus a linear
+probe trained on its embeddings (the .joblib file saved by dinov3-eval/save_model.py).
+
 Environment:
     PLATFORM_URL   e.g. http://localhost:3000
     PROJECT_ID     id of the project
     API_KEY        project API key (MACHINE role)
-    MODEL_DIR      folder with the model file and classes.json of the same training run
-    MODEL_FILE     model file name, default model.keras (model_best.keras if chosen)
-    MODEL_VERSION  version string stored with every prediction, e.g. epp26-v1.
+    MODEL_DIR      folder with the .joblib model file
+    MODEL_FILE     model file name, default dinov3_probe_vitl16_448x672.joblib
+    MODEL_VERSION  version string stored with every prediction, e.g. dinov3-vitl16-448x672-v1.
                    Changing it classifies every image again; old predictions are kept.
+    HF_TOKEN       Hugging Face token with access to the gated DINOv3 weights. Not
+                   needed once the weights are in the Hugging Face cache.
 """
 
-import json
 import os
 import time
 from io import BytesIO
@@ -35,7 +39,7 @@ platformUrl = required_env("PLATFORM_URL").rstrip("/")
 projectId = required_env("PROJECT_ID")
 apiKey = required_env("API_KEY")
 modelDir = required_env("MODEL_DIR")
-modelFile = os.environ.get("MODEL_FILE", "").strip() or "model.keras"
+modelFile = os.environ.get("MODEL_FILE", "").strip() or "dinov3_probe_vitl16_448x672.joblib"
 modelVersion = required_env("MODEL_VERSION")
 if len(modelVersion) > 50:
     raise SystemExit("MODEL_VERSION must be at most 50 characters")
@@ -43,8 +47,6 @@ if len(modelVersion) > 50:
 headers = {"Authorization": f"Bearer {apiKey}"}
 projectUrl = f"{platformUrl}/api/v1/projects/{projectId}"
 
-# Width x height. The model input is 240 x 360 x 3 (height x width x channels).
-TARGET_SIZE = (360, 240)
 TOP_LABELS = 3
 POLL_SECONDS = 20
 LIST_LIMIT = 200
@@ -57,24 +59,32 @@ def log(message):
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}", flush=True)
 
 
-def preprocess(content):
-    """Image bytes -> batch of one, exactly as the model was trained.
+def load_image(content, size):
+    """Image bytes -> RGB image, decoded at reduced size when possible.
 
-    Convert to RGB (a PNG with transparency or a greyscale image has another number
-    of channels) and resize to 360 x 240. Nothing else: augmentation and
-    preprocess_input are layers inside the model. 01_playground/playground.py must
-    keep the same lines.
+    Same steps as the evaluation (dinov3-eval/predict.py): a JPEG is decoded at about
+    twice the model input size, which is much faster for 20-megapixel photos, then
+    converted to RGB (a PNG with transparency or a greyscale image has another number
+    of channels). The DINOv3 processor does the final resize and normalisation.
     """
-    image = Image.open(BytesIO(content)).convert("RGB").resize(TARGET_SIZE)
-    return np.expand_dims(np.array(image), axis=0)
+    height, width = size
+    image = Image.open(BytesIO(content))
+    image.draft("RGB", (width * 2, height * 2))
+    return image.convert("RGB")
 
 
-def load_class_codes():
-    path = os.path.join(modelDir, "classes.json")
+def load_bundle():
+    """Load the .joblib model file: the probe plus the settings it was trained with."""
+    path = os.path.join(modelDir, modelFile)
     if not os.path.isfile(path):
-        raise SystemExit(f"{path} not found; copy it from the training run of the model")
-    with open(path, encoding="utf-8") as f:
-        return [str(c["code"]) for c in json.load(f)]
+        raise SystemExit(f"{path} not found; copy the .joblib file saved by save_model.py")
+    import joblib
+
+    bundle = joblib.load(path)
+    missing = {"probe", "dinov3_model_id", "input_size", "classes"} - set(bundle)
+    if missing:
+        raise SystemExit(f"{modelFile} is missing {', '.join(sorted(missing))}; re-run save_model.py")
+    return bundle
 
 
 def check_platform_classes(codes):
@@ -95,26 +105,43 @@ def check_platform_classes(codes):
     missing = [code for code in codes if code not in platform_codes]
     if missing:
         raise SystemExit(
-            f"{len(missing)} class code(s) of classes.json are not active classes of the "
+            f"{len(missing)} class code(s) of {modelFile} are not active classes of the "
             f"project: {', '.join(missing)}. Import classes.csv in Settings > Class types, "
-            "or use the classes.json of this model."
+            "or use a model trained on this project's classes."
         )
 
 
-def load_model(class_count):
-    path = os.path.join(modelDir, modelFile)
-    if not os.path.isfile(path):
-        raise SystemExit(f"{path} not found")
-    # Imported here so the checks above fail fast, before TensorFlow starts.
-    import tensorflow as tf
+def load_model(bundle):
+    """DINOv3 backbone and its image processor, set to the probe's input size."""
+    # Imported here so the checks above fail fast, before PyTorch starts.
+    import torch
+    from transformers import AutoImageProcessor, AutoModel
 
-    model = tf.keras.models.load_model(path)
-    if model.output_shape[-1] != class_count:
-        raise SystemExit(
-            f"{modelFile} has {model.output_shape[-1]} outputs but classes.json lists "
-            f"{class_count} classes; copy both files from the same training run"
-        )
-    return model
+    height, width = bundle["input_size"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    processor = AutoImageProcessor.from_pretrained(
+        bundle["dinov3_model_id"], size={"height": height, "width": width}
+    )
+    backbone = AutoModel.from_pretrained(bundle["dinov3_model_id"]).to(device).eval()
+    return {
+        "processor": processor,
+        "backbone": backbone,
+        "probe": bundle["probe"],
+        "device": device,
+        "size": (height, width),
+    }
+
+
+def predict_probabilities(model, content):
+    """Image bytes -> one probability per class, in the order of the bundle's classes."""
+    import torch
+
+    image = load_image(content, model["size"])
+    inputs = model["processor"](images=image, return_tensors="pt").to(model["device"])
+    use_bf16 = model["device"] == "cuda"
+    with torch.inference_mode(), torch.autocast(model["device"], dtype=torch.bfloat16, enabled=use_bf16):
+        embedding = model["backbone"](**inputs).pooler_output.float().cpu().numpy()
+    return model["probe"].predict_proba(embedding)[0]
 
 
 def list_pending():
@@ -134,7 +161,7 @@ def classify(model, codes, data_file):
     )
     download.raise_for_status()
 
-    probabilities = model.predict(preprocess(download.content), verbose=0)[0]
+    probabilities = predict_probabilities(model, download.content)
     top = np.argsort(probabilities)[::-1][:TOP_LABELS]
     labels = [
         {"code": codes[i], "confidence": min(1.0, max(0.0, float(probabilities[i])))}
@@ -186,10 +213,17 @@ def poll(model, codes, skip_until):
 
 
 def main():
-    codes = load_class_codes()
+    bundle = load_bundle()
+    codes = [str(c) for c in bundle["classes"]]
     check_platform_classes(codes)
-    model = load_model(len(codes))
-    log(f"Model {modelFile} loaded with {len(codes)} classes; version {modelVersion}")
+    model = load_model(bundle)
+    height, width = model["size"]
+    log(
+        f"Model {modelFile} ({bundle['dinov3_model_id']}, {width}x{height}) loaded with "
+        f"{len(codes)} classes on {model['device']}; version {modelVersion}"
+    )
+    if model["device"] == "cpu":
+        log("No GPU found: running on the CPU, expect several seconds per image")
 
     skip_until = {}  # data file id -> time.monotonic() when it can be retried
     while True:
