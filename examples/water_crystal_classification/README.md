@@ -80,6 +80,11 @@ yet, runs the model on each one and saves the 3 most likely classes, with their
 confidence, as the ML suggestion shown in the Annotator. It looks at images, not at
 uploads, so it covers zip files, single images and small batches.
 
+The model is a frozen DINOv3 ViT-L backbone (`facebook/dinov3-vitl16-pretrain-lvd1689m`,
+downloaded from Hugging Face) with a linear probe trained on its embeddings, at a
+448×672 input. In 5-fold cross-validation on the EPP 5K set it scores 72.3% top-1 and
+92.5% top-3.
+
 The platform keeps working when the worker is stopped: images can be uploaded and
 annotated, and their suggestion shows as pending until the worker runs again.
 
@@ -90,28 +95,30 @@ annotated, and their suggestion shows as pending until the worker runs again.
 | `PLATFORM_URL` | URL of the platform, for example `http://localhost:3000` |
 | `PROJECT_ID` | Id of the project |
 | `API_KEY` | Project API key: `npx tsx scripts/create-api-key.ts <projectId> inference-worker` |
-| `MODEL_DIR` | Folder with the model file and the `classes.json` of the same training run |
-| `MODEL_FILE` | Model file name. Default `model.keras`; use `model_best.keras` if that is the chosen one |
-| `MODEL_VERSION` | Version stored with every prediction, for example `epp26-v1` (50 characters at most) |
+| `MODEL_DIR` | Folder with the `.joblib` model file |
+| `MODEL_FILE` | Model file name. Default `dinov3_probe_vitl16_448x672.joblib` |
+| `MODEL_VERSION` | Version stored with every prediction, for example `dinov3-vitl16-448x672-v1` (50 characters at most) |
+| `HF_TOKEN` | Hugging Face **Read** token of an account with access to the DINOv3 weights (request it on the model's page). Only needed for the first download |
 
 Changing `MODEL_VERSION` makes the worker classify every image again. The predictions
 of the previous versions are kept.
 
 ### Run it
 
-Use the training environment (`.venv` in this folder):
-the model only loads with the TensorFlow and Keras versions it was saved with
-(`03_inference/requirements.txt`).
+The `.joblib` file only loads with the scikit-learn version it was saved with, so use
+an environment with the versions of `03_inference/requirements.txt` (PyTorch from
+`https://download.pytorch.org/whl/cu126`). The model file is not in git: copy it
+into `model/` (git-ignored).
 
 ```bash
 source .venv/bin/activate
 PLATFORM_URL=http://localhost:3000 PROJECT_ID=<projectId> API_KEY=<key> \
-MODEL_DIR=01_playground MODEL_VERSION=epp26-v1 \
+MODEL_DIR=model MODEL_VERSION=dinov3-vitl16-448x672-v1 \
 python3 03_inference/inference.py
 ```
 
 With Docker, put the same variables in a `.env` file next to `docker-compose.yml`
-and run the commands below. The model folder is `./01_playground` unless
+and run the commands below. The model folder is `./model` unless
 `INFERENCE_MODEL_DIR` says otherwise (a path relative to `docker-compose.yml`);
 `MODEL_DIR` is ignored here.
 
@@ -127,11 +134,15 @@ same machine, set `PLATFORM_URL=http://host.docker.internal:3000`.
 
 The worker refuses to start, with a message that says why, when:
 
-- a variable is missing, or the model file or `classes.json` is not in `MODEL_DIR`;
+- a variable is missing, or the model file is not in `MODEL_DIR`;
+- the model file is missing the probe or its settings (re-run `save_model.py`);
 - the API key is refused, or the platform cannot be reached;
-- a class code of `classes.json` is not an active class of the project (import
-  `datasets/epp_dataset/classes.csv` in *Settings > Class types*);
-- the model does not have one output per class of `classes.json`.
+- a class code of the model is not an active class of the project (import
+  `datasets/epp_dataset/classes.csv` in *Settings > Class types*).
+
+If the DINOv3 weights are not in the cache yet and cannot be downloaded (no
+`HF_TOKEN`, or the account has no access to the model), the worker stops with the
+error from Hugging Face.
 
 ### Images that fail
 
@@ -149,7 +160,9 @@ PROJECT_ID=<projectId>
 API_KEY=<key>
 # Inside a container, localhost is the container itself.
 PLATFORM_URL=http://host.docker.internal:3000
-MODEL_VERSION=epp26-v1
+MODEL_VERSION=dinov3-vitl16-448x672-v1
+# Read token of a Hugging Face account with access to DINOv3 (first download only).
+HF_TOKEN=<token>
 ```
 
 Then:
