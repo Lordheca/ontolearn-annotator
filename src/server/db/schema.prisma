@@ -315,6 +315,7 @@ model DataFile {
   archivedAt          DateTime?
   archivedBy          User?                @relation(fields: [archivedById], references: [id], onDelete: SetNull)
   archivedById        String?
+  qualityVotes QualityVote[]
 
   @@index([archivedAt])
 }
@@ -451,6 +452,31 @@ model AnnotationRevision {
   createdAt       DateTime @default(now())
 
   @@unique([dataFileId, revision])
+}
+
+// One USER's vote on the quality of a crystal (F1-09). Votes follow the crystal key,
+// not the annotation id, which changes on every save.
+model QualityVote {
+  id              String    @id @default(cuid())
+  dataFile        DataFile  @relation(fields: [dataFileId], references: [id], onDelete: Cascade)
+  dataFileId      String
+  // Annotation.crystalKey of the crystal voted on.
+  crystalKey      String
+  userId          String
+  // low | medium | high
+  value           String
+  // true while the vote counts; NULL once reset. NULL instead of false on purpose:
+  // MySQL allows repeated NULLs in a unique index, so the index below means
+  // "one active vote per user per crystal" and reset votes never collide.
+  active          Boolean?  @default(true)
+  // Set when the crystal was redrawn, removed or its class changed (decision 14).
+  resetAt         DateTime?
+  // AnnotationRevision.revision that held the crystal when the vote was reset.
+  resetInRevision Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([dataFileId, crystalKey, userId, active])
 }
 
 enum QuestionStatus {
