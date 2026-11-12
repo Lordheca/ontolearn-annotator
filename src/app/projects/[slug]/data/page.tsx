@@ -78,7 +78,7 @@ export default async function DataPage({ params }: { params: { slug: string } })
                     </TabsList>
                     <TabsContent value="data">
                         {/* Getting started (layout banner + popup) explains a missing source type. */}
-                        <DataTable columns={columns} data={dataFiles} />
+                        <DataTable columns={columns} data={dataFiles} meta={{ projectId: project.id }} />
                     </TabsContent>
                     <TabsContent value="sources">
                         <SourceDataTable columns={sourceColumns} data={project.sources} />

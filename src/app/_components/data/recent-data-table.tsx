@@ -18,7 +18,7 @@ export default async function RecentDataTable({ projectId }: Props) {
                 <CardTitle>{t('recentData')}</CardTitle>
             </CardHeader>
             <CardContent>
-                <DataTable columns={columns} data={data} />
+                <DataTable columns={columns} data={data} meta={{ projectId }} />
             </CardContent>
         </Card>
     )
