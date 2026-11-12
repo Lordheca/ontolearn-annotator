@@ -3,8 +3,10 @@
 import { Button } from "@/app/_components/ui/button";
 import { Label } from "@/app/_components/ui/label";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AnnotationsSettingsPage({ params }: { params: { slug: string } }) {
+  const router = useRouter();
   const [workflowYaml, setWorkflowYaml] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -60,6 +62,7 @@ export default function AnnotationsSettingsPage({ params }: { params: { slug: st
       }
 
       setMessage({ type: "success", text: "Workflow configuration saved successfully" });
+      router.refresh();
     } catch (error) {
       setMessage({ type: "error", text: "Failed to save workflow configuration" });
     } finally {
