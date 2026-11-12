@@ -93,6 +93,7 @@ async function openSource(projectId: string, sourceId: string) {
 
 export type StartZipUploadInput = {
     projectId: string;
+    uploadedById: string;
     sourceTypeId: string;
     zipName: string;
     zipSize: number;
@@ -190,6 +191,7 @@ export async function startZipUpload(input: StartZipUploadInput): Promise<StartZ
             sourceTypeId: sourceType.id,
             projectId: input.projectId,
             status: "PROCESSING",
+            uploadedById: input.uploadedById,
             destination: "MANUAL",
             // The zip's own name: the zip is not stored, so there is no storage key.
             fields: { create: [{ fieldId: field.id, value: input.zipName }] },
