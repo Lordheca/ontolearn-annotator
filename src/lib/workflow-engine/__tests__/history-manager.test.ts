@@ -106,7 +106,7 @@ describe('History Manager', () => {
 
       expect(newHistory.steps).toHaveLength(1);
       expect(newHistory.currentIndex).toBe(0);
-      expect(newHistory.canGoBack).toBe(false); // Can't go back from first step
+      expect(newHistory.canGoBack).toBe(true); // The first step can be undone too (7c)
       expect(newHistory.canGoForward).toBe(false);
     });
 

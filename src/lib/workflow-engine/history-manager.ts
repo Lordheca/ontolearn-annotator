@@ -88,7 +88,9 @@ export function addHistoryStep(
   const newHistory = {
     steps,
     currentIndex: newIndex,
-    canGoBack: newIndex > 0, // Can go back if not at first step (index 0)
+     // Since 7c "Go back" removes the last step from the event log and replays the rest,
+    // so even the first step can be undone (back to the start of the workflow).
+    canGoBack: true,
     canGoForward: false, // Can't go forward after adding new step
   };
 
