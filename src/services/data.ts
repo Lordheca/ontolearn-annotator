@@ -29,6 +29,7 @@ export default async function fetchLastData(projectId: string): Promise<RecentDa
             source: {
                 projectId: projectId,
             },
+            archivedAt: null,
         },
         orderBy: {
             createdAt: "desc",
@@ -81,6 +82,7 @@ export async function fetchAllDataFiles(projectId: string): Promise<RecentDataFi
             source: {
                 projectId: projectId,
             },
+            archivedAt: null,
         },
         orderBy: {
             createdAt: "desc",
