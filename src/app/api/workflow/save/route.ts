@@ -16,7 +16,8 @@ import {
  * edit: in one transaction it replaces the image's USER annotations (expert and ML
  * annotations are never touched) and stores the event log in AnnotationSession so the
  * Annotator can reopen the image (ticket 7c).
- *
+ * 
+ *The replaced version is kept in AnnotationRevision (F1-07); 'revision' is it's number
  * 409 when someone else saved the image after the user opened it.
  */
 export async function POST(request: NextRequest) {
@@ -103,6 +104,7 @@ export async function POST(request: NextRequest) {
             dataFileId,
             annotationsCreated: result.created.length,
             replaced: result.replaced,
+            revision: result.revision,
             sessionUpdatedAt: result.sessionUpdatedAt.toISOString(),
             completedAt,
             details: result.created,
