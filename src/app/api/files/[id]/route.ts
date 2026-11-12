@@ -116,7 +116,7 @@ async function streamFile(storedPath: string, downloadName: string): Promise<Res
 function checkReadAccess(
     request: Request,
     projectId: string,
-    action: "data:read" | "playground:read" | "source:read"
+    action: "data:read" | "data:restore" | "playground:read" | "source:read"
 ): Promise<boolean> {
     const hasApiKey = request.headers.get("authorization") !== null;
     return hasApiKey
@@ -135,6 +135,16 @@ export async function GET(request: Request, { params }: Props) {
             checkReadAccess(request, dataFile.source.projectId, "data:read")
         );
         if (denied) return denied;
+
+        // An archived image is served only to whoever may restore it (admins), for the
+        // thumbnails of the archive in Settings. Everyone else, the ML worker's API key
+        // included, gets the same answer as for an image that does not exist.
+        if (
+            dataFile.archivedAt &&
+            !(await checkReadAccess(request, dataFile.source.projectId, "data:restore"))
+        ) {
+            return notFound();
+        }
 
         // ?variant=preview: the ~1000 px JPEG (TICKET-F1-01), for images shown small and
         // without regions. Falls back to the original when there is no preview (images
