@@ -33,6 +33,7 @@ async function storeImageSource(
     sourceTypeId: string,
     fieldId: string,
     file: File,
+    uploadedById: string,
     opts?: { expertClassTypeId?: string; expertCode?: string | null }
 ): Promise<{ sourceId: string; dataFileId: string }> {
     const extension = extensionOf(file.name);
@@ -57,6 +58,7 @@ async function storeImageSource(
                     sourceTypeId,
                     projectId: project.id,
                     status: "COMPLETED",
+                    uploadedById,
                     destination: "MANUAL",
                     fields: { create: [{ fieldId, value: storageKey }] },
                     dataFiles: {
@@ -161,8 +163,7 @@ export const createData = authedProcedure
         if (singleFieldId) {
             const files = filesOf(singleFieldId);
             if (files.length === 1 && isImageFileName(files[0].name)) {
-                await storeImageSource(prisma, project, sourceTypeId, singleFieldId, files[0]);
-                revalidatePath(`/projects/${project.slug}/data`);
+                await storeImageSource(prisma, project, sourceTypeId, singleFieldId, files[0], user.id);                revalidatePath(`/projects/${project.slug}/data`);
                 redirect(`/projects/${project.slug}/data`);
             }
         }
@@ -238,6 +239,7 @@ export const createData = authedProcedure
                     projectId: project.id,
                     status,
                     destination,
+                    uploadedById: user.id,
                     fields: {
                         create: fields,
                     },
@@ -283,7 +285,7 @@ export const createData = authedProcedure
             type: "formData"
         })
         .handler(async ({ input, ctx }) => {
-            const { prisma } = ctx;
+            const { user, prisma } = ctx;
 
             const rawFiles = Array.isArray(input.files) ? input.files : [input.files];
             const rawClassIds = input.expertClassTypeIds === undefined
@@ -351,7 +353,7 @@ export const createData = authedProcedure
 
             for (const { file, expertClassTypeId } of items) {
                 try {
-                    await storeImageSource(prisma, project, sourceType.id, fieldId, file, {
+                    await storeImageSource(prisma, project, sourceType.id, fieldId, file, user.id, {
                         expertClassTypeId,
                         expertCode: expertClassTypeId ? codeByClassId.get(expertClassTypeId) ?? null : null,
                     });
