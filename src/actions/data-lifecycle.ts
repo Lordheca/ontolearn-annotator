@@ -111,3 +111,37 @@ export const getImageDeleteInfo = authedProcedure
             throw error;
         }
     });
+
+    
+/**
+ * "Found in the archive, restore?" after an upload. Checked with data:write rather
+ * than data:restore: the uploader just tried to add these exact images, and restoring
+ * loses nothing. Ids that are not archived images of this project (already restored
+ * meanwhile, another project) are left alone.
+ */
+export const restoreUploadMatches = authedProcedure
+    .createServerAction()
+    .input(
+        z.object({
+            projectId: z.string().min(1),
+            // A 5K zip can find many; one call restores them all.
+            dataFileIds: z.array(z.string().min(1)).min(1).max(10000),
+        })
+    )
+    .handler(async ({ input, ctx }) => {
+        try {
+            await requirePermission(input.projectId, "data", "write");
+        } catch (error) {
+            if (error instanceof PermissionDeniedError) return { ok: false as const, code: "FORBIDDEN" as const };
+            throw error;
+        }
+        const { count } = await ctx.prisma.dataFile.updateMany({
+            where: {
+                id: { in: Array.from(new Set(input.dataFileIds)) },
+                source: { projectId: input.projectId },
+                archivedAt: { not: null },
+            },
+            data: { archivedAt: null, archivedById: null },
+        });
+        return { ok: true as const, restored: count };
+    });
