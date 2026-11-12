@@ -13,6 +13,7 @@ export const PROBLEM_CODES = [
     "UNREADABLE", // file, detail: cannot be decoded as an image
     "DUPLICATE_IN_ZIP", // file, other: same bytes as another image of the zip
     "DUPLICATE", // file, other: same bytes as an image already in the project; labelLost?
+    "ARCHIVED", // file, other: same bytes as an archived image of the project; can be restored
     "TOO_LARGE", // file, detail: over the platform's size limit; labelLost?
     "UNSUPPORTED_TYPE", // file, detail: extension the platform does not accept; labelLost?
     "REFUSED", // file, detail: any other 400 from the platform; labelLost?

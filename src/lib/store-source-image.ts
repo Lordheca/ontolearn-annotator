@@ -55,6 +55,8 @@ export type StoreSourceImageResult =
     | { status: "UNREADABLE"; detail: string }
     /** Same bytes as an image of another Source of the project. */
     | { status: "DUPLICATE"; checksum: string; existing: Existing }
+    /** Same bytes as an archived image of the project, with no visible copy: it can be restored. */
+    | { status: "ARCHIVED"; checksum: string; existing: Existing }
     /** Only with zipEntry: this entry of this Source is already stored (resume). */
     | { status: "ALREADY_STORED"; checksum: string; existing: Existing }
     /** Only with zipEntry: same bytes as another entry of the same zip, already stored. */
@@ -114,7 +116,10 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
             source: { projectId },
             metadata: { path: "$.checksum", equals: checksum },
         },
-        select: { id: true, name: true, sourceId: true, metadata: true },
+        select: { id: true, name: true, sourceId: true, metadata: true, archivedAt: true },
+        // A visible copy first (MySQL sorts NULL first): an image that is also archived
+        // elsewhere is a plain duplicate, and restoring the archived copy would show it twice.
+        orderBy: { archivedAt: "asc" },
     });
     if (duplicate) {
         const existing = { id: duplicate.id, name: duplicate.name };
@@ -123,6 +128,7 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
             if (existingEntry === zipEntry) return { status: "ALREADY_STORED", checksum, existing };
             return { status: "DUPLICATE_IN_ZIP", checksum, existing: { ...existing, zipEntry: existingEntry } };
         }
+        if (duplicate.archivedAt) return { status: "ARCHIVED", checksum, existing };
         return { status: "DUPLICATE", checksum, existing };
     }
 

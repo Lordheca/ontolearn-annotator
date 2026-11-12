@@ -82,10 +82,19 @@ export async function POST(request: Request, { params }: Props) {
         case "REFUSED":
             return json({ code: result.code, error: result.error }, 400);
         case "DUPLICATE":
+        case "ARCHIVED":
         case "ALREADY_STORED":
         case "DUPLICATE_IN_ZIP":
+            // Still a DUPLICATE for upload.py, which skips the image either way;
+            // `archived` tells a caller that it can be restored instead.
             return json(
-                { code: "DUPLICATE", error: "Duplicate image", checksum: result.checksum, existing: result.existing },
+                {
+                    code: "DUPLICATE",
+                    error: "Duplicate image",
+                    checksum: result.checksum,
+                    existing: result.existing,
+                    archived: result.status === "ARCHIVED",
+                },
                 409
             );
         case "STORED":
