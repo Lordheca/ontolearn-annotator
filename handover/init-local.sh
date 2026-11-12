@@ -259,7 +259,7 @@ package policy
 #   {
 #     "subject":      {"id": <userId>, "role": "ADMIN" | "USER" | "MACHINE", "email": <string>},
 #     "resource":     {"id": <projectId>, "type": <resource type, see below>},
-#     "action":       {"name": "read" | "write" | "delete" | "list" | "invite" | "edit"},
+#     "action":       {"name": "read" | "write" | "delete" | "list" | "invite" | "edit" | "archive" | "restore"},
 #     "environments": {<env function name>: [<values>]}
 #   }
 #
@@ -283,8 +283,8 @@ package policy
 # Summary:
 #   ADMIN    everything in the project.
 #   USER     read and list everything; write on task, playground, data and source
-#            (annotate and upload). No delete, no settings, no project or member
-#            administration.
+#            (annotate and upload); archive on data. No delete or restore, no
+#            settings, no project or member administration.
 #   MACHINE  read and write on data, task, playground and source; write on statistics.
 
 # Deny by default: an unknown role, resource type or action is refused.
@@ -308,6 +308,16 @@ allow if {
 	input.subject.role == "USER"
 	input.resource.type in {"task", "playground", "data", "source"}
 	input.action.name == "write"
+}
+# A USER may archive an image: it is hidden, not lost, and an ADMIN can restore it.
+# Restoring from the archive and permanent deletion stay with ADMIN (the rule above
+# grants everything). The annotator also lets an uploader delete their own image
+# while no one else has annotated it; that check is done in the app, since OPA does
+# not know who uploaded what.
+allow if {
+    input.subject.role == "USER"
+    input.resource.type == "data"
+    input.action.name == "archive"
 }
 
 # A MACHINE (a project-scoped API key, see ApiKey in schema.prisma) drives the ML
