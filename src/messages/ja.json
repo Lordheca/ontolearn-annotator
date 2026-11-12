@@ -71,6 +71,8 @@
     "Form": {
       "errorOccurred": "エラーが発生しました",
       "errors": {
+        "duplicate": "{other} と同じ画像で、すでにこのプロジェクトにあります。再度アップロードされていません。",
+        "archived": "{other} と同じ画像で、アーカイブされています。再度アップロードされていません。",
         "storeFailed": "保存できませんでした。もう一度お試しください。",
         "sourceTypeNotFound": "ソースタイプが見つかりません。",
         "fieldRequired": "「{field}」は必須です。",

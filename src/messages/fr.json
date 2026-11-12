@@ -70,6 +70,8 @@
   "Data": {
     "Form": {
       "errors": {
+        "duplicate": "Même image que {other}, déjà dans ce projet. Elle n'a pas été envoyée à nouveau.",
+        "archived": "Même image que {other}, qui est archivée. Elle n'a pas été envoyée à nouveau.",
         "storeFailed": "Impossible d'enregistrer. Réessayez.",
         "sourceTypeNotFound": "Type de source introuvable.",
         "fieldRequired": "Le champ {field} est obligatoire.",

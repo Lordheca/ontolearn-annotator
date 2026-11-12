@@ -70,6 +70,8 @@
   "Data": {
     "Form": {
       "errors": {
+        "duplicate": "Same image as {other}, already in this project. It was not uploaded again.",
+        "archived": "Same image as {other}, which is archived. It was not uploaded again.",
         "storeFailed": "Could not be stored. Try again.",
         "sourceTypeNotFound": "Source type not found.",
         "fieldRequired": "Field {field} is required.",
