@@ -68,6 +68,35 @@
     }
   },
   "Data": {
+    "Actions": {
+      "open": "Archiver ou supprimer",
+      "title": "Archiver ou supprimer {name} ?",
+      "archiveHelp": "Archiver masque l'image sur toutes les pages. Un administrateur peut la restaurer depuis les paramètres.",
+      "deleteHelp": "Supprimer définitivement efface l'image et tout ce qui s'y rattache. Cette action est irréversible.",
+      "annotationsLost": "{count, plural, one {# annotation faite par une personne sera perdue.} other {# annotations faites par des personnes seront perdues.}}",
+      "loading": "Vérification en cours…",
+      "cancel": "Annuler",
+      "archive": "Archiver",
+      "delete": "Supprimer définitivement",
+      "confirmDelete": "Cliquez à nouveau pour supprimer définitivement",
+      "archived": "{name} a été archivée.",
+      "deleted": "{name} a été supprimée.",
+      "blocked": {
+        "NOT_UPLOADER": "Seuls un administrateur ou la personne qui a téléversé cette image peuvent la supprimer. Vous pouvez l'archiver.",
+        "ANNOTATED_BY_OTHERS": "D'autres personnes ont annoté cette image. Vous pouvez l'archiver, ou demander à un administrateur de la supprimer.",
+        "FORBIDDEN": "Vous n'avez pas la permission de supprimer des images."
+      },
+      "errors": {
+        "NOT_FOUND": "Cette image n'existe plus.",
+        "ALREADY_ARCHIVED": "Cette image est déjà archivée.",
+        "NOT_ARCHIVED": "Cette image n'est pas archivée.",
+        "HAS_QUESTIONS": "Cette image est utilisée par une question et ne peut pas être supprimée. Vous pouvez l'archiver.",
+        "NOT_UPLOADER": "Seuls un administrateur ou la personne qui a téléversé cette image peuvent la supprimer.",
+        "ANNOTATED_BY_OTHERS": "D'autres personnes ont annoté cette image : seul un administrateur peut la supprimer.",
+        "FORBIDDEN": "Vous n'avez pas la permission de faire cela.",
+        "UNKNOWN": "Une erreur s'est produite. Réessayez."
+      }
+    },
     "Form": {
       "errors": {
         "duplicate": "Même image que {other}, déjà dans ce projet. Elle n'a pas été envoyée à nouveau.",

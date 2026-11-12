@@ -68,6 +68,35 @@
     }
   },
   "Data": {
+    "Actions": {
+      "open": "Archive or delete",
+      "title": "Archive or delete {name}?",
+      "archiveHelp": "Archive hides the image from every page. An admin can restore it from Settings.",
+      "deleteHelp": "Delete permanently removes the image and everything attached to it. This cannot be undone.",
+      "annotationsLost": "{count, plural, one {# annotation drawn by a person will be lost.} other {# annotations drawn by people will be lost.}}",
+      "loading": "Checking what can be done…",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "delete": "Delete permanently",
+      "confirmDelete": "Click again to delete for good",
+      "archived": "{name} was archived.",
+      "deleted": "{name} was deleted.",
+      "blocked": {
+        "NOT_UPLOADER": "Only an admin or the person who uploaded this image can delete it. You can archive it.",
+        "ANNOTATED_BY_OTHERS": "Other people have annotated this image. You can archive it, or ask an admin to delete it.",
+        "FORBIDDEN": "You do not have permission to delete images."
+      },
+      "errors": {
+        "NOT_FOUND": "This image no longer exists.",
+        "ALREADY_ARCHIVED": "This image is already archived.",
+        "NOT_ARCHIVED": "This image is not archived.",
+        "HAS_QUESTIONS": "This image is used by a question and cannot be deleted. You can archive it.",
+        "NOT_UPLOADER": "Only an admin or the person who uploaded this image can delete it.",
+        "ANNOTATED_BY_OTHERS": "Other people have annotated this image, so only an admin can delete it.",
+        "FORBIDDEN": "You do not have permission to do this.",
+        "UNKNOWN": "Something went wrong. Try again."
+      }
+    },
     "Form": {
       "errors": {
         "duplicate": "Same image as {other}, already in this project. It was not uploaded again.",
