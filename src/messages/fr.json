@@ -69,6 +69,9 @@
   },
   "Data": {
     "Actions": {
+      "archiveImage": "Archiver l'image",
+      "archiveConfirmTitle": "Archiver {name} ?",
+      "archiveConfirmHelp": "L'image sera masquée sur toutes les pages, y compris l'annotateur. Ses annotations enregistrées sont conservées, et un administrateur peut la restaurer depuis les paramètres. Le travail non enregistré sur cette image sera perdu.",
       "open": "Archiver ou supprimer",
       "title": "Archiver ou supprimer {name} ?",
       "archiveHelp": "Archiver masque l'image sur toutes les pages. Un administrateur peut la restaurer depuis les paramètres.",

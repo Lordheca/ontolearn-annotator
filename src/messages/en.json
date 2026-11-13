@@ -69,6 +69,9 @@
   },
   "Data": {
     "Actions": {
+      "archiveImage": "Archive image",
+      "archiveConfirmTitle": "Archive {name}?",
+      "archiveConfirmHelp": "The image will be hidden from every page, including the Annotator. Its saved annotations are kept, and an admin can restore it from Settings. Unsaved work on this image will be lost.",
       "open": "Archive or delete",
       "title": "Archive or delete {name}?",
       "archiveHelp": "Archive hides the image from every page. An admin can restore it from Settings.",
