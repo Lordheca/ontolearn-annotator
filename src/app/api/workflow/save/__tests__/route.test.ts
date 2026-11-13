@@ -16,6 +16,7 @@ interface State {
     annotationTypes: Row[];
     areas: Row[];
     sessions: Row[];
+    revisions: Row[];
 }
 
 function createFakeDb(seed: State) {
@@ -40,14 +41,37 @@ function createFakeDb(seed: State) {
                     .map(({ id, name }) => ({ id, name })),
         },
         annotation: {
-            findMany: async ({ where }: any) =>
-                state.annotations
-                    .filter(
-                        (a) =>
-                            a.dataFileId === where.dataFileId &&
-                            (where.author === undefined || a.author === where.author)
-                    )
-                    .map((a) => ({ id: a.id, areaOfInterestId: a.areaOfInterestId ?? null })),
+            findMany: async ({ where, select }: any) => {
+                const rows = state.annotations.filter(
+                    (a) =>
+                        a.dataFileId === where.dataFileId &&
+                        (where.author === undefined || a.author === where.author)
+                );
+                if (!select?.annotationTypes) {
+                    return rows.map((a) => ({ id: a.id, areaOfInterestId: a.areaOfInterestId ?? null }));
+                }
+                // loadUserAnnotationRows: save order, with region and ranked classes.
+                return [...rows]
+                    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id))
+                    .map((a) => ({
+                        id: a.id,
+                        crystalKey: a.crystalKey ?? null,
+                        parentAnnotationId: a.parentAnnotationId ?? null,
+                        quality: a.quality ?? null,
+                        userId: a.userId ?? null,
+                        createdAt: a.createdAt,
+                        areaOfInterest: a.areaOfInterestId
+                            ? { area: state.areas.find((r) => r.id === a.areaOfInterestId)?.area }
+                            : null,
+                        annotationTypes: state.annotationTypes
+                            .filter((t) => t.annotationId === a.id)
+                            .sort((x, y) => x.rank - y.rank)
+                            .map((t) => {
+                                const ct = state.classTypes.find((c) => c.id === t.classTypeId)!;
+                                return { rank: t.rank, classType: { code: ct.code ?? null, name: ct.name } };
+                            }),
+                    }));
+            },
             create: async ({ data }: any) => {
                 if (hooks.failOnAnnotationCreate) throw new Error('simulated failure');
                 const row = { id: newId('ann'), ...data, areaOfInterestId: data.areaOfInterestId ?? null };
@@ -117,6 +141,44 @@ function createFakeDb(seed: State) {
                 if (!row) throw new Error('not found');
                 return row;
             },
+            findFirst: async ({ where }: any) => {
+                const row = state.sessions.find(
+                    (s) =>
+                        s.dataFileId === where.dataFileId &&
+                        s.updatedAt.getTime() === where.updatedAt.getTime()
+                );
+                return row
+                    ? {
+                        workflowId: row.workflowId,
+                        workflowVersion: row.workflowVersion,
+                        trace: structuredClone(row.trace),
+                        userId: row.userId,
+                        updatedAt: new Date(row.updatedAt),
+                    }
+                    : null;
+            },
+        },
+        annotationRevision: {
+            findFirst: async ({ where }: any) => {
+                const mine = state.revisions.filter((r) => r.dataFileId === where.dataFileId);
+                return mine.length ? { revision: Math.max(...mine.map((r) => r.revision)) } : null;
+            },
+            create: async ({ data }: any) => {
+                if (state.revisions.some((r) => r.dataFileId === data.dataFileId && r.revision === data.revision)) {
+                    throw new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+                        code: 'P2002',
+                        clientVersion: 'test',
+                    });
+                }
+                const row = {
+                    id: newId('rev'),
+                    ...data,
+                    trace: data.trace === Prisma.DbNull ? null : data.trace,
+                    createdAt: now(),
+                };
+                state.revisions.push(row);
+                return row;
+            },
         },
     };
 
@@ -151,7 +213,7 @@ vi.mock('@/lib/prisma', () => ({
 }));
 vi.mock('@/server/auth', () => ({ auth: authMock }));
 vi.mock('@/lib/abac-guards', () => {
-    class PermissionDeniedError extends Error {}
+    class PermissionDeniedError extends Error { }
     return { PermissionDeniedError, requireWrite: requireWriteMock };
 });
 
@@ -173,9 +235,9 @@ function seed(): State {
             { id: 'image-other', projectId: 'project-2' },
         ],
         classTypes: [
-            { id: 'ct-hex', name: 'Hexagon', projectId: PROJECT, status: 'ACTIVE' },
-            { id: 'ct-den', name: 'Dendrite', projectId: PROJECT, status: 'ACTIVE' },
-            { id: 'ct-si', name: 'Singular Irregular', projectId: PROJECT, status: 'ACTIVE' },
+            { id: 'ct-hex', name: 'Hexagon', code: '1.2', projectId: PROJECT, status: 'ACTIVE' },
+            { id: 'ct-den', name: 'Dendrite', code: null, projectId: PROJECT, status: 'ACTIVE' },
+            { id: 'ct-si', name: 'Singular Irregular', code: '1.7', projectId: PROJECT, status: 'ACTIVE' },
         ],
         // The image's expert category and model suggestion: must never change.
         annotations: [
@@ -188,6 +250,7 @@ function seed(): State {
         ],
         areas: [],
         sessions: [],
+        revisions: [],
     };
 }
 
@@ -256,6 +319,11 @@ function save(overrides: Record<string, unknown> = {}) {
 
 const userAnnotations = () =>
     holder.db.state.annotations.filter((a: Row) => a.dataFileId === IMAGE && a.author === 'USER');
+const revisions = () =>
+    holder.db.state.revisions
+        .filter((r: Row) => r.dataFileId === IMAGE)
+        .sort((a: Row, b: Row) => a.revision - b.revision);
+const areaIds = (events: Row[]) => events.filter((e) => e.type === 'area').map((e) => e.id);
 const nonUserRows = () => ({
     annotations: holder.db.state.annotations.filter((a: Row) => a.author !== 'USER'),
     annotationTypes: holder.db.state.annotationTypes.filter((t: Row) =>
@@ -273,8 +341,8 @@ beforeEach(() => {
     authMock.mockResolvedValue({ user: { id: 'user-1' } });
     requireWriteMock.mockReset();
     requireWriteMock.mockResolvedValue(undefined);
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => { });
+    vi.spyOn(console, 'warn').mockImplementation(() => { });
 });
 
 // ---------------------------------------------------------------------------
@@ -384,7 +452,7 @@ describe('POST /api/workflow/save', () => {
     });
 
     it('an image annotated before ticket 7c (no session) is replaced by a first save', async () => {
-        holder.db.state.annotations.push({ id: 'legacy-1', dataFileId: IMAGE, author: 'USER', areaOfInterestId: 'aoi-legacy' });
+        holder.db.state.annotations.push({ id: 'legacy-1', dataFileId: IMAGE, author: 'USER', userId: 'old-user', createdAt: new Date('2026-09-30T08:00:00.000Z'), areaOfInterestId: 'aoi-legacy' });
         holder.db.state.areas.push({ id: 'aoi-legacy', area: {} });
         holder.db.state.annotationTypes.push({ annotationId: 'legacy-1', classTypeId: 'ct-hex', rank: 1 });
 
@@ -412,5 +480,125 @@ describe('POST /api/workflow/save', () => {
     it('401 without a session', async () => {
         authMock.mockResolvedValue(null);
         expect((await save()).status).toBe(401);
+    });
+});
+
+describe('POST /api/workflow/save — revisions and crystal keys (F1-07)', () => {
+    it('first save: no revision; crystals and sub-sections get their area event id as key', async () => {
+        const events = twoCrystals();
+        const body = await (await save({ annotations: events })).json();
+
+        expect(body.revision).toBeNull();
+        expect(holder.db.state.revisions).toHaveLength(0);
+        expect(userAnnotations().map((a: Row) => a.crystalKey)).toEqual(areaIds(events));
+    });
+
+    it('edit: one revision with the previous crystals, user, date, workflow and trace', async () => {
+        const events = twoCrystals();
+        const keys = areaIds(events);
+        const first = await (await save({ annotations: events })).json();
+
+        const body = await (
+            await save({ annotations: oneCrystal('Dendrite'), baseUpdatedAt: first.sessionUpdatedAt })
+        ).json();
+
+        expect(body.revision).toBe(1);
+        const [rev] = revisions();
+        expect(rev).toMatchObject({
+            revision: 1,
+            userId: 'user-1',
+            workflowId: WORKFLOW.id,
+            workflowVersion: WORKFLOW.version,
+            trace: { format: 1, events },
+        });
+        expect(rev.savedAt.toISOString()).toBe(first.sessionUpdatedAt);
+        expect(rev.annotations).toEqual({
+            format: 1,
+            crystals: [
+                { crystalKey: keys[0], parentKey: null, parentIndex: null, area: area(1).coordinates, classes: [{ code: '1.2', name: 'Hexagon', rank: 1 }], quality: 'high' },
+                { crystalKey: keys[1], parentKey: null, parentIndex: null, area: area(2).coordinates, classes: [{ code: '1.7', name: 'Singular Irregular', rank: 1 }], quality: null },
+                { crystalKey: keys[2], parentKey: keys[1], parentIndex: 1, area: area(3).coordinates, classes: [{ code: '1.2', name: 'Hexagon', rank: 1 }], quality: null },
+                { crystalKey: keys[3], parentKey: keys[1], parentIndex: 1, area: area(4).coordinates, classes: [{ code: null, name: 'Dendrite', rank: 1 }], quality: null },
+            ],
+        });
+        // The current version lives in Annotation only.
+        expect(userAnnotations()).toHaveLength(1);
+    });
+
+    it('three edits by two users: revisions 1-3 with the right users', async () => {
+        let base: string | null = null;
+        for (const user of ['user-1', 'user-2', 'user-1', 'user-2']) {
+            authMock.mockResolvedValue({ user: { id: user } });
+            const body = await (
+                await save({ userId: user, annotations: oneCrystal('Hexagon'), baseUpdatedAt: base })
+            ).json();
+            base = body.sessionUpdatedAt;
+        }
+
+        expect(revisions().map((r: Row) => [r.revision, r.userId])).toEqual([
+            [1, 'user-1'],
+            [2, 'user-2'],
+            [3, 'user-1'],
+        ]);
+        expect(userAnnotations()).toHaveLength(1);
+        expect(userAnnotations()[0].userId).toBe('user-2');
+    });
+
+    it('a 409 leaves no revision', async () => {
+        const first = await (await save()).json();
+        await save({ annotations: oneCrystal('Dendrite'), baseUpdatedAt: first.sessionUpdatedAt });
+        expect(revisions()).toHaveLength(1);
+
+        const late = await save({ annotations: oneCrystal('Hexagon'), baseUpdatedAt: first.sessionUpdatedAt });
+        expect(late.status).toBe(409);
+        expect(revisions()).toHaveLength(1);
+    });
+
+    it('image annotated before 7c: the first save creates revision 1 with no trace', async () => {
+        const legacyAt = new Date('2026-09-30T08:00:00.000Z');
+        holder.db.state.annotations.push({ id: 'legacy-1', dataFileId: IMAGE, author: 'USER', userId: 'old-user', quality: 'low', createdAt: legacyAt, areaOfInterestId: 'aoi-legacy' });
+        holder.db.state.areas.push({ id: 'aoi-legacy', area: { x: 9 } });
+        holder.db.state.annotationTypes.push({ annotationId: 'legacy-1', classTypeId: 'ct-hex', rank: 1 });
+
+        const body = await (await save({ annotations: oneCrystal('Dendrite') })).json();
+
+        expect(body.revision).toBe(1);
+        const [rev] = revisions();
+        expect(rev).toMatchObject({ revision: 1, trace: null, workflowId: null, workflowVersion: null, userId: 'old-user' });
+        expect(rev.savedAt).toEqual(legacyAt);
+        expect(rev.annotations.crystals).toEqual([
+            { crystalKey: null, parentKey: null, parentIndex: null, area: { x: 9 }, classes: [{ code: '1.2', name: 'Hexagon', rank: 1 }], quality: 'low' },
+        ]);
+    });
+
+    it('crystal keys: unchanged crystals keep their key, a redrawn one gets a new key', async () => {
+        const events = twoCrystals();
+        const keys = areaIds(events);
+        const first = await (await save({ annotations: events })).json();
+
+        // Go back one step and answer it again: every area event is kept.
+        const lastAnswerRedone = [...events.slice(0, -1), ev('ask_more_crystals', 'yes_no', { answer: false })];
+        const second = await (
+            await save({ annotations: lastAnswerRedone, baseUpdatedAt: first.sessionUpdatedAt })
+        ).json();
+        expect(userAnnotations().map((a: Row) => a.crystalKey)).toEqual(keys);
+
+        // Go back to the second crystal's area and redraw it (and its sub-sections).
+        const redrawn = [...events.slice(0, 4), ...twoCrystals().slice(4)];
+        await save({ annotations: redrawn, baseUpdatedAt: second.sessionUpdatedAt });
+
+        const current = userAnnotations().map((a: Row) => a.crystalKey);
+        expect(current[0]).toBe(keys[0]);
+        expect(current.slice(1)).toEqual(areaIds(redrawn).slice(1));
+        for (const key of current.slice(1)) expect(keys).not.toContain(key);
+        // The replaced version still holds the old keys.
+        expect(revisions()[1].annotations.crystals.map((c: Row) => c.crystalKey)).toEqual(keys);
+    });
+
+    it('an image-level answer has no crystal key', async () => {
+        await save({ annotations: [ev('global_class', 'choice', { image: { class: 'Hexagon' } })] });
+        const [row] = userAnnotations();
+        expect(row.areaOfInterestId).toBeNull();
+        expect(row.crystalKey).toBeNull();
     });
 });

@@ -297,23 +297,24 @@ enum DataFileDestination {
 }
 
 model DataFile {
-  id                String              @id @default(cuid())
-  source            Source              @relation(fields: [sourceId], references: [id])
-  sourceId          String
-  name              String
-  type              String
-  metadata          Json?
-  filePath          String              @unique
-  previewPath       String?
-  destination       DataFileDestination @default(ML)
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  annotations       Annotation[]
-  questions         Question[]
-  annotationSession AnnotationSession?
-  archivedAt        DateTime?
-  archivedBy        User?               @relation(fields: [archivedById], references: [id], onDelete: SetNull)
-  archivedById      String?
+  id                  String               @id @default(cuid())
+  source              Source               @relation(fields: [sourceId], references: [id])
+  sourceId            String
+  name                String
+  type                String
+  metadata            Json?
+  filePath            String               @unique
+  previewPath         String?
+  destination         DataFileDestination  @default(ML)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  annotations         Annotation[]
+  questions           Question[]
+  annotationSession   AnnotationSession?
+  annotationRevisions AnnotationRevision[]
+  archivedAt          DateTime?
+  archivedBy          User?                @relation(fields: [archivedById], references: [id], onDelete: SetNull)
+  archivedById        String?
 
   @@index([archivedAt])
 }
@@ -381,11 +382,17 @@ model Annotation {
   // without loading the AnnotationType rows.
   confidence         Float?
   modelVersion       String?
+  // USER annotations: id of the crystal's area event in the Annotator's event log
+  // ("<stateId>-<timestamp>"). It survives edits as long as the region is not redrawn,
+  // so it identifies "the same crystal" across saves (F1-07; votes use it in F1-09).
+  // Null for image-level answers and for annotations saved before F1-07.
+  crystalKey         String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   annotationTypes    AnnotationType[]
 
   @@index([dataFileId, author])
+  @@index([dataFileId, crystalKey])
 }
 
 model AnnotationType {
@@ -419,6 +426,31 @@ model AnnotationSession {
   // Sent back by the client on save; a different value means someone else saved
   // in the meantime (409).
   updatedAt       DateTime @updatedAt
+}
+
+// A replaced version of an image's USER annotation (F1-07). A save copies the current
+// version here before replacing it; the current version itself stays in Annotation and
+// is never stored twice (it is revision count + 1).
+model AnnotationRevision {
+  id              String   @id @default(cuid())
+  dataFile        DataFile @relation(fields: [dataFileId], references: [id], onDelete: Cascade)
+  dataFileId      String
+  // 1 = oldest.
+  revision        Int
+  // From the session of that version; null for images annotated before ticket 7c.
+  workflowId      String?
+  workflowVersion String?
+  trace           Json?
+  // Snapshot of that version's USER annotations (AnnotationSnapshot, src/lib/annotation-snapshot.ts).
+  annotations     Json
+  // Who saved that version: session.userId, or the annotations' userId.
+  userId          String?
+  // When that version was saved: session.updatedAt, or the newest annotation's createdAt.
+  savedAt         DateTime
+  // When it was replaced.
+  createdAt       DateTime @default(now())
+
+  @@unique([dataFileId, revision])
 }
 
 enum QuestionStatus {

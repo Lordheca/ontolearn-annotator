@@ -4,6 +4,11 @@
 // new ones are created from the Annotator's event log, inside the caller's transaction,
 // together with the AnnotationSession that lets the Annotator reopen the image
 // (ticket 7c). Expert and ML annotations are never touched.
+// Expert and ML annotations are never touched.
+//
+// Before replacing, the current version is copied to AnnotationRevision (F1-07), and
+// each new annotation gets a crystalKey: the id of its area event, which survives edits
+// as long as the region is not redrawn.
 
 import { Prisma } from "@prisma/client";
 import type { Annotation, AnnotationType } from "@prisma/client";
@@ -11,6 +16,11 @@ import { z } from "zod";
 import type { PrismaTx } from "@/lib/annotations";
 import { keepLatestAnswers } from "@/lib/workflow-answers";
 import { extractClassesFromPayload, groupAnnotationsByContext } from "@/lib/workflow-grouping";
+import {
+  buildSnapshot,
+  loadUserAnnotationRows,
+  type UserAnnotationRow,
+} from "@/lib/annotation-snapshot";
 
 
 /** Version of the stored trace's shape. Bump it if the shape changes. */
@@ -73,6 +83,23 @@ export interface SaveResult {
   replaced: number;
   created: CreatedAnnotation[];
   sessionUpdatedAt: Date;
+  /** Number of the revision that now holds the replaced version; null on a first save. */
+  revision: number | null;
+}
+
+/** The session as it was before this save: the version about to be replaced. */
+export interface PreviousSession {
+  workflowId: string;
+  workflowVersion: string;
+  trace: Prisma.JsonValue;
+  userId: string;
+  updatedAt: Date;
+}
+
+export interface WrittenSession {
+  updatedAt: Date;
+  /** Null when there was no session yet. */
+  previous: PreviousSession | null;
 }
 
 /**
@@ -91,10 +118,12 @@ export async function saveAnnotatorWork(
     classTypeIdByName: Map<string, string>;
   }
 ): Promise<SaveResult> {
-  const sessionUpdatedAt = await writeSession(tx, input);
+  const { updatedAt: sessionUpdatedAt, previous } = await writeSession(tx, input);
+  // After the conflict check, before anything is deleted: a 409 leaves no revision.
+  const revision = await recordRevision(tx, input.dataFileId, previous);
   const replaced = await deleteUserAnnotations(tx, input.dataFileId);
   const created = await createUserAnnotations(tx, input);
-  return { replaced, created, sessionUpdatedAt };
+  return { replaced, created, sessionUpdatedAt, revision };
 }
 
 /**
@@ -111,9 +140,9 @@ export async function writeSession(
     events: WorkflowEvent[];
     baseUpdatedAt: Date | null;
   }
-): Promise<Date> {
+): Promise<WrittenSession> {
   const data = {
-    workflowId: input.workflow.id,
+    workflowId: input.workflow.id,  
     workflowVersion: input.workflow.version,
     trace: { format: TRACE_FORMAT, events: input.events } as Prisma.InputJsonObject,
     userId: input.userId,
@@ -124,13 +153,23 @@ export async function writeSession(
       const created = await tx.annotationSession.create({
         data: { dataFileId: input.dataFileId, ...data },
       });
-      return created.updatedAt;
+      return { updatedAt: created.updatedAt, previous: null };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         throw new SessionConflictError();
       }
       throw error;
     }
+  }
+
+  // The version being replaced is read before it is overwritten (F1-07), with the same
+  // condition as the update: if it is not there, someone else saved in the meantime.
+  const previous = await tx.annotationSession.findFirst({
+    where: { dataFileId: input.dataFileId, updatedAt: input.baseUpdatedAt },
+    select: { workflowId: true, workflowVersion: true, trace: true, userId: true, updatedAt: true },
+  });
+  if (!previous) {
+    throw new SessionConflictError();
   }
 
   const { count } = await tx.annotationSession.updateMany({
@@ -145,7 +184,53 @@ export async function writeSession(
     where: { dataFileId: input.dataFileId },
     select: { updatedAt: true },
   });
-  return session.updatedAt;
+  return { updatedAt: session.updatedAt, previous };
+}
+
+/**
+ * Copies the image's current USER annotation to AnnotationRevision before a save
+ * replaces it (F1-07). Returns the new revision number, or null when there is nothing
+ * to keep (a first save). An image annotated before ticket 7c has annotations but no
+ * session: its revision has no trace, and its user and date come from the annotations.
+ */
+export async function recordRevision(
+  tx: PrismaTx,
+  dataFileId: string,
+  previous: PreviousSession | null
+): Promise<number | null> {
+  const rows = await loadUserAnnotationRows(tx, dataFileId);
+  if (rows.length === 0) {
+    return null;
+  }
+
+  // max + 1 inside the transaction. Saves of one image are already serialised by the
+  // session check, and (dataFileId, revision) is unique as a last guard.
+  const last = await tx.annotationRevision.findFirst({
+    where: { dataFileId },
+    orderBy: { revision: "desc" },
+    select: { revision: true },
+  });
+  const revision = (last?.revision ?? 0) + 1;
+  const newest = newestRow(rows);
+
+  await tx.annotationRevision.create({
+    data: {
+      dataFileId,
+      revision,
+      workflowId: previous?.workflowId ?? null,
+      workflowVersion: previous?.workflowVersion ?? null,
+      trace: previous ? (previous.trace as Prisma.InputJsonValue) : Prisma.DbNull,
+      annotations: buildSnapshot(rows) as unknown as Prisma.InputJsonObject,
+      userId: previous ? previous.userId : newest.userId,
+      savedAt: previous ? previous.updatedAt : newest.createdAt,
+    },
+  });
+  return revision;
+}
+
+/** The most recently created row. */
+function newestRow(rows: UserAnnotationRow[]): UserAnnotationRow {
+  return rows.reduce((a, b) => (b.createdAt.getTime() >= a.createdAt.getTime() ? b : a));
 }
 
 /** Deletes the image's USER annotations with their class links and regions. Returns how many. */
@@ -228,6 +313,9 @@ export async function createUserAnnotations(
         author: "USER",
         userId: input.userId,
         quality: qualityValue,
+        // The area event's id: stable across edits until the region is redrawn ("Go back"
+        // past it gives the redone events new ids). Null for an image-level answer.
+        crystalKey: areaEvent?.id ?? null,
         parentAnnotationId: group.parentState ? lastRootAnnotationId ?? undefined : undefined,
         createdAt: new Date((areaEvent ?? group.annotations[0]).timestamp),
       },
