@@ -323,6 +323,21 @@
       "useHeadwork": "Utiliser Headwork",
       "users": "Utilisateurs",
       "annotations": "Annotations",
+      "archive": "Images archivées",
+      "ArchivePage": {
+        "title": "Images archivées",
+        "description": "Images archivées par les membres du projet. Elles sont masquées partout ailleurs dans le projet. Restaurer ramène une image avec toutes ses annotations.",
+        "empty": "Aucune image archivée.",
+        "archivedBy": "Archivée le {date} par {who}",
+        "uploadedBy": "Téléversée par {who}",
+        "unknownUser": "inconnu",
+        "annotations": "{count, plural, =0 {aucune annotation dessinée} one {# annotation dessinée} other {# annotations dessinées}}",
+        "restore": "Restaurer",
+        "delete": "Supprimer définitivement",
+        "confirmDelete": "Cliquez à nouveau pour supprimer définitivement",
+        "restored": "{name} a été restaurée.",
+        "deleted": "{name} a été supprimée."
+      },
       "classTypes": "Types de classes",
       "noAccess": "Vous n'avez pas accès à ces paramètres : {settings}."
     },

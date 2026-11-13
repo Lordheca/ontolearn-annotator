@@ -28,7 +28,7 @@ export default async function Layout({
     // Check permissions server-side
     const canReadSettings = await checkPermission(project.id, "settings:read");
     const canListUsers = await checkPermission(project.id, "user:list");
-
+    const canRestoreData = await checkPermission(project.id, "data:restore");
     return (
         <>
             <div className="mx-auto grid w-full max-w-6xl gap-2">
@@ -64,6 +64,11 @@ export default async function Layout({
                     {canListUsers && (
                         <SettingLink href={`/projects/${project.slug}/settings/users`}>
                             {t('users')}
+                        </SettingLink>
+                    )}
+                    {canRestoreData && (
+                        <SettingLink href={`/projects/${project.slug}/settings/archive`}>
+                            {t('archive')}
                         </SettingLink>
                     )}
                 </nav>

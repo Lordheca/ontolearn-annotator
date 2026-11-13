@@ -297,6 +297,21 @@
       "title": "プロジェクト設定",
       "users": "ユーザー",
       "annotations": "注釈",
+      "archive": "アーカイブ済みの画像",
+      "ArchivePage": {
+        "title": "アーカイブ済みの画像",
+        "description": "プロジェクトメンバーがアーカイブした画像です。プロジェクト内の他の場所では表示されません。復元すると、すべてのアノテーションとともに画像が戻ります。",
+        "empty": "アーカイブ済みの画像はありません。",
+        "archivedBy": "{date} に {who} がアーカイブ",
+        "uploadedBy": "アップロード: {who}",
+        "unknownUser": "不明",
+        "annotations": "{count, plural, =0 {描画されたアノテーションなし} other {描画されたアノテーション # 件}}",
+        "restore": "復元",
+        "delete": "完全に削除",
+        "confirmDelete": "もう一度クリックすると完全に削除されます",
+        "restored": "{name} を復元しました。",
+        "deleted": "{name} を削除しました。"
+      },
       "classTypes": "クラスタイプ",
       "noAccess": "次の設定にアクセスする権限がありません: {settings}."
     },

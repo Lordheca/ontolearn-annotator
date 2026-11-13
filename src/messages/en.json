@@ -329,6 +329,21 @@
       "useHeadwork": "Use Headwork",
       "users": "Users",
       "annotations": "Annotations",
+      "archive": "Archived images",
+      "ArchivePage": {
+        "title": "Archived images",
+        "description": "Images archived by project members. They are hidden everywhere else in the project. Restore brings an image back with all its annotations.",
+        "empty": "No archived images.",
+        "archivedBy": "Archived {date} by {who}",
+        "uploadedBy": "Uploaded by {who}",
+        "unknownUser": "unknown",
+        "annotations": "{count, plural, =0 {no drawn annotations} one {# drawn annotation} other {# drawn annotations}}",
+        "restore": "Restore",
+        "delete": "Delete permanently",
+        "confirmDelete": "Click again to delete for good",
+        "restored": "{name} was restored.",
+        "deleted": "{name} was deleted."
+      },
       "classTypes": "Class Types",
       "noAccess": "You do not have access to these settings: {settings}."
     },
