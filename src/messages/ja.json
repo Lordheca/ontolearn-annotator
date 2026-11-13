@@ -99,6 +99,14 @@
     },
     "Form": {
       "errorOccurred": "エラーが発生しました",
+      "archivedMatches": {
+        "title": "{count, plural, other {# 件の画像がアーカイブ内で見つかりました}}",
+        "description": "これらは再度アップロードされていません。復元すると、アノテーションとともに戻ります。",
+        "more": "ほか {count} 件",
+        "restore": "復元",
+        "restored": "{count, plural, other {# 件の画像を復元しました。}}",
+        "failed": "画像を復元できませんでした。もう一度お試しください。"
+      },
       "errors": {
         "duplicate": "{other} と同じ画像で、すでにこのプロジェクトにあります。再度アップロードされていません。",
         "archived": "{other} と同じ画像で、アーカイブされています。再度アップロードされていません。",

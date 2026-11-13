@@ -98,6 +98,14 @@
       }
     },
     "Form": {
+      "archivedMatches": {
+        "title": "{count, plural, one {# image was found in the archive} other {# images were found in the archive}}",
+        "description": "They were not uploaded again. Restore them to bring them back with their annotations.",
+        "more": "and {count} more",
+        "restore": "Restore",
+        "restored": "{count, plural, one {# image restored.} other {# images restored.}}",
+        "failed": "The images could not be restored. Try again."
+      },
       "errors": {
         "duplicate": "Same image as {other}, already in this project. It was not uploaded again.",
         "archived": "Same image as {other}, which is archived. It was not uploaded again.",

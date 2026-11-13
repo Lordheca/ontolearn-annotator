@@ -98,6 +98,14 @@
       }
     },
     "Form": {
+      "archivedMatches": {
+        "title": "{count, plural, one {# image a été trouvée dans l'archive} other {# images ont été trouvées dans l'archive}}",
+        "description": "Elles n'ont pas été envoyées à nouveau. Restaurez-les pour les retrouver avec leurs annotations.",
+        "more": "et {count} autres",
+        "restore": "Restaurer",
+        "restored": "{count, plural, one {# image restaurée.} other {# images restaurées.}}",
+        "failed": "Les images n'ont pas pu être restaurées. Réessayez."
+      },
       "errors": {
         "duplicate": "Même image que {other}, déjà dans ce projet. Elle n'a pas été envoyée à nouveau.",
         "archived": "Même image que {other}, qui est archivée. Elle n'a pas été envoyée à nouveau.",
