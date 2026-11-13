@@ -122,6 +122,7 @@ describe("POST /api/v1/projects/[projectId]/sources/[id]/files", () => {
         expect(await duplicate.json()).toEqual({
             code: "DUPLICATE",
             error: "Duplicate image",
+            archived: false,
             checksum: first.metadata.checksum,
             existing: { id: first.id, name: "a.jpg" },
         });

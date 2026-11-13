@@ -20,14 +20,19 @@ import {
 } from "@/app/_components/ui/table"
 import { useTranslations } from "next-intl"
 
+/** Extra values the cells can read with table.options.meta (e.g. the project id for row actions). */
+export type DataTableMeta = { projectId?: string }
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  meta?: DataTableMeta
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  meta,
 }: DataTableProps<TData, TValue>) {
   const t = useTranslations("Data.Table")
 
@@ -37,6 +42,7 @@ export function DataTable<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: 50 } },
+    meta,
   })
   const { pageIndex, pageSize } = table.getState().pagination
 

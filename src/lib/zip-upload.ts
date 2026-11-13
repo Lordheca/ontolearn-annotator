@@ -93,6 +93,7 @@ async function openSource(projectId: string, sourceId: string) {
 
 export type StartZipUploadInput = {
     projectId: string;
+    uploadedById: string;
     sourceTypeId: string;
     zipName: string;
     zipSize: number;
@@ -190,6 +191,7 @@ export async function startZipUpload(input: StartZipUploadInput): Promise<StartZ
             sourceTypeId: sourceType.id,
             projectId: input.projectId,
             status: "PROCESSING",
+            uploadedById: input.uploadedById,
             destination: "MANUAL",
             // The zip's own name: the zip is not stored, so there is no storage key.
             fields: { create: [{ fieldId: field.id, value: input.zipName }] },
@@ -216,12 +218,14 @@ export type ZipImageStatus =
     | "ALREADY_STORED"
     | "UNKNOWN_CODE" // stored, without expert category
     | "DUPLICATE"
+    | "ARCHIVED" // not stored: same bytes as an archived image, which can be restored
     | "DUPLICATE_IN_ZIP"
     | "UNREADABLE"
     | "REFUSED"; // problem.code says why: TOO_LARGE, UNSUPPORTED_TYPE or REFUSED
 
 export type ZipImageInput = { entry: string; file: File; expertCode: string | null };
-export type ZipImageResult = { entry: string; status: ZipImageStatus; problem?: SourceProblem };
+// archivedId: only with ARCHIVED, the archived image to offer to restore.
+export type ZipImageResult = { entry: string; status: ZipImageStatus; problem?: SourceProblem; archivedId?: string };
 
 async function storeOne(
     projectId: string,
@@ -253,6 +257,13 @@ async function storeOne(
                 entry,
                 status: "DUPLICATE",
                 problem: { code: "DUPLICATE", file: entry, other: result.existing.name, labelLost },
+            };
+        case "ARCHIVED":
+            return {
+                entry,
+                status: "ARCHIVED",
+                archivedId: result.existing.id,
+                problem: { code: "ARCHIVED", file: entry, other: result.existing.name, labelLost },
             };
         case "DUPLICATE_IN_ZIP":
             return {

@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
         sourceType: { findUnique: vi.fn() },
         project: { findFirst: vi.fn(), findUnique: vi.fn() },
         source: { create: vi.fn() },
+        dataFile: { findFirst: vi.fn() },
         $transaction: vi.fn(),
     },
 }));
@@ -71,6 +72,8 @@ beforeEach(() => {
     mocks.db.project.findFirst.mockResolvedValue(PROJECT);
     mocks.db.project.findUnique.mockResolvedValue(PROJECT);
     mocks.db.source.create.mockResolvedValue({ id: "source-1" });
+    // No image with the same bytes in the project, unless a test says otherwise.
+    mocks.db.dataFile.findFirst.mockResolvedValue(null);
     mocks.db.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
         fn({
             source: {
@@ -120,6 +123,40 @@ describe("upload permission (F1-12)", () => {
         const [, err] = await createImageBatch(batchForm());
 
         expect(err?.message).toBe(FORBIDDEN);
+        expect(mocks.putObject).not.toHaveBeenCalled();
+    });
+});
+
+describe("duplicates in direct uploads", () => {
+    beforeEach(() => {
+        mocks.checkPermission.mockResolvedValue(true);
+    });
+
+    it("createImageBatch skips an image already in the project and stores nothing", async () => {
+        mocks.db.dataFile.findFirst.mockResolvedValue({ id: "df-1", name: "old.jpg", archivedAt: null });
+
+        const [data, err] = await createImageBatch(batchForm());
+
+        expect(err).toBeNull();
+        expect(data).toEqual({
+            uploaded: 0,
+            failed: [{ name: "crystal.jpg", reason: uploadError("duplicate", { other: "old.jpg" }).message }],
+            archived: [],
+        });
+        expect(mocks.putObject).not.toHaveBeenCalled();
+    });
+
+    it("createImageBatch reports an image found only in the archive, so it can be restored", async () => {
+        mocks.db.dataFile.findFirst.mockResolvedValue({ id: "df-1", name: "old.jpg", archivedAt: new Date() });
+
+        const [data, err] = await createImageBatch(batchForm());
+
+        expect(err).toBeNull();
+        expect(data).toEqual({
+            uploaded: 0,
+            failed: [],
+            archived: [{ name: "crystal.jpg", dataFileId: "df-1", other: "old.jpg" }],
+        });
         expect(mocks.putObject).not.toHaveBeenCalled();
     });
 });

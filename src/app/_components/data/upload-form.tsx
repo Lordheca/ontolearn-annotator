@@ -7,6 +7,7 @@ import { Prisma, Project } from "@prisma/client";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { parseUploadError } from "@/lib/upload-errors";
+import { ArchivedMatchesNotice, type ArchivedMatch } from "./archived-matches-notice";
 import { redirect, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -77,6 +78,8 @@ export default function UploadForm({ project, sourceTypes }: Props) {
     const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
     const [classTypes, setClassTypes] = useState<ClassOption[]>([]);
     const [batchFailed, setBatchFailed] = useState<Array<{ name: string; reason: string }>>([]);
+        // Images not stored because the same image is in the archive (batch or zip upload).
+    const [archivedMatches, setArchivedMatches] = useState<ArchivedMatch[]>([]);
     const [zipFile, setZipFile] = useState<File | null>(null);
         // Result of the last finished zip upload, shown like a row of the Sources tab
     const [zipSummary, setZipSummary] = useState<{ name: string; startedAt: string; result: ZipFinishResult } | null>(null);
@@ -186,7 +189,11 @@ export default function UploadForm({ project, sourceTypes }: Props) {
             for (let i = 0; i < toSend.length; i += ZIP_GROUP_SIZE) {
                 const group = toSend.slice(i, i + ZIP_GROUP_SIZE);
                 try {
-                    await sendZipGroup(project.slug, start.sourceId, zip, group, start.expertCodeByName);
+                    const results = await sendZipGroup(project.slug, start.sourceId, zip, group, start.expertCodeByName);
+                    const found = results.flatMap((r) =>
+                        r.status === "ARCHIVED" && r.archivedId ? [{ name: r.entry, dataFileId: r.archivedId }] : []
+                    );
+                    if (found.length > 0) setArchivedMatches((previous) => [...previous, ...found]);
                 } catch (err) {
                     // 400 / 404 / 409: something is wrong with the whole upload, stop
                     if (err instanceof ZipUploadError && !err.retryable) throw err;
@@ -219,6 +226,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
     const uploadZip = async (file: File, sourceTypeId: string) => {
         if (isUploading || pendingResume) return;
         setBatchFailed([]);
+        setArchivedMatches([]);
         setZipSummary(null);
         setProgress({ done: 0, total: 0 }); // busy while the zip is opened and started
 
@@ -295,6 +303,8 @@ export default function UploadForm({ project, sourceTypes }: Props) {
             );
 
         setBatchFailed([]);
+        setArchivedMatches([]);
+        const archivedFound: ArchivedMatch[] = [];
         setProgress({ done: 0, total: items.length });
 
         for (let start = 0; start < items.length; start += BATCH_SEND_SIZE) {
@@ -315,6 +325,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                 } else {
                     uploaded += data.uploaded;
                     failed.push(...data.failed.map((f) => ({ ...f, reason: describeError(f.reason) })));
+                    archivedFound.push(...data.archived);
                 }
             } catch {
                 // network error, server stopped, etc.: this group failed, keep going
@@ -329,14 +340,22 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         if (uploaded > 0) {
             toast({ title: t('batchUploaded', { count: uploaded }) });
         }
+        setArchivedMatches(archivedFound);
         if (failed.length > 0) {
             setBatchFailed(failed);
             setBatchItems(items.filter((item) => failed.some((f) => f.name === item.file.name)));
             return;
         }
+        // Stay to offer the restore; otherwise go to Data as before.
+        if (archivedFound.length > 0) return;
         router.push(`/projects/${project.slug}/data`);
     };
-
+    // Single-image upload refused because the same image is archived: offer the restore.
+    const singleError = isError ? parseUploadError(error?.message) : null;
+    const singleArchived: ArchivedMatch | null =
+        singleError?.code === "archived" && typeof singleError.params.dataFileId === "string"
+            ? { name: String(singleError.params.other), dataFileId: singleError.params.dataFileId }
+            : null;
     return (
         <Form {...form}>
             <form className="space-y-8" onSubmit={onSubmit}>
@@ -362,6 +381,18 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                         </AlertDescription>
                     </Alert>
                 )}
+                {singleArchived && (
+                    <ArchivedMatchesNotice
+                        projectId={project.id}
+                        matches={[singleArchived]}
+                        onRestored={() => router.push(`/projects/${project.slug}/data`)}
+                    />
+                )}
+                <ArchivedMatchesNotice
+                    projectId={project.id}
+                    matches={archivedMatches}
+                    onRestored={() => setArchivedMatches([])}
+                />
                 {zipSummary && (
                     <Alert>
                         <CheckCircle2 className="h-4 w-4" />
@@ -428,6 +459,7 @@ export default function UploadForm({ project, sourceTypes }: Props) {
                                     setBatchItems([]);
                                     setZipFile(null);
                                     setBatchFailed([]);
+                                    setArchivedMatches([]);
                                     setZipSummary(null);
                                     cancelResume();
                                     fields.forEach((field) => {

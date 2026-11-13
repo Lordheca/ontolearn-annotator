@@ -14,9 +14,10 @@ export function errorResponse(status: number, code: string, error: string, extra
 }
 
 /** The project the user may upload to, or the Response to send. */
-export async function projectForUpload(slug: string): Promise<{ id: string } | Response> {
+export async function projectForUpload(slug: string): Promise<{ id: string; userId: string } | Response> {
     const session = await auth();
-    if (!session) return errorResponse(401, "UNAUTHORIZED", "Unauthorized");
+    if (!session?.user?.id) return errorResponse(401, "UNAUTHORIZED", "Unauthorized");
+    const userId = session.user.id;
 
     const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
     if (!project) return errorResponse(404, "PROJECT_NOT_FOUND", "Project not found");
@@ -29,7 +30,7 @@ export async function projectForUpload(slug: string): Promise<{ id: string } | R
         }
         throw error;
     }
-    return project;
+    return { id: project.id, userId };
 }
 
 /** ZipUploadError and LabelFileMismatchError as responses; anything else is rethrown (500). */

@@ -15,7 +15,9 @@ export type UploadErrorCode =
   | 'notImages'
   | 'noMultipleImages'
   | 'inactiveCategory'
-  | 'storeFailed';
+  | 'storeFailed'
+  | 'duplicate'
+  | 'archived';
 
 export type UploadErrorParams = Record<string, string | number>;
 

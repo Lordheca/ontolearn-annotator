@@ -13,6 +13,7 @@ import { uploadError } from "@/lib/upload-errors";
 import { checkPermission } from "@/lib/abac-client";
 import { createExpertAnnotation } from "@/lib/annotations";
 import { deleteStoredObjects, storePreview } from "@/lib/image-upload";
+import { checksumOf, findChecksumMatch } from "@/lib/store-source-image";
 
 export type FormState = {
     message: string;
@@ -26,6 +27,13 @@ function singleFileFieldId(sourceType: { fields: { id: string; type: string }[] 
     const [only, ...rest] = sourceType.fields;
     return only && rest.length === 0 && only.type === "FILE" ? only.id : null;
 }
+type ExistingImage = { id: string; name: string };
+type StoreImageSourceResult =
+    | { status: "STORED"; sourceId: string; dataFileId: string }
+    /** Same bytes as a visible image of the project: nothing stored. */
+    | { status: "DUPLICATE"; existing: ExistingImage }
+    /** Same bytes as an archived image only: nothing stored, the archived one can be restored. */
+    | { status: "ARCHIVED"; existing: ExistingImage };
 
 async function storeImageSource(
     prisma: PrismaClient,
@@ -33,8 +41,9 @@ async function storeImageSource(
     sourceTypeId: string,
     fieldId: string,
     file: File,
+    uploadedById: string,
     opts?: { expertClassTypeId?: string; expertCode?: string | null }
-): Promise<{ sourceId: string; dataFileId: string }> {
+): Promise<StoreImageSourceResult> {
     const extension = extensionOf(file.name);
     const storageKey = `uploads/manual/${uuidv4()}.${extension}`;
     const type = extension === "dzi" ? "DEEP_ZOOM_IMAGE" : "IMAGE";
@@ -44,6 +53,15 @@ async function storeImageSource(
         : undefined;
 
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Same identity check as zip uploads, before anything is stored.
+    const checksum = checksumOf(buffer);
+    const match = await findChecksumMatch(project.id, checksum);
+    if (match) {
+        const existing = { id: match.id, name: match.name };
+        return match.archivedAt ? { status: "ARCHIVED", existing } : { status: "DUPLICATE", existing };
+    }
+
     await putObject(storageKey, buffer, file.type || "application/octet-stream", metadata);
     // A deep-zoom descriptor is not a picture: no preview.
     const previewKey = type === "IMAGE" ? await storePreview(storageKey, buffer) : null;
@@ -57,6 +75,7 @@ async function storeImageSource(
                     sourceTypeId,
                     projectId: project.id,
                     status: "COMPLETED",
+                    uploadedById,
                     destination: "MANUAL",
                     fields: { create: [{ fieldId, value: storageKey }] },
                     dataFiles: {
@@ -66,6 +85,7 @@ async function storeImageSource(
                             previewPath: previewKey,
                             type,
                             destination: "MANUAL",
+                            metadata: { checksum },
                         }],
                     },
                 },
@@ -76,7 +96,7 @@ async function storeImageSource(
             if (opts?.expertClassTypeId) {
                 await createExpertAnnotation(tx, dataFileId, opts.expertClassTypeId);
             }
-            return { sourceId: source.id, dataFileId };
+            return { status: "STORED" as const, sourceId: source.id, dataFileId };
         });
     } catch (error) {
         await deleteStoredObjects([storageKey, previewKey]);
@@ -161,8 +181,14 @@ export const createData = authedProcedure
         if (singleFieldId) {
             const files = filesOf(singleFieldId);
             if (files.length === 1 && isImageFileName(files[0].name)) {
-                await storeImageSource(prisma, project, sourceTypeId, singleFieldId, files[0]);
-                revalidatePath(`/projects/${project.slug}/data`);
+                const result = await storeImageSource(prisma, project, sourceTypeId, singleFieldId, files[0], user.id);
+                if (result.status !== "STORED") {
+                    throw uploadError(result.status === "ARCHIVED" ? "archived" : "duplicate", {
+                        other: result.existing.name,
+                        dataFileId: result.existing.id,
+                    });
+                }
+                revalidatePath(`/projects/${project.slug}/data`);                revalidatePath(`/projects/${project.slug}/data`);
                 redirect(`/projects/${project.slug}/data`);
             }
         }
@@ -238,6 +264,7 @@ export const createData = authedProcedure
                     projectId: project.id,
                     status,
                     destination,
+                    uploadedById: user.id,
                     fields: {
                         create: fields,
                     },
@@ -283,7 +310,7 @@ export const createData = authedProcedure
             type: "formData"
         })
         .handler(async ({ input, ctx }) => {
-            const { prisma } = ctx;
+            const { user, prisma } = ctx;
 
             const rawFiles = Array.isArray(input.files) ? input.files : [input.files];
             const rawClassIds = input.expertClassTypeIds === undefined
@@ -348,14 +375,22 @@ export const createData = authedProcedure
 
             let uploaded = 0;
             const failed: Array<{ name: string; reason: string }>  = [];
+            // Images found in the archive: not stored, offered for restore by the form.
+            const archived: Array<{ name: string; dataFileId: string; other: string }> = [];
 
             for (const { file, expertClassTypeId } of items) {
                 try {
-                    await storeImageSource(prisma, project, sourceType.id, fieldId, file, {
+                    const result = await storeImageSource(prisma, project, sourceType.id, fieldId, file, user.id, {
                         expertClassTypeId,
                         expertCode: expertClassTypeId ? codeByClassId.get(expertClassTypeId) ?? null : null,
                     });
-                    uploaded++;
+                    if (result.status === "STORED") {
+                        uploaded++;
+                    } else if (result.status === "ARCHIVED") {
+                        archived.push({ name: file.name, dataFileId: result.existing.id, other: result.existing.name });
+                    } else {
+                        failed.push({ name: file.name, reason: uploadError("duplicate", { other: result.existing.name }).message });
+                    }
                 } catch (error) {
                     console.error(`Batch upload: ${file.name} could not be stored:`, error);
                     failed.push({ name: file.name, reason: uploadError("storeFailed").message });
@@ -366,6 +401,6 @@ export const createData = authedProcedure
                 revalidatePath(`/projects/${project.slug}/data`);
             }
 
-            return { uploaded, failed };
+            return { uploaded, failed, archived };
         })
     

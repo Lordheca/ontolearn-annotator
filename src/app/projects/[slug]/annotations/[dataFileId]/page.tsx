@@ -13,12 +13,14 @@ import { fetchLegendClasses } from "@/lib/class-legend";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BackButton } from "@/app/_components/common/back-button";
-
+import { ArchiveImageButton } from "@/app/_components/annotations/archive-image-button";
+import { checkPermission } from "@/lib/abac-client";
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
     where: {
       id: dataFileId,
       source: { projectId },
+      archivedAt: null,
     },
   });
 }
@@ -111,6 +113,9 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   if (!dataFile || !dataFile.filePath) {
     return notFound();
   }
+  
+  // Any member may archive (data:archive); checked again by the action.
+  const canArchive = await checkPermission(project.id, "data:archive");
 
   const categories = summarizeCategories(await fetchSuggestions(project.id, dataFileId));
   const legendClasses = await fetchLegendClasses(project.id);
@@ -144,6 +149,16 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
           <h1 className="text-2xl font-bold">{tPage("title")}</h1>
           <p className="text-gray-600">{dataFile.name}</p>
         </div>
+        {canArchive && (
+          <div className="ml-auto">
+            <ArchiveImageButton
+              projectId={project.id}
+              projectSlug={slug}
+              dataFileId={dataFile.id}
+              name={dataFile.name}
+            />
+          </div>
+        )}
       </div>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <div className="lg:w-72 lg:shrink-0">

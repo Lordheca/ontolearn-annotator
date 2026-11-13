@@ -55,6 +55,8 @@ export type StoreSourceImageResult =
     | { status: "UNREADABLE"; detail: string }
     /** Same bytes as an image of another Source of the project. */
     | { status: "DUPLICATE"; checksum: string; existing: Existing }
+    /** Same bytes as an archived image of the project, with no visible copy: it can be restored. */
+    | { status: "ARCHIVED"; checksum: string; existing: Existing }
     /** Only with zipEntry: this entry of this Source is already stored (resume). */
     | { status: "ALREADY_STORED"; checksum: string; existing: Existing }
     /** Only with zipEntry: same bytes as another entry of the same zip, already stored. */
@@ -66,6 +68,28 @@ function zipEntryOf(metadata: unknown): string | null {
         return typeof value === "string" ? value : null;
     }
     return null;
+}
+
+/** MD5 of the bytes: the identity used for duplicate checks, as upload.py has always used. */
+export function checksumOf(buffer: Buffer): string {
+    return createHash("md5").update(buffer).digest("hex");
+}
+
+/**
+ * The project's image with these bytes, if any. A visible copy comes first (MySQL sorts
+ * NULL first): the match is archived only when every copy is archived, so restoring it
+ * never shows the same image twice.
+ */
+export function findChecksumMatch(projectId: string, checksum: string) {
+    return prisma.dataFile.findFirst({
+        where: {
+            source: { projectId },
+            // MySQL JSON path syntax ("$.checksum"), not the Postgres array form.
+            metadata: { path: "$.checksum", equals: checksum },
+        },
+        select: { id: true, name: true, sourceId: true, metadata: true, archivedAt: true },
+        orderBy: { archivedAt: "asc" },
+    });
 }
 
 export async function storeSourceImage(input: StoreSourceImageInput): Promise<StoreSourceImageResult> {
@@ -106,16 +130,8 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
 
     // Checksum computed here, not trusted from the caller. MD5 matches what upload.py
     // has always used for dedupe; it is an identity check, not a security control.
-    const checksum = createHash("md5").update(buffer).digest("hex");
-
-    // MySQL JSON path syntax ("$.checksum"), not the Postgres array form.
-    const duplicate = await prisma.dataFile.findFirst({
-        where: {
-            source: { projectId },
-            metadata: { path: "$.checksum", equals: checksum },
-        },
-        select: { id: true, name: true, sourceId: true, metadata: true },
-    });
+    const checksum = checksumOf(buffer);
+    const duplicate = await findChecksumMatch(projectId, checksum);
     if (duplicate) {
         const existing = { id: duplicate.id, name: duplicate.name };
         if (zipEntry !== undefined && duplicate.sourceId === source.id) {
@@ -123,6 +139,7 @@ export async function storeSourceImage(input: StoreSourceImageInput): Promise<St
             if (existingEntry === zipEntry) return { status: "ALREADY_STORED", checksum, existing };
             return { status: "DUPLICATE_IN_ZIP", checksum, existing: { ...existing, zipEntry: existingEntry } };
         }
+        if (duplicate.archivedAt) return { status: "ARCHIVED", checksum, existing };
         return { status: "DUPLICATE", checksum, existing };
     }
 

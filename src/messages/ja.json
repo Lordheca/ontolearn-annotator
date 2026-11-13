@@ -68,9 +68,51 @@
     }
   },
   "Data": {
+    "Actions": {
+      "archiveImage": "画像をアーカイブ",
+      "archiveConfirmTitle": "{name} をアーカイブしますか？",
+      "archiveConfirmHelp": "画像はアノテーター画面を含むすべてのページで非表示になります。保存済みのアノテーションは保持され、管理者は設定から復元できます。この画像で保存していない作業は失われます。",
+      "open": "アーカイブまたは削除",
+      "title": "{name} をアーカイブまたは削除しますか？",
+      "archiveHelp": "アーカイブすると、画像はすべてのページで非表示になります。管理者は設定から復元できます。",
+      "deleteHelp": "完全に削除すると、画像とそれに関連するすべてのデータが削除されます。この操作は元に戻せません。",
+      "annotationsLost": "{count, plural, other {人が作成したアノテーション # 件が失われます。}}",
+      "loading": "確認しています…",
+      "cancel": "キャンセル",
+      "archive": "アーカイブ",
+      "delete": "完全に削除",
+      "confirmDelete": "もう一度クリックすると完全に削除されます",
+      "archived": "{name} をアーカイブしました。",
+      "deleted": "{name} を削除しました。",
+      "blocked": {
+        "NOT_UPLOADER": "この画像を削除できるのは、管理者またはアップロードした人だけです。アーカイブすることはできます。",
+        "ANNOTATED_BY_OTHERS": "他の人がこの画像にアノテーションを付けています。アーカイブするか、管理者に削除を依頼してください。",
+        "FORBIDDEN": "画像を削除する権限がありません。"
+      },
+      "errors": {
+        "NOT_FOUND": "この画像はもう存在しません。",
+        "ALREADY_ARCHIVED": "この画像はすでにアーカイブされています。",
+        "NOT_ARCHIVED": "この画像はアーカイブされていません。",
+        "HAS_QUESTIONS": "この画像は質問で使用されているため削除できません。アーカイブすることはできます。",
+        "NOT_UPLOADER": "この画像を削除できるのは、管理者またはアップロードした人だけです。",
+        "ANNOTATED_BY_OTHERS": "他の人がこの画像にアノテーションを付けているため、管理者だけが削除できます。",
+        "FORBIDDEN": "この操作を行う権限がありません。",
+        "UNKNOWN": "エラーが発生しました。もう一度お試しください。"
+      }
+    },
     "Form": {
       "errorOccurred": "エラーが発生しました",
+      "archivedMatches": {
+        "title": "{count, plural, other {# 件の画像がアーカイブ内で見つかりました}}",
+        "description": "これらは再度アップロードされていません。復元すると、アノテーションとともに戻ります。",
+        "more": "ほか {count} 件",
+        "restore": "復元",
+        "restored": "{count, plural, other {# 件の画像を復元しました。}}",
+        "failed": "画像を復元できませんでした。もう一度お試しください。"
+      },
       "errors": {
+        "duplicate": "{other} と同じ画像で、すでにこのプロジェクトにあります。再度アップロードされていません。",
+        "archived": "{other} と同じ画像で、アーカイブされています。再度アップロードされていません。",
         "storeFailed": "保存できませんでした。もう一度お試しください。",
         "sourceTypeNotFound": "ソースタイプが見つかりません。",
         "fieldRequired": "「{field}」は必須です。",
@@ -266,6 +308,21 @@
       "title": "プロジェクト設定",
       "users": "ユーザー",
       "annotations": "注釈",
+      "archive": "アーカイブ済みの画像",
+      "ArchivePage": {
+        "title": "アーカイブ済みの画像",
+        "description": "プロジェクトメンバーがアーカイブした画像です。プロジェクト内の他の場所では表示されません。復元すると、すべてのアノテーションとともに画像が戻ります。",
+        "empty": "アーカイブ済みの画像はありません。",
+        "archivedBy": "{date} に {who} がアーカイブ",
+        "uploadedBy": "アップロード: {who}",
+        "unknownUser": "不明",
+        "annotations": "{count, plural, =0 {描画されたアノテーションなし} other {描画されたアノテーション # 件}}",
+        "restore": "復元",
+        "delete": "完全に削除",
+        "confirmDelete": "もう一度クリックすると完全に削除されます",
+        "restored": "{name} を復元しました。",
+        "deleted": "{name} を削除しました。"
+      },
       "classTypes": "クラスタイプ",
       "noAccess": "次の設定にアクセスする権限がありません: {settings}."
     },
@@ -409,6 +466,7 @@
         "UNREADABLE": "開けなかった画像",
         "DUPLICATE_IN_ZIP": "zip内で重複している画像",
         "DUPLICATE": "このプロジェクトにすでにある画像",
+        "ARCHIVED": "アーカイブ内で見つかった画像",
         "TOO_LARGE": "サイズが大きすぎる画像",
         "UNSUPPORTED_TYPE": "受け付けられない種類のファイル",
         "REFUSED": "受け付けられなかったファイル",
@@ -426,6 +484,7 @@
         "NOT_IMAGE": "このファイルは画像ではありません。スキップされました。",
         "UNREADABLE": "この画像を開けませんでした。保存されていません。",
         "DUPLICATE_IN_ZIP": "このzip内の{other}と同じ画像です。1回だけ保存されました。",
+        "ARCHIVED": "{other} と同じ画像で、アーカイブされています。再度保存されていません。管理者が設定から復元できます。",
         "DUPLICATE": "このプロジェクトにすでにある{other}と同じ画像です。再度保存はされていません。",
         "TOO_LARGE": "この画像はサイズが大きすぎます（上限20 MB）。保存されていません。",
         "UNSUPPORTED_TYPE": "この種類のファイルは受け付けられません。保存されていません。",

@@ -36,7 +36,8 @@ export async function GET(request: Request, { params }: Props) {
     }
 
     const dataFiles = await prisma.dataFile.findMany({
-        where: whereWithoutPrediction(params.projectId, query.modelVersion),
+        // Archived images are not classified; a restored one is picked up again.
+        where: { ...whereWithoutPrediction(params.projectId, query.modelVersion), archivedAt: null },
         // id breaks ties: images of one zip can share the same createdAt.
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         take: query.limit,

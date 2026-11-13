@@ -23,7 +23,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
 
     const [files, classTypes] = await Promise.all([
         prisma.dataFile.findMany({
-            where: { source: { projectId } },
+            where: { source: { projectId }, archivedAt: null },
             select: {
                 annotations: {
                     where: { author: { in: ["EXPERT", "ML"] } },
@@ -118,7 +118,8 @@ export async function fetchHeaderStatistics(projectId: string): Promise<HeaderSt
         where: {
             source: {
                 projectId: projectId
-            }
+            },
+            archivedAt: null,
         }
     });
 
@@ -130,6 +131,7 @@ export async function fetchHeaderStatistics(projectId: string): Promise<HeaderSt
             source: {
                 projectId: projectId
             },
+            archivedAt: null,
             annotations: {
                 some: { author: "USER"}
             }

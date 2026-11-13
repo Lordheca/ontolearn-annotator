@@ -20,6 +20,7 @@ async function fetchDataFiles(projectId: string) {
         projectId,
       },
       type: { in: ["IMAGE", "DEEP_ZOOM_IMAGE"] },
+      archivedAt: null,
     },
     select: {
       id: true,

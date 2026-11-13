@@ -65,6 +65,7 @@ export async function POST(request: Request, { params }: { params: { slug: strin
     try {
         const result = await startZipUpload({
             projectId: project.id,
+            uploadedById: project.userId,
             ...parsed.data,
             labelFile: rawLabel
                 ? { name: labelName!, bytes: new Uint8Array(await rawLabel.arrayBuffer()) }

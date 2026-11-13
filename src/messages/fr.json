@@ -68,8 +68,50 @@
     }
   },
   "Data": {
-    "Form": {
+    "Actions": {
+      "archiveImage": "Archiver l'image",
+      "archiveConfirmTitle": "Archiver {name} ?",
+      "archiveConfirmHelp": "L'image sera masquée sur toutes les pages, y compris l'annotateur. Ses annotations enregistrées sont conservées, et un administrateur peut la restaurer depuis les paramètres. Le travail non enregistré sur cette image sera perdu.",
+      "open": "Archiver ou supprimer",
+      "title": "Archiver ou supprimer {name} ?",
+      "archiveHelp": "Archiver masque l'image sur toutes les pages. Un administrateur peut la restaurer depuis les paramètres.",
+      "deleteHelp": "Supprimer définitivement efface l'image et tout ce qui s'y rattache. Cette action est irréversible.",
+      "annotationsLost": "{count, plural, one {# annotation faite par une personne sera perdue.} other {# annotations faites par des personnes seront perdues.}}",
+      "loading": "Vérification en cours…",
+      "cancel": "Annuler",
+      "archive": "Archiver",
+      "delete": "Supprimer définitivement",
+      "confirmDelete": "Cliquez à nouveau pour supprimer définitivement",
+      "archived": "{name} a été archivée.",
+      "deleted": "{name} a été supprimée.",
+      "blocked": {
+        "NOT_UPLOADER": "Seuls un administrateur ou la personne qui a téléversé cette image peuvent la supprimer. Vous pouvez l'archiver.",
+        "ANNOTATED_BY_OTHERS": "D'autres personnes ont annoté cette image. Vous pouvez l'archiver, ou demander à un administrateur de la supprimer.",
+        "FORBIDDEN": "Vous n'avez pas la permission de supprimer des images."
+      },
       "errors": {
+        "NOT_FOUND": "Cette image n'existe plus.",
+        "ALREADY_ARCHIVED": "Cette image est déjà archivée.",
+        "NOT_ARCHIVED": "Cette image n'est pas archivée.",
+        "HAS_QUESTIONS": "Cette image est utilisée par une question et ne peut pas être supprimée. Vous pouvez l'archiver.",
+        "NOT_UPLOADER": "Seuls un administrateur ou la personne qui a téléversé cette image peuvent la supprimer.",
+        "ANNOTATED_BY_OTHERS": "D'autres personnes ont annoté cette image : seul un administrateur peut la supprimer.",
+        "FORBIDDEN": "Vous n'avez pas la permission de faire cela.",
+        "UNKNOWN": "Une erreur s'est produite. Réessayez."
+      }
+    },
+    "Form": {
+      "archivedMatches": {
+        "title": "{count, plural, one {# image a été trouvée dans l'archive} other {# images ont été trouvées dans l'archive}}",
+        "description": "Elles n'ont pas été envoyées à nouveau. Restaurez-les pour les retrouver avec leurs annotations.",
+        "more": "et {count} autres",
+        "restore": "Restaurer",
+        "restored": "{count, plural, one {# image restaurée.} other {# images restaurées.}}",
+        "failed": "Les images n'ont pas pu être restaurées. Réessayez."
+      },
+      "errors": {
+        "duplicate": "Même image que {other}, déjà dans ce projet. Elle n'a pas été envoyée à nouveau.",
+        "archived": "Même image que {other}, qui est archivée. Elle n'a pas été envoyée à nouveau.",
         "storeFailed": "Impossible d'enregistrer. Réessayez.",
         "sourceTypeNotFound": "Type de source introuvable.",
         "fieldRequired": "Le champ {field} est obligatoire.",
@@ -292,6 +334,21 @@
       "useHeadwork": "Utiliser Headwork",
       "users": "Utilisateurs",
       "annotations": "Annotations",
+      "archive": "Images archivées",
+      "ArchivePage": {
+        "title": "Images archivées",
+        "description": "Images archivées par les membres du projet. Elles sont masquées partout ailleurs dans le projet. Restaurer ramène une image avec toutes ses annotations.",
+        "empty": "Aucune image archivée.",
+        "archivedBy": "Archivée le {date} par {who}",
+        "uploadedBy": "Téléversée par {who}",
+        "unknownUser": "inconnu",
+        "annotations": "{count, plural, =0 {aucune annotation dessinée} one {# annotation dessinée} other {# annotations dessinées}}",
+        "restore": "Restaurer",
+        "delete": "Supprimer définitivement",
+        "confirmDelete": "Cliquez à nouveau pour supprimer définitivement",
+        "restored": "{name} a été restaurée.",
+        "deleted": "{name} a été supprimée."
+      },
       "classTypes": "Types de classes",
       "noAccess": "Vous n'avez pas accès à ces paramètres : {settings}."
     },
@@ -436,6 +493,7 @@
         "UNREADABLE": "Images impossibles à ouvrir",
         "DUPLICATE_IN_ZIP": "Images répétées dans le zip",
         "DUPLICATE": "Images déjà présentes dans ce projet",
+        "ARCHIVED": "Images trouvées dans l'archive",
         "TOO_LARGE": "Images trop volumineuses",
         "UNSUPPORTED_TYPE": "Fichiers d'un type non accepté",
         "REFUSED": "Fichiers non acceptés",
@@ -453,6 +511,7 @@
         "NOT_IMAGE": "Ce fichier n'est pas une image. Il a été ignoré.",
         "UNREADABLE": "Cette image n'a pas pu être ouverte. Elle n'a pas été enregistrée.",
         "DUPLICATE_IN_ZIP": "Même image que {other}, plus haut dans ce zip. Elle n'a été enregistrée qu'une fois.",
+        "ARCHIVED": "Même image que {other}, qui est archivée. Elle n'a pas été enregistrée à nouveau ; un administrateur peut la restaurer depuis les paramètres.",
         "DUPLICATE": "Même image que {other}, déjà dans ce projet. Elle n'a pas été enregistrée de nouveau.",
         "TOO_LARGE": "Cette image est trop volumineuse (limite 20 Mo). Elle n'a pas été enregistrée.",
         "UNSUPPORTED_TYPE": "Ce type de fichier n'est pas accepté. Il n'a pas été enregistré.",

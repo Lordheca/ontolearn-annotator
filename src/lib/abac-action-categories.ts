@@ -18,6 +18,8 @@ export const ABAC_ACTIONS = {
     'settings:write',
     'data:write',
     'data:delete',
+    'data:archive',
+    'data:restore',
     'task:write',
     'source:write',
     'statistics:write',

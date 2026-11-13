@@ -30,11 +30,13 @@ export type ZipFileStatus =
     | "ALREADY_STORED"
     | "UNKNOWN_CODE"
     | "DUPLICATE"
+    | "ARCHIVED"
     | "DUPLICATE_IN_ZIP"
     | "UNREADABLE"
     | "REFUSED";
 
-export type ZipFileResult = { entry: string; status: ZipFileStatus; problem?: ZipProblem };
+// archivedId: only with ARCHIVED, the archived image to offer to restore.
+export type ZipFileResult = { entry: string; status: ZipFileStatus; problem?: ZipProblem; archivedId?: string };
 
 export type ZipFinishResult = { imagesStored: number; statusInfo: StatusInfo };
 

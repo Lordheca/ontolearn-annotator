@@ -78,6 +78,7 @@ const LABELS = encode(
 function start(overrides: Partial<StartZipUploadInput> = {}) {
     return startZipUpload({
         projectId: PROJECT,
+        uploadedById: "user-1",
         sourceTypeId: TYPE,
         zipName: "photos.zip",
         zipSize: 123456,

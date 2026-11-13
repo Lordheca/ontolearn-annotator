@@ -68,8 +68,50 @@
     }
   },
   "Data": {
-    "Form": {
+    "Actions": {
+      "archiveImage": "Archive image",
+      "archiveConfirmTitle": "Archive {name}?",
+      "archiveConfirmHelp": "The image will be hidden from every page, including the Annotator. Its saved annotations are kept, and an admin can restore it from Settings. Unsaved work on this image will be lost.",
+      "open": "Archive or delete",
+      "title": "Archive or delete {name}?",
+      "archiveHelp": "Archive hides the image from every page. An admin can restore it from Settings.",
+      "deleteHelp": "Delete permanently removes the image and everything attached to it. This cannot be undone.",
+      "annotationsLost": "{count, plural, one {# annotation drawn by a person will be lost.} other {# annotations drawn by people will be lost.}}",
+      "loading": "Checking what can be done…",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "delete": "Delete permanently",
+      "confirmDelete": "Click again to delete for good",
+      "archived": "{name} was archived.",
+      "deleted": "{name} was deleted.",
+      "blocked": {
+        "NOT_UPLOADER": "Only an admin or the person who uploaded this image can delete it. You can archive it.",
+        "ANNOTATED_BY_OTHERS": "Other people have annotated this image. You can archive it, or ask an admin to delete it.",
+        "FORBIDDEN": "You do not have permission to delete images."
+      },
       "errors": {
+        "NOT_FOUND": "This image no longer exists.",
+        "ALREADY_ARCHIVED": "This image is already archived.",
+        "NOT_ARCHIVED": "This image is not archived.",
+        "HAS_QUESTIONS": "This image is used by a question and cannot be deleted. You can archive it.",
+        "NOT_UPLOADER": "Only an admin or the person who uploaded this image can delete it.",
+        "ANNOTATED_BY_OTHERS": "Other people have annotated this image, so only an admin can delete it.",
+        "FORBIDDEN": "You do not have permission to do this.",
+        "UNKNOWN": "Something went wrong. Try again."
+      }
+    },
+    "Form": {
+      "archivedMatches": {
+        "title": "{count, plural, one {# image was found in the archive} other {# images were found in the archive}}",
+        "description": "They were not uploaded again. Restore them to bring them back with their annotations.",
+        "more": "and {count} more",
+        "restore": "Restore",
+        "restored": "{count, plural, one {# image restored.} other {# images restored.}}",
+        "failed": "The images could not be restored. Try again."
+      },
+      "errors": {
+        "duplicate": "Same image as {other}, already in this project. It was not uploaded again.",
+        "archived": "Same image as {other}, which is archived. It was not uploaded again.",
         "storeFailed": "Could not be stored. Try again.",
         "sourceTypeNotFound": "Source type not found.",
         "fieldRequired": "Field {field} is required.",
@@ -298,6 +340,21 @@
       "useHeadwork": "Use Headwork",
       "users": "Users",
       "annotations": "Annotations",
+      "archive": "Archived images",
+      "ArchivePage": {
+        "title": "Archived images",
+        "description": "Images archived by project members. They are hidden everywhere else in the project. Restore brings an image back with all its annotations.",
+        "empty": "No archived images.",
+        "archivedBy": "Archived {date} by {who}",
+        "uploadedBy": "Uploaded by {who}",
+        "unknownUser": "unknown",
+        "annotations": "{count, plural, =0 {no drawn annotations} one {# drawn annotation} other {# drawn annotations}}",
+        "restore": "Restore",
+        "delete": "Delete permanently",
+        "confirmDelete": "Click again to delete for good",
+        "restored": "{name} was restored.",
+        "deleted": "{name} was deleted."
+      },
       "classTypes": "Class Types",
       "noAccess": "You do not have access to these settings: {settings}."
     },
@@ -442,6 +499,7 @@
         "UNREADABLE": "Images that could not be opened",
         "DUPLICATE_IN_ZIP": "Images repeated in the zip",
         "DUPLICATE": "Images already in this project",
+        "ARCHIVED": "Images found in the archive",
         "TOO_LARGE": "Images that are too large",
         "UNSUPPORTED_TYPE": "Files of a type that is not accepted",
         "REFUSED": "Files that were not accepted",
@@ -459,6 +517,7 @@
         "NOT_IMAGE": "This file is not an image. It was skipped.",
         "UNREADABLE": "This image could not be opened. It was not stored.",
         "DUPLICATE_IN_ZIP": "Same image as {other}, earlier in this zip. It was stored only once.",
+        "ARCHIVED": "Same image as {other}, which is archived. It was not stored again; an admin can restore it from Settings.",
         "DUPLICATE": "Same image as {other}, already in this project. It was not stored again.",
         "TOO_LARGE": "This image is too large (limit 20 MB). It was not stored.",
         "UNSUPPORTED_TYPE": "This type of file is not accepted. It was not stored.",

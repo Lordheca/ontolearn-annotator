@@ -7,6 +7,8 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { classLabel, classLabelWithCode } from "@/lib/class-label";
+import type { DataTableMeta } from "./data-table";
+import { ImageActionsDialog } from "./image-actions-dialog";
 
 const empty = <span className="text-gray-400 dark:text-gray-500">-</span>;
 
@@ -83,18 +85,25 @@ export const columns: ColumnDef<RecentDataFile>[] = [
     {
         id: 'actions',
         header: 'actions',
-        cell: ({ row }) => {
+        cell: ({ row, table }) => {
+            const projectId = (table.options.meta as DataTableMeta | undefined)?.projectId;
             return (
-                <Button variant="ghost" size="icon" asChild>
-                    {/* 
-                        File Storage Remediation Plan, Step 3: served through the
-                        authenticated /api/files/[id] proxy (Step 2) instead of the
-                        raw public/storage filePath.
-                     */}
-                    <Link href={`/api/files/${row.original.id}`} target="_blank" rel="noopener noreferrer" locale={false} download>
-                        <Download className="h-4 w-4" />
-                    </Link>
-                </Button>
+                <div className="flex items-center">
+                    <Button variant="ghost" size="icon" asChild>
+                        {/*
+                            File Storage Remediation Plan, Step 3: served through the
+                            authenticated /api/files/[id] proxy (Step 2) instead of the
+                            raw public/storage filePath.
+                         */}
+                        <Link href={`/api/files/${row.original.id}`} target="_blank" rel="noopener noreferrer" locale={false} download>
+                            <Download className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                    {/* Only where the table knows its project (Data page, recent data). */}
+                    {projectId && (
+                        <ImageActionsDialog projectId={projectId} dataFileId={row.original.id} name={row.original.name} />
+                    )}
+                </div>
             )
         }
     }

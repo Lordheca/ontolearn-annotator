@@ -65,8 +65,10 @@ export async function POST(request: NextRequest) {
         }
 
         // Scoped through Source so a data file from another project cannot be targeted.
+        // An archived image cannot be annotated: someone may have archived it while
+        // another person had it open.
         const dataFile = await prisma.dataFile.findFirst({
-            where: { id: dataFileId, source: { projectId } },
+            where: { id: dataFileId, source: { projectId }, archivedAt: null },
         });
         if (!dataFile) {
             return NextResponse.json(
