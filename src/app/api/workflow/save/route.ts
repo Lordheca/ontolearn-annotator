@@ -64,6 +64,13 @@ export async function POST(request: NextRequest) {
             throw error;
         }
 
+        // Only the experts of the project (role USER) vote on quality (F1-09): an
+        // ADMIN who annotates casts no vote.
+        const member = await prisma.projectMember.findFirst({
+            where: { projectId, userId: authenticatedUserId },
+            select: { role: true },
+        });
+
         // Scoped through Source so a data file from another project cannot be targeted.
         // An archived image cannot be annotated: someone may have archived it while
         // another person had it open.
@@ -94,6 +101,7 @@ export async function POST(request: NextRequest) {
                     events: annotations,
                     baseUpdatedAt: baseUpdatedAt ? new Date(baseUpdatedAt) : null,
                     classTypeIdByName,
+                    saverVotes: member?.role === 'USER',
                 }),
             // One create per region, class and annotation: more than the 5 s default
             // can be needed for a crowded image.
@@ -107,6 +115,7 @@ export async function POST(request: NextRequest) {
             annotationsCreated: result.created.length,
             replaced: result.replaced,
             revision: result.revision,
+            votes: result.votes,
             sessionUpdatedAt: result.sessionUpdatedAt.toISOString(),
             completedAt,
             details: result.created,

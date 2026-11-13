@@ -19,9 +19,10 @@ import { extractClassesFromPayload, groupAnnotationsByContext } from "@/lib/work
 import {
   buildSnapshot,
   loadUserAnnotationRows,
+  snapshotUserAnnotations,
   type UserAnnotationRow,
 } from "@/lib/annotation-snapshot";
-
+import { syncVotesOnSave } from "./quality-vote-store";
 
 /** Version of the stored trace's shape. Bump it if the shape changes. */
 export const TRACE_FORMAT = 1;
@@ -85,6 +86,8 @@ export interface SaveResult {
   sessionUpdatedAt: Date;
   /** Number of the revision that now holds the replaced version; null on a first save. */
   revision: number | null;
+  /** Quality votes reset and cast by this save (F1-09). */
+  votes: { reset: number; cast: number };
 }
 
 /** The session as it was before this save: the version about to be replaced. */
@@ -116,14 +119,27 @@ export async function saveAnnotatorWork(
     events: WorkflowEvent[];
     baseUpdatedAt: Date | null;
     classTypeIdByName: Map<string, string>;
+    /** True when the person saving is a USER of the project: their quality is their vote. */
+    saverVotes?: boolean;
   }
 ): Promise<SaveResult> {
   const { updatedAt: sessionUpdatedAt, previous } = await writeSession(tx, input);
+  // The version about to be replaced, to decide which quality votes survive (F1-09).
+  const before = await snapshotUserAnnotations(tx, input.dataFileId);
   // After the conflict check, before anything is deleted: a 409 leaves no revision.
   const revision = await recordRevision(tx, input.dataFileId, previous);
   const replaced = await deleteUserAnnotations(tx, input.dataFileId);
   const created = await createUserAnnotations(tx, input);
-  return { replaced, created, sessionUpdatedAt, revision };
+  const after = await snapshotUserAnnotations(tx, input.dataFileId);
+  const votes = await syncVotesOnSave(tx, {
+    dataFileId: input.dataFileId,
+    userId: input.userId,
+    saverVotes: input.saverVotes ?? false,
+    before,
+    after,
+    revision,
+  });
+  return { replaced, created, sessionUpdatedAt, revision, votes };
 }
 
 /**
@@ -142,7 +158,7 @@ export async function writeSession(
   }
 ): Promise<WrittenSession> {
   const data = {
-    workflowId: input.workflow.id,  
+    workflowId: input.workflow.id,
     workflowVersion: input.workflow.version,
     trace: { format: TRACE_FORMAT, events: input.events } as Prisma.InputJsonObject,
     userId: input.userId,

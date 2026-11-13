@@ -62,3 +62,36 @@ export function votesToReset(before: AnnotationSnapshot, after: AnnotationSnapsh
     }
     return reset;
 }
+
+/**
+ * The votes a save casts for the person saving ("the annotator's quality is their
+ * vote"): one per crystal of `after` that has a key and a quality, when the crystal is
+ * new or redrawn, its class changed (its votes were just reset), or its quality changed.
+ * An untouched crystal casts nothing, so saving an image never overwrites a vote the
+ * person gave from the quality panel.
+ */
+export function votesToCast(
+    before: AnnotationSnapshot,
+    after: AnnotationSnapshot
+): Array<{ crystalKey: string; value: QualityValue }> {
+    const previous = new Map<string, { mainClass: string | null; quality: string | null }>();
+    for (const { crystal } of groupCrystals(before)) {
+        if (crystal.crystalKey !== null) {
+            previous.set(crystal.crystalKey, {
+                mainClass: mainClassOf(crystal),
+                quality: crystal.quality ?? null,
+            });
+        }
+    }
+
+    const cast: Array<{ crystalKey: string; value: QualityValue }> = [];
+    for (const { crystal } of groupCrystals(after)) {
+        const { crystalKey, quality } = crystal;
+        if (crystalKey === null || !isQualityValue(quality)) continue;
+        const was = previous.get(crystalKey);
+        const untouched =
+            was !== undefined && was.mainClass === mainClassOf(crystal) && was.quality === quality;
+        if (!untouched) cast.push({ crystalKey, value: quality });
+    }
+    return cast;
+}

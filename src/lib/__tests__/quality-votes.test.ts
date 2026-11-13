@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AnnotationSnapshot, SnapshotCrystal } from '../annotation-snapshot';
-import { isQualityValue, tally, votesToReset } from '../quality-votes';
+import { isQualityValue, tally, votesToCast, votesToReset } from '../quality-votes';
 
 type Cls = { code: string | null; name: string };
 
@@ -144,5 +144,45 @@ describe('votesToReset', () => {
         const before = snap(c('x', box(0), [hex]), c('b', box(20), [hex]));
         const after = snap(c('b', box(20), [hex]));
         expect(votesToReset(before, after)).toEqual(['x']);
+    });
+});
+
+describe('votesToCast', () => {
+    it('casts the quality of every new crystal that has one', () => {
+        const after = snap(
+            c('a', box(0), [hex], { quality: 'high' }),
+            c('b', box(20), [si]),
+            sub('b-1', 1, 'b', [den])
+        );
+        expect(votesToCast(snap(), after)).toEqual([{ crystalKey: 'a', value: 'high' }]);
+    });
+
+    it('casts nothing for an untouched crystal', () => {
+        const s = snap(c('a', box(0), [hex], { quality: 'high' }));
+        expect(votesToCast(s, s)).toEqual([]);
+    });
+
+    it('casts when the quality changes', () => {
+        const before = snap(c('a', box(0), [hex], { quality: 'high' }), c('b', box(20), [hex], { quality: 'low' }));
+        const after = snap(c('a', box(0), [hex], { quality: 'high' }), c('b', box(20), [hex], { quality: 'medium' }));
+        expect(votesToCast(before, after)).toEqual([{ crystalKey: 'b', value: 'medium' }]);
+    });
+
+    it('casts again when the class changes (the old votes are reset) or the crystal is redrawn', () => {
+        const before = snap(c('a', box(0), [hex], { quality: 'high' }), c('b', box(20), [hex], { quality: 'low' }));
+        const after = snap(c('a', box(0), [other], { quality: 'high' }), c('b2', box(20), [hex], { quality: 'low' }));
+        expect(votesToCast(before, after)).toEqual([
+            { crystalKey: 'a', value: 'high' },
+            { crystalKey: 'b2', value: 'low' },
+        ]);
+    });
+
+    it('casts nothing without a key, without a quality, or for a value that is not a quality', () => {
+        const after = snap(
+            c(null, box(0), [hex], { quality: 'high' }),
+            c('b', box(20), [si]),
+            c('c', box(40), [hex], { quality: 'excellent' })
+        );
+        expect(votesToCast(snap(), after)).toEqual([]);
     });
 });

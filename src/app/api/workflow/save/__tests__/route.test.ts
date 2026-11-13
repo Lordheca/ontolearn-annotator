@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { Prisma } from '@prisma/client';
+import { fakeQualityVoteModel, type VoteRow } from '@/lib/__tests__/helpers/fake-quality-votes';
 
 // ---------------------------------------------------------------------------
 // In-memory stand-in for the Prisma calls the route makes. $transaction restores a
@@ -17,6 +18,8 @@ interface State {
     areas: Row[];
     sessions: Row[];
     revisions: Row[];
+    members: Row[];
+    votes: Row[];
 }
 
 function createFakeDb(seed: State) {
@@ -28,6 +31,15 @@ function createFakeDb(seed: State) {
     const hooks = { failOnAnnotationCreate: false };
 
     const client = {
+        projectMember: {
+            findFirst: async ({ where }: any) => {
+                const row = state.members.find(
+                    (m) => m.projectId === where.projectId && m.userId === where.userId
+                );
+                return row ? { role: row.role } : null;
+            },
+        },
+        qualityVote: fakeQualityVoteModel(() => state.votes as VoteRow[]),
         dataFile: {
             findFirst: async ({ where }: any) =>
                 state.dataFiles.find(
@@ -251,6 +263,12 @@ function seed(): State {
         areas: [],
         sessions: [],
         revisions: [],
+        members: [
+            { projectId: PROJECT, userId: 'user-1', role: 'USER' },
+            { projectId: PROJECT, userId: 'user-2', role: 'USER' },
+            { projectId: PROJECT, userId: 'admin-1', role: 'ADMIN' },
+        ],
+        votes: [],
     };
 }
 
@@ -600,5 +618,63 @@ describe('POST /api/workflow/save — revisions and crystal keys (F1-07)', () =>
         const [row] = userAnnotations();
         expect(row.areaOfInterestId).toBeNull();
         expect(row.crystalKey).toBeNull();
+    });
+});
+
+describe('POST /api/workflow/save — quality votes (F1-09)', () => {
+    const votes = () => holder.db.state.votes as Row[];
+    const activeVotes = () =>
+        votes().filter((v) => v.active === true).map((v) => `${v.userId} ${v.value}`);
+    const loginAs = (userId: string) => authMock.mockResolvedValue({ user: { id: userId } });
+
+    it('first save by a USER: one vote, on the regular crystal', async () => {
+        const events = twoCrystals();
+        const body = await (await save({ annotations: events })).json();
+
+        expect(body.votes).toEqual({ reset: 0, cast: 1 });
+        expect(votes()).toHaveLength(1);
+        expect(votes()[0]).toMatchObject({
+            dataFileId: IMAGE,
+            crystalKey: areaIds(events)[0],
+            userId: 'user-1',
+            value: 'high',
+            active: true,
+        });
+    });
+
+    it('a save by an ADMIN casts no vote', async () => {
+        loginAs('admin-1');
+        const res = await save({ userId: 'admin-1' });
+        expect(res.status).toBe(200);
+        expect(votes()).toEqual([]);
+    });
+
+    it('edit: a quality change keeps the votes, a class change resets them', async () => {
+        const events = twoCrystals();
+        const first = await (await save({ annotations: events })).json();
+
+        // user-2 changes the first crystal's quality only: same area event, same class.
+        loginAs('user-2');
+        const lowQuality = [...events];
+        lowQuality[2] = ev('quality_assessment', 'choice', { crystal: { quality: 'low' } });
+        const second = await (
+            await save({ userId: 'user-2', annotations: lowQuality, baseUpdatedAt: first.sessionUpdatedAt })
+        ).json();
+        expect(second.votes).toEqual({ reset: 0, cast: 1 });
+        expect(activeVotes()).toEqual(['user-1 high', 'user-2 low']);
+
+        // Then its class: both votes are reset, and user-2 votes on the new crystal.
+        const otherClass = [...lowQuality];
+        otherClass[1] = ev('select_crystal_class', 'choice', { crystal: { class: 'Dendrite' } });
+        const third = await (
+            await save({ userId: 'user-2', annotations: otherClass, baseUpdatedAt: second.sessionUpdatedAt })
+        ).json();
+
+        expect(third.revision).toBe(2);
+        expect(third.votes).toEqual({ reset: 2, cast: 1 });
+        expect(
+            votes().filter((v) => v.active === null).map((v) => `${v.userId} r${v.resetInRevision}`)
+        ).toEqual(['user-1 r2', 'user-2 r2']);
+        expect(activeVotes()).toEqual(['user-2 low']);
     });
 });
