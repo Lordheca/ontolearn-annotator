@@ -641,6 +641,21 @@
       "agree": "L'expert et le modèle sont d'accord",
       "differ": "L'expert et le modèle divergent"
     },
+    "quality": {
+      "title": "Qualité des cristaux",
+      "help": "Chaque expert donne sa propre évaluation. La qualité finale est celle qui reçoit le plus de votes.",
+      "crystal": "Cristal {number}",
+      "values": { "low": "Faible", "medium": "Moyenne", "high": "Élevée" },
+      "votes": "{count, plural, =0 {Aucun vote pour l'instant} one {# vote} other {# votes}}",
+      "voteToSee": "Votez pour voir les résultats.",
+      "final": "Qualité finale : {value}",
+      "undecided": "Indécis (égalité)",
+      "adminNote": "Seuls les experts du projet votent. Vous pouvez voir les résultats.",
+      "needsSave": "Certains cristaux ont été annotés avant l'arrivée du vote. Enregistrez de nouveau l'image pour voter.",
+      "loading": "Chargement des votes…",
+      "loadError": "Impossible de charger les votes.",
+      "voteError": "Votre vote n'a pas pu être enregistré. Réessayez."
+    },
     "title": "Annotations du Projet",
     "subtitle": "Gérer et examiner les annotations d'images pour {projectName}",
     "stats": {

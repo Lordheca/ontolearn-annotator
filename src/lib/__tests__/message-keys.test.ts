@@ -21,6 +21,7 @@ const FILES = [
     .map((f) => `${WORKFLOW_DIR}/${f}`),
   "src/app/_components/annotations/aoi-preview-modal.tsx",
   "src/app/_components/data/upload-form.tsx",
+  "src/app/_components/annotations/quality-panel.tsx",
 ];
 
 const raw = (messages: any, key: string) => key.split(".").reduce((o, k) => o?.[k], messages);

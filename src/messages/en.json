@@ -696,6 +696,21 @@
       "agree": "Expert and model agree",
       "differ": "Expert and model differ"
     },
+    "quality": {
+      "title": "Crystal quality",
+      "help": "Each expert gives their own rating. The final quality is the one with the most votes.",
+      "crystal": "Crystal {number}",
+      "values": { "low": "Low", "medium": "Medium", "high": "High" },
+      "votes": "{count, plural, =0 {No votes yet} one {# vote} other {# votes}}",
+      "voteToSee": "Vote to see the results.",
+      "final": "Final quality: {value}",
+      "undecided": "Undecided (tie)",
+      "adminNote": "Only the project's experts vote. You can see the results.",
+      "needsSave": "Some crystals were annotated before voting existed. Save the image again to vote on them.",
+      "loading": "Loading votes…",
+      "loadError": "The votes could not be loaded.",
+      "voteError": "Your vote could not be saved. Try again."
+    },
     "title": "Project Annotations",
     "subtitle": "Manage and review image annotations for {projectName}",
     "stats": {

@@ -5,8 +5,10 @@ import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
 import { fetchProject } from "@/services/projects";
 import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
-import { summarizeCategories,toImageClasses } from "@/lib/annotations";
+import { summarizeCategories, toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
+import { QualityPanel } from "@/app/_components/annotations/quality-panel";
+import { panelCrystals } from "@/lib/quality-panel";
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { fetchLegendClasses } from "@/lib/class-legend";
@@ -91,13 +93,13 @@ async function fetchWorkflowConfig(projectId: string): Promise<string | null> {
 
 export default async function AnnotateDataFilePage({ params }: { params: { slug: string; dataFileId: string } }) {
   const { slug, dataFileId } = params;
-  
+
   // Check authentication
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
   }
-  
+
   const project = await fetchProject({ slug, args: { include: setupInclude } });
   if (!project) {
     return notFound();
@@ -119,6 +121,8 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
 
   const categories = summarizeCategories(await fetchSuggestions(project.id, dataFileId));
   const legendClasses = await fetchLegendClasses(project.id);
+  // The regular crystals of the image, for the quality votes (F1-09).
+  const quality = panelCrystals(annotations, legendClasses);
   const annotationSession = await fetchAnnotationSession(dataFile.id);
   const savedEvents = annotationSession ? eventsFromTrace(annotationSession.trace) : null;
 
@@ -160,62 +164,68 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
           </div>
         )}
       </div>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          <div className="lg:w-72 lg:shrink-0">
-            <SuggestionsPanel categories={categories} />
-          </div>
-
-          <div className="flex-1 min-w-0">
-      {isLegacyAnnotation ? (
-        <LegacyAnnotation
-          imageUrl={`/api/files/${dataFile.id}`}
-          title={dataFile.name}
-          aois={buildAoiPreviews(annotations)}
-          annotationCount={annotations.length}
-          lastAnnotated={lastAnnotated}
-          classes={legendClasses}
-        >
-          {/* Starts empty; its first save replaces the old USER annotations (no session to check). */}
-          <WorkflowAnnotator
-            projectId={project.id}
-            projectSlug={slug}
-            dataFileId={dataFileId}
-            userId={userId}
-            imageUrl={`/api/files/${dataFile.id}`}
-            workflowYaml={workflowYaml || undefined}
-            imageClasses={toImageClasses(categories)}
-            classes={legendClasses}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="lg:w-72 lg:shrink-0space-y-6">
+          <SuggestionsPanel categories={categories} />
+          <QualityPanel
+            slug={slug}
+            dataFileId={dataFile.id}
+            crystals={quality.crystals}
+            needsSave={quality.needsSave}
           />
-        </LegacyAnnotation>
-      ) : (
-      <>
-      {annotationSession && savedEvents && (
-        <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm text-blue-900">
-          {(() => {
-            const date = format.dateTime(annotationSession.updatedAt, { dateStyle: "medium", timeStyle: "short" });
-            return annotationSession.savedByName
-              ? t("savedSession", { date, name: annotationSession.savedByName })
-              : t("savedSessionNoName", { date });
-          })()}
         </div>
-      )}
-      <WorkflowAnnotator
-        projectId={project.id}
-        projectSlug={slug}
-        dataFileId={dataFileId}
-        userId={userId}
-        imageUrl={`/api/files/${dataFile.id}`} 
-        workflowYaml={workflowYaml || undefined}
-        imageClasses={toImageClasses(categories)}
-        classes={legendClasses}
-        initialEvents={savedEvents ?? undefined}
-        sessionUpdatedAt={annotationSession && savedEvents ? 
-          annotationSession.updatedAt.toISOString() : null}
-        savedWorkflowVersion={annotationSession?.workflowVersion ?? null}
-      />
-      </>
-      )}
-      </div>
+
+        <div className="flex-1 min-w-0">
+          {isLegacyAnnotation ? (
+            <LegacyAnnotation
+              imageUrl={`/api/files/${dataFile.id}`}
+              title={dataFile.name}
+              aois={buildAoiPreviews(annotations)}
+              annotationCount={annotations.length}
+              lastAnnotated={lastAnnotated}
+              classes={legendClasses}
+            >
+              {/* Starts empty; its first save replaces the old USER annotations (no session to check). */}
+              <WorkflowAnnotator
+                projectId={project.id}
+                projectSlug={slug}
+                dataFileId={dataFileId}
+                userId={userId}
+                imageUrl={`/api/files/${dataFile.id}`}
+                workflowYaml={workflowYaml || undefined}
+                imageClasses={toImageClasses(categories)}
+                classes={legendClasses}
+              />
+            </LegacyAnnotation>
+          ) : (
+            <>
+              {annotationSession && savedEvents && (
+                <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm text-blue-900">
+                  {(() => {
+                    const date = format.dateTime(annotationSession.updatedAt, { dateStyle: "medium", timeStyle: "short" });
+                    return annotationSession.savedByName
+                      ? t("savedSession", { date, name: annotationSession.savedByName })
+                      : t("savedSessionNoName", { date });
+                  })()}
+                </div>
+              )}
+              <WorkflowAnnotator
+                projectId={project.id}
+                projectSlug={slug}
+                dataFileId={dataFileId}
+                userId={userId}
+                imageUrl={`/api/files/${dataFile.id}`}
+                workflowYaml={workflowYaml || undefined}
+                imageClasses={toImageClasses(categories)}
+                classes={legendClasses}
+                initialEvents={savedEvents ?? undefined}
+                sessionUpdatedAt={annotationSession && savedEvents ?
+                  annotationSession.updatedAt.toISOString() : null}
+                savedWorkflowVersion={annotationSession?.workflowVersion ?? null}
+              />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
