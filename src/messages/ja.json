@@ -184,7 +184,13 @@
       "expertCategory": "専門家のカテゴリ",
       "mlSuggestion": "モデルの提案",
       "finalCategory": "最終カテゴリ",
-      "mlPending": "処理待ち"
+      "mlPending": "処理待ち",
+      "pagination": {
+        "showing": "{total}件中 {from}～{to}件を表示",
+        "previous": "前へ",
+        "next": "次へ",
+        "page": "{page} / {pages} ページ"
+      }
     }
   },
   "Errors": {
@@ -271,6 +277,8 @@
       "edit": "編集プロジェクト",
       "name": "名",
       "namePlaceholder": "Deep Learning-Based Water Crystal Classification",
+      "projectCreated": "プロジェクトを作成しました！",
+      "projectCreatedDescription": "プロジェクト「{name}」を作成しました。",
       "slug": "スラッグ",
       "slugPlaceholder": "deep-learning-based-water-crystal-classification",
       "submit": "保存",
@@ -299,13 +307,27 @@
     },
     "List": {
       "create": "プロジェクトの作成",
+      "empty": "プロジェクトがありません。",
+      "emptyCallToAction": "まず、新しいプロジェクトを作成してください。",
       "title": "プロジェクト"
     },
     "Settings": {
+      "copied": "コピーしました！",
+      "copy": "コピー",
+      "disabled": "無効",
+      "enabled": "有効",
       "general": "一般",
+      "headworkError": "Headwork を切り替えられませんでした。",
+      "headworkErrorDescription": "Headwork の切り替え中にエラーが発生しました。もう一度お試しください。",
+      "headworkUpdated": "Headwork を更新しました！",
+      "headworkUpdatedDescription": "Headwork を「{value}」に変更しました。",
+      "integrationApi": "API 連携",
+      "integrations": "連携",
+      "projectId": "プロジェクト ID",
       "sourceTypes": "ソースタイプ",
       "tasks": "タスク",
       "title": "プロジェクト設定",
+      "useHeadwork": "Headwork を使用する",
       "users": "ユーザー",
       "annotations": "注釈",
       "archive": "アーカイブ済みの画像",
@@ -447,6 +469,7 @@
   },
   "Source": {
     "Table": {
+      "empty": "ソースがありません。",
       "name": "名",
       "status": "ステータス",
       "labels": "専門家のカテゴリ",
@@ -560,7 +583,9 @@
     "ImageSegmentation": {
       "fitView": "フィットビュー",
       "fullscreen": "フルスクリーン",
+      "imageSegmentation": "画像セグメンテーション",
       "mouse": "マウス",
+      "nextTask": "次のタスク",
       "polygon": "ポリゴン",
       "rectangle": "矩形",
       "zoomIn": "ズームイン",
@@ -619,7 +644,10 @@
       "title": "タスク"
     },
     "Table": {
-      "name": "名"
+      "createdAt": "作成日時",
+      "name": "名",
+      "type": "タイプ",
+      "empty": "タスクがありません。"
     }
   },
   "User": {
@@ -632,7 +660,12 @@
   },
   "Playground": {
     "Index": {
-      "dragOrUpload": "ドラッグ アンド ドロップまたはクリックしてファイルをアップロードします。"
+      "dragOrUpload": "ドラッグ アンド ドロップまたはクリックしてファイルをアップロードします。",
+      "errorUpload": "ファイルをアップロードできませんでした。",
+      "errorUploadDescription": "ファイルのアップロード中にエラーが発生しました。もう一度お試しください。",
+      "file": "ファイル",
+      "submit": "送信",
+      "title": "プレイグラウンド"
     }
   },
   "Annotations": {
