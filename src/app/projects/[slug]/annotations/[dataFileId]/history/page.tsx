@@ -13,6 +13,8 @@ import {
 import { BackButton } from "@/app/_components/common/back-button";
 import { Button } from "@/app/_components/ui/button";
 import type { HistoryVersion } from "@/app/_components/annotations/history/types";
+import { HistoryList } from "@/app/_components/annotations/history/history-list";
+
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
@@ -144,10 +146,10 @@ export default async function AnnotationHistoryPage({
         </div>
       </div>
 
-      {/* Temporary (step 2): replaced by the version list in step 3. */}
       <p className="text-sm text-gray-700 dark:text-gray-300">
         {t("versionCount", { count: versions.length })}
       </p>
+      <HistoryList slug={slug} dataFileId={dataFile.id} versions={versions} />
     </div>
   );
 }

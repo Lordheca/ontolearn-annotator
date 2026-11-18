@@ -673,7 +673,18 @@
       "title": "アノテーション履歴",
       "back": "戻る",
       "openAnnotator": "アノテーターで開く",
-      "versionCount": "{count}件のバージョン"
+      "versionCount": "{count}件のバージョン",
+      "list": {
+        "version": "バージョン",
+        "user": "ユーザー",
+        "date": "保存日時",
+        "crystals": "結晶",
+        "workflow": "ワークフロー",
+        "versionNumber": "バージョン {n}",
+        "current": "現在",
+        "view": "表示",
+        "compare": "現在と比較"
+      }
     },
     "preview": {
       "tabs": { "overview": "概要", "details": "詳細", "classes": "クラス（{count}）" },

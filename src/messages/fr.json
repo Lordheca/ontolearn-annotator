@@ -673,7 +673,18 @@
       "title": "Historique des annotations",
       "back": "Retour",
       "openAnnotator": "Ouvrir dans l'annotateur",
-      "versionCount": "{count, plural, one {# version} other {# versions}}"
+      "versionCount": "{count, plural, one {# version} other {# versions}}",
+      "list": {
+        "version": "Version",
+        "user": "Utilisateur",
+        "date": "Enregistrée",
+        "crystals": "Cristaux",
+        "workflow": "Workflow",
+        "versionNumber": "Version {n}",
+        "current": "Actuelle",
+        "view": "Voir",
+        "compare": "Comparer avec l'actuelle"
+      }
     },
     "preview": {
       "tabs": { "overview": "Vue d'ensemble", "details": "Détails", "classes": "Classes ({count})" },
