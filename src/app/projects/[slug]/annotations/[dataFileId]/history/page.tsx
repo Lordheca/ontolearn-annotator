@@ -14,6 +14,8 @@ import { BackButton } from "@/app/_components/common/back-button";
 import { Button } from "@/app/_components/ui/button";
 import type { HistoryVersion } from "@/app/_components/annotations/history/types";
 import { HistoryList } from "@/app/_components/annotations/history/history-list";
+import { VersionView } from "@/app/_components/annotations/history/version-view";
+import { fetchLegendClasses } from "@/lib/class-legend";
 
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
@@ -79,8 +81,10 @@ async function fetchUserNames(ids: (string | null)[]) {
 
 export default async function AnnotationHistoryPage({
   params,
+  searchParams,
 }: {
   params: { slug: string; dataFileId: string };
+  searchParams: { view?: string; compare?: string };
 }) {
   const { slug, dataFileId } = params;
 
@@ -128,7 +132,18 @@ export default async function AnnotationHistoryPage({
       snapshot: r.annotations as unknown as AnnotationSnapshot,
     })),
   ];
+  // Colours and translated labels for the version view.
+  const legendClasses = await fetchLegendClasses(project.id);
 
+  // Same numbering as the list: revisions from 1, the current version after the newest.
+  const currentNumber = Math.max(0, ...revisions.map((r) => r.revision)) + 1;
+  const numberOf = (v: HistoryVersion) => v.revision ?? currentNumber;
+  const urlKey = (v: HistoryVersion) => (v.revision === null ? "current" : String(v.revision));
+
+  // ?view=current or ?view=3; an unknown value shows nothing.
+  const viewed = searchParams.view
+    ? versions.find((v) => urlKey(v) === searchParams.view) ?? null
+    : null;
   const t = await getTranslations("Annotations.history");
 
   return (
@@ -145,7 +160,14 @@ export default async function AnnotationHistoryPage({
           </Link>
         </div>
       </div>
-
+      {viewed && (
+        <VersionView
+          imageUrl={`/api/files/${dataFile.id}`}
+          version={viewed}
+          versionNumber={numberOf(viewed)}
+          classes={legendClasses}
+        />
+      )}
       <p className="text-sm text-gray-700 dark:text-gray-300">
         {t("versionCount", { count: versions.length })}
       </p>

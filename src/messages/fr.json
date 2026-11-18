@@ -684,6 +684,25 @@
         "current": "Actuelle",
         "view": "Voir",
         "compare": "Comparer avec l'actuelle"
+      },
+      "view": {
+        "title": "Version {n}",
+        "titleCurrent": "Version {n} (actuelle)",
+        "savedBy": "Enregistrée le {date} par {name}",
+        "savedOn": "Enregistrée le {date}",
+        "crystals": "Cristaux",
+        "empty": "Aucune annotation dans cette version.",
+        "crystal": "Cristal {n}",
+        "imageLevel": "Réponse au niveau de l'image",
+        "class": "Classe",
+        "noClass": "Aucune classe",
+        "qualityLabel": "Qualité",
+        "quality": {
+          "low": "Faible",
+          "medium": "Moyenne",
+          "high": "Élevée"
+        },
+        "subcategories": "Sous-catégories"
       }
     },
     "preview": {

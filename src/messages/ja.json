@@ -684,6 +684,25 @@
         "current": "現在",
         "view": "表示",
         "compare": "現在と比較"
+      },
+      "view": {
+        "title": "バージョン {n}",
+        "titleCurrent": "バージョン {n}（現在）",
+        "savedBy": "{date}に{name}が保存",
+        "savedOn": "{date}に保存",
+        "crystals": "結晶",
+        "empty": "このバージョンにはアノテーションがありません。",
+        "crystal": "結晶 {n}",
+        "imageLevel": "画像全体の回答",
+        "class": "クラス",
+        "noClass": "クラスなし",
+        "qualityLabel": "品質",
+        "quality": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "subcategories": "サブカテゴリー"
       }
     },
     "preview": {

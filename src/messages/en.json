@@ -684,6 +684,25 @@
         "current": "Current",
         "view": "View",
         "compare": "Compare with current"
+      },
+      "view": {
+        "title": "Version {n}",
+        "titleCurrent": "Version {n} (current)",
+        "savedBy": "Saved {date} by {name}",
+        "savedOn": "Saved {date}",
+        "crystals": "Crystals",
+        "empty": "No annotation in this version.",
+        "crystal": "Crystal {n}",
+        "imageLevel": "Image-level answer",
+        "class": "Class",
+        "noClass": "No class",
+        "qualityLabel": "Quality",
+        "quality": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        },
+        "subcategories": "Sub-categories"
       }
     },
     "preview": {
