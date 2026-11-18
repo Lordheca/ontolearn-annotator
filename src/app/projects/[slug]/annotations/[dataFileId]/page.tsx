@@ -11,12 +11,15 @@ import { QualityPanel } from "@/app/_components/annotations/quality-panel";
 import { panelCrystals } from "@/lib/quality-panel";
 import { eventsFromTrace } from "@/lib/workflow-engine/event-log";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
+import { annotatorIds, annotatorsOf, withUserNames } from "@/lib/annotator-names";
+import { fetchUserNames } from "@/services/user";
 import { fetchLegendClasses } from "@/lib/class-legend";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BackButton } from "@/app/_components/common/back-button";
 import { ArchiveImageButton } from "@/app/_components/annotations/archive-image-button";
 import { checkPermission } from "@/lib/abac-client";
+
 async function fetchDataFile(projectId: string, dataFileId: string) {
   return prisma.dataFile.findFirst({
     where: {
@@ -130,6 +133,10 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   // has USER annotations but no session to replay: it is shown read-only and can be
   // annotated again from the start (decision 4).
   const isLegacyAnnotation = annotations.length > 0 && !savedEvents;
+  // Names only for the read-only view; an image with a session does not show them.
+  const namedAnnotations = isLegacyAnnotation
+    ? withUserNames(annotations, await fetchUserNames(annotatorIds(annotations)))
+    : [];
   const lastAnnotated = annotations.reduce<Date | null>(
     (latest, a) => (!latest || a.createdAt > latest ? a.createdAt : latest),
     null
@@ -180,8 +187,9 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
             <LegacyAnnotation
               imageUrl={`/api/files/${dataFile.id}`}
               title={dataFile.name}
-              aois={buildAoiPreviews(annotations)}
+              aois={buildAoiPreviews(namedAnnotations)}
               annotationCount={annotations.length}
+              annotators={annotatorsOf(namedAnnotations)}
               lastAnnotated={lastAnnotated}
               classes={legendClasses}
             >

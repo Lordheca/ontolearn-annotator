@@ -5,6 +5,8 @@ type Rectangle = { x: number; y: number; width: number; height: number };
 export type AoiPreviewAnnotation = {
   author?: string;
   userId?: string | null;
+  /** The annotator's name; absent or null when there is none to show (the author type is shown). */
+  userName?: string | null;
   confidence?: number | null;
   quality?: string | null;
   createdAt?: string | Date;
@@ -20,6 +22,7 @@ export type AoiPreview =
 export type AnnotationWithArea = {
   author: string;
   userId: string | null;
+  userName?: string | null;
   confidence: number | null;
   quality: string | null;
   createdAt: Date | string;
@@ -63,6 +66,7 @@ export function buildAoiPreviews(annotations: AnnotationWithArea[]): AoiPreview[
     entry.meta!.annotations!.push({
       author: ann.author,
       userId: ann.userId,
+      userName: ann.userName,
       confidence: ann.confidence,
       quality: ann.quality,
       createdAt: ann.createdAt,

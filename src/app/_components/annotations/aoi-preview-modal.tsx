@@ -219,7 +219,7 @@ export default function AoiPreviewModal({
                               <div className="flex items-center gap-1">
                                 <User className="w-3 h-3 text-gray-400 dark:text-gray-500" />
                                 <span className="text-gray-600 dark:text-gray-400">{t("author")}</span>
-                                <span className="font-medium dark:text-gray-200">{authorText(ann.author) || "—"}</span>
+                                <span className="font-medium dark:text-gray-200">{ann.userName || authorText(ann.author) || "—"}</span>
                               </div>
                               {ann.createdAt && (
                                 <div className="flex items-center gap-1">
@@ -301,7 +301,7 @@ export default function AoiPreviewModal({
                           <div key={idx} className="text-xs text-gray-600 dark:text-gray-400 border-l-2 border-blue-300 dark:border-blue-600 pl-2">
                             <div className="font-medium dark:text-gray-300">{t("aoiLabel", { number: aoiIdx + 1 })}</div>
                             <div className="flex items-center gap-2 mt-1">
-                              <span>{authorText(ann.author)}</span>
+                              <span>{ann.userName || authorText(ann.author)}</span>
                               {ann.createdAt && (
                                 <span className="text-gray-400 dark:text-gray-500">
                                   {new Date(ann.createdAt).toLocaleDateString()}

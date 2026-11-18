@@ -14,6 +14,8 @@ interface LegacyAnnotationProps {
   aois: AoiPreview[];
   annotationCount: number;
   lastAnnotated: Date | null;
+  /** Names, or the author type ("USER") when there is none; see annotatorsOf. */
+  annotators?: string[];
   classes?: StyledClass[];
   /** The Annotator, started empty. Shown only once the user chooses to annotate again. */
   children: React.ReactNode;
@@ -24,7 +26,7 @@ interface LegacyAnnotationProps {
  * regions are shown read-only, and it can be annotated again from the start. Saving that
  * new annotation replaces the old one; nothing changes until then.
  */
-export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastAnnotated, classes, children }: LegacyAnnotationProps) {
+export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastAnnotated, annotators = ["USER"], classes, children }: LegacyAnnotationProps) {
   const t = useTranslations("Annotations.legacy");
 
   const [annotatingAgain, setAnnotatingAgain] = useState(false);
@@ -65,7 +67,7 @@ export function LegacyAnnotation({ imageUrl, title, aois, annotationCount, lastA
           title={title}
           annotationCount={annotationCount}
           aoiCount={aois.length}
-          annotators={["USER"]}
+          annotators={annotators}
           lastAnnotated={lastAnnotated}
           classes={classes}
         />

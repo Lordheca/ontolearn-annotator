@@ -10,6 +10,8 @@ import { summarizeCategories, summarizeFinalCategories } from "@/lib/annotations
 import { fetchLegendClasses } from "@/lib/class-legend";
 import type { StyledClass } from "@/lib/annotation-style";
 import { DataFileDestination } from "@prisma/client";
+import { annotatorIds, withUserNames } from "@/lib/annotator-names";
+import { fetchUserNames } from "@/services/user";
 
 async function fetchDataFiles(projectId: string) {
   // Only the fields the table, the category summaries and the preview read.
@@ -70,8 +72,14 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
   // The table's counts, status, authors and previews mean "annotated by a person".
   // Expert and ML annotations are loaded too (the category columns will read them),
   // but are kept out of what the existing table logic sees.
+  const names = await fetchUserNames(
+    annotatorIds(allDataFiles.flatMap((dataFile) => dataFile.annotations.filter((a) => a.author === "USER"))),
+  );
   const dataFiles = allDataFiles.map((dataFile) => {
-    const userAnnotations = dataFile.annotations.filter((annotations) => annotations.author === "USER");
+    const userAnnotations = withUserNames(
+      dataFile.annotations.filter((annotations) => annotations.author === "USER"),
+      names,
+    );
     return {
       ...dataFile,
       annotations: userAnnotations,

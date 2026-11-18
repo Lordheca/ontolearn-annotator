@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { auth } from "@/server/auth";
 import { User } from "@prisma/client";
+import { toNameMap } from "../lib/annotator-names";
 
 export const fetchUserWithEmail = async (email: string): Promise<any> => {
     return prisma.user.findUnique({
@@ -27,4 +28,19 @@ export const getUser = async(): Promise<User> => {
     }
 
     return user;
+}
+
+/**
+ * userId → name of the given users, in one query whatever the number of images.
+ * Users without a name are left out (see src/lib/annotator-names.ts).
+ */
+export const fetchUserNames = async (ids: string[]): Promise<Map<string, string>> => {
+    if (ids.length === 0) {
+        return new Map();
+    }
+    const users = await prisma.user.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, name: true },
+    });
+    return toNameMap(users);
 }

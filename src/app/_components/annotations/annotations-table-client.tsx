@@ -9,6 +9,7 @@ import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
 import { buildAoiPreviews } from "@/lib/aoi-preview";
+import { annotatorsOf } from "@/lib/annotator-names";
 import type { StyledClass } from "@/lib/annotation-style";
 
 // The fields annotations/page.tsx selects for each image.
@@ -21,6 +22,8 @@ type DataFile = {
     id: string;
     author: string;
     userId: string | null;
+    /** The annotator's name; null when the user has none (the author type is shown). */
+    userName: string | null;
     confidence: number | null;
     quality: string | null;
     createdAt: Date;
@@ -154,10 +157,8 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
     return new Date(latest.createdAt);
   };
 
-  const getAnnotators = (df: DataFile) => {
-    const authors = new Set(df.annotations.map((ann) => ann.author));
-    return Array.from(authors);
-  };
+  // Names, or the author type ("USER", translated where it is shown) when there is none.
+  const getAnnotators = (df: DataFile) => annotatorsOf(df.annotations);
 
   return (
     <div className="space-y-6">
