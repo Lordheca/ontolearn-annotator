@@ -669,6 +669,12 @@
     }
   },
   "Annotations": {
+    "history": {
+      "title": "アノテーション履歴",
+      "back": "戻る",
+      "openAnnotator": "アノテーターで開く",
+      "versionCount": "{count}件のバージョン"
+    },
     "preview": {
       "tabs": { "overview": "概要", "details": "詳細", "classes": "クラス（{count}）" },
       "qualityLevels": { "low": "低", "medium": "中", "high": "高" },
@@ -763,6 +769,7 @@
       "pending": "保留中"
     },
     "actions": {
+      "history": "履歴（{count}）",
       "annotate": "アノテート",
       "edit": "編集",
       "view": "表示"
@@ -890,6 +897,7 @@
       "goBackFailed": "前に戻れませんでした：{message}"
     },
     "editing": {
+      "history": "履歴（{count}）",
       "savedSession": "保存済みのアノテーションを編集しています。最終保存：{date}（{name}）。変更するには「前のステップ」を使い、もう一度保存してください。",
       "savedSessionNoName": "保存済みのアノテーションを編集しています。最終保存：{date}。変更するには「前のステップ」を使い、もう一度保存してください。"
     },

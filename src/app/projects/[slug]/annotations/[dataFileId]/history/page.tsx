@@ -1,0 +1,153 @@
+import prisma from "@/lib/prisma";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { auth } from "@/server/auth";
+// Same permission as the Annotations page: a denied project:read becomes null -> notFound().
+import { fetchProject } from "@/services/projects";
+import {
+  buildSnapshot,
+  loadUserAnnotationRows,
+  type AnnotationSnapshot,
+} from "@/lib/annotation-snapshot";
+import { BackButton } from "@/app/_components/common/back-button";
+import { Button } from "@/app/_components/ui/button";
+import type { HistoryVersion } from "@/app/_components/annotations/history/types";
+
+async function fetchDataFile(projectId: string, dataFileId: string) {
+  return prisma.dataFile.findFirst({
+    where: { id: dataFileId, source: { projectId }, archivedAt: null },
+    select: { id: true, name: true },
+  });
+}
+
+// The current version, described like recordRevision describes a replaced one:
+// from the session when there is one, otherwise from the newest USER annotation.
+async function fetchCurrentVersion(dataFileId: string) {
+  const [rows, session] = await Promise.all([
+    loadUserAnnotationRows(prisma, dataFileId),
+    prisma.annotationSession.findUnique({
+      where: { dataFileId },
+      select: { trace: true, workflowVersion: true, userId: true, updatedAt: true },
+    }),
+  ]);
+  if (rows.length === 0 && !session) {
+    return null;
+  }
+  const newest = rows.reduce<(typeof rows)[number] | null>(
+    (latest, row) => (!latest || row.createdAt > latest.createdAt ? row : latest),
+    null
+  );
+  return {
+    snapshot: buildSnapshot(rows),
+    trace: session?.trace ?? null,
+    workflowVersion: session?.workflowVersion ?? null,
+    userId: session?.userId ?? newest?.userId ?? null,
+    savedAt: session?.updatedAt ?? newest?.createdAt ?? null,
+  };
+}
+
+async function fetchRevisions(dataFileId: string) {
+  return prisma.annotationRevision.findMany({
+    where: { dataFileId },
+    orderBy: { revision: "desc" },
+    select: {
+      revision: true,
+      userId: true,
+      savedAt: true,
+      workflowVersion: true,
+      trace: true,
+      annotations: true,
+    },
+  });
+}
+
+// AnnotationRevision has a userId but no relation to User: one query for all names.
+async function fetchUserNames(ids: (string | null)[]) {
+  const unique = Array.from(new Set(ids.filter((id): id is string => id !== null)));
+  if (unique.length === 0) {
+    return new Map<string, string>();
+  }
+  const users = await prisma.user.findMany({
+    where: { id: { in: unique } },
+    select: { id: true, name: true, email: true },
+  });
+  return new Map(users.map((u) => [u.id, u.name || u.email || ""]));
+}
+
+export default async function AnnotationHistoryPage({
+  params,
+}: {
+  params: { slug: string; dataFileId: string };
+}) {
+  const { slug, dataFileId } = params;
+
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  const project = await fetchProject({ slug });
+  if (!project) {
+    return notFound();
+  }
+  const dataFile = await fetchDataFile(project.id, dataFileId);
+  if (!dataFile) {
+    return notFound();
+  }
+
+  const [current, revisions] = await Promise.all([
+    fetchCurrentVersion(dataFile.id),
+    fetchRevisions(dataFile.id),
+  ]);
+  const names = await fetchUserNames([current?.userId ?? null, ...revisions.map((r) => r.userId)]);
+  const nameOf = (id: string | null) => (id ? names.get(id) || null : null);
+
+  // Newest first: the current version on top, then the revisions.
+  const versions: HistoryVersion[] = [
+    ...(current
+      ? [
+          {
+            revision: null,
+            userName: nameOf(current.userId),
+            savedAt: current.savedAt?.toISOString() ?? null,
+            workflowVersion: current.workflowVersion,
+            trace: current.trace,
+            snapshot: current.snapshot,
+          },
+        ]
+      : []),
+    ...revisions.map((r) => ({
+      revision: r.revision,
+      userName: nameOf(r.userId),
+      savedAt: r.savedAt.toISOString(),
+      workflowVersion: r.workflowVersion,
+      trace: r.trace,
+      snapshot: r.annotations as unknown as AnnotationSnapshot,
+    })),
+  ];
+
+  const t = await getTranslations("Annotations.history");
+
+  return (
+    <div className="p-8 space-y-6">
+      <div className="flex items-start gap-4">
+        <BackButton fallbackHref={`/projects/${slug}/annotations`} label={t("back")} />
+        <div>
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <p className="text-gray-600 dark:text-gray-400">{dataFile.name}</p>
+        </div>
+        <div className="ml-auto">
+          <Link href={`/projects/${slug}/annotations/${dataFile.id}`}>
+            <Button size="sm" variant="outline">{t("openAnnotator")}</Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Temporary (step 2): replaced by the version list in step 3. */}
+      <p className="text-sm text-gray-700 dark:text-gray-300">
+        {t("versionCount", { count: versions.length })}
+      </p>
+    </div>
+  );
+}

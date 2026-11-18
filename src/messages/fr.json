@@ -669,6 +669,12 @@
     }
   },
   "Annotations": {
+    "history": {
+      "title": "Historique des annotations",
+      "back": "Retour",
+      "openAnnotator": "Ouvrir dans l'annotateur",
+      "versionCount": "{count, plural, one {# version} other {# versions}}"
+    },
     "preview": {
       "tabs": { "overview": "Vue d'ensemble", "details": "Détails", "classes": "Classes ({count})" },
       "qualityLevels": { "low": "Faible", "medium": "Moyenne", "high": "Élevée" },
@@ -763,6 +769,7 @@
       "pending": "En Attente"
     },
     "actions": {
+      "history": "Historique ({count})",
       "annotate": "Annoter",
       "edit": "Modifier",
       "view": "Voir"
@@ -890,6 +897,7 @@
       "goBackFailed": "Impossible de revenir en arrière : {message}"
     },
     "editing": {
+      "history": "Historique ({count})",
       "savedSession": "Vous modifiez une annotation enregistrée. Dernier enregistrement : {date}, par {name}. Utilisez « Étape Précédente » pour la modifier, puis enregistrez à nouveau.",
       "savedSessionNoName": "Vous modifiez une annotation enregistrée. Dernier enregistrement : {date}. Utilisez « Étape Précédente » pour la modifier, puis enregistrez à nouveau."
     },

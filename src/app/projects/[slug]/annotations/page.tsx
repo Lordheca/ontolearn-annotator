@@ -49,6 +49,7 @@ async function fetchDataFiles(projectId: string) {
           },
         },
       },
+      _count: { select: { annotationRevisions: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -85,6 +86,7 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
       annotations: userAnnotations,
       categories: summarizeCategories(dataFile.annotations),
       finalCategories: summarizeFinalCategories(userAnnotations),
+      revisionCount: dataFile._count.annotationRevisions,
     };
   });
 

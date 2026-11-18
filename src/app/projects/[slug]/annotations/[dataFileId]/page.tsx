@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import { WorkflowAnnotator } from "@/app/_components/workflow/workflow-annotator";
 import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
@@ -127,6 +128,8 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   // The regular crystals of the image, for the quality votes (F1-09).
   const quality = panelCrystals(annotations, legendClasses);
   const annotationSession = await fetchAnnotationSession(dataFile.id);
+  // Past versions of the image (F1-07), for the History link (F1-08).
+  const revisionCount = await prisma.annotationRevision.count({ where: { dataFileId: dataFile.id } });
   const savedEvents = annotationSession ? eventsFromTrace(annotationSession.trace) : null;
 
   // An image with a saved session reopens in the Annotator. One annotated before ticket 7c
@@ -208,13 +211,23 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
           ) : (
             <>
               {annotationSession && savedEvents && (
-                <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm text-blue-900">
-                  {(() => {
-                    const date = format.dateTime(annotationSession.updatedAt, { dateStyle: "medium", timeStyle: "short" });
-                    return annotationSession.savedByName
-                      ? t("savedSession", { date, name: annotationSession.savedByName })
-                      : t("savedSessionNoName", { date });
-                  })()}
+                <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm text-blue-900 flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {(() => {
+                      const date = format.dateTime(annotationSession.updatedAt, { dateStyle: "medium", timeStyle: "short" });
+                      return annotationSession.savedByName
+                        ? t("savedSession", { date, name: annotationSession.savedByName })
+                        : t("savedSessionNoName", { date });
+                    })()}
+                  </span>
+                  {revisionCount > 0 && (
+                    <Link
+                      href={`/projects/${slug}/annotations/${dataFile.id}/history`}
+                      className="font-medium underline"
+                    >
+                      {t("history", { count: revisionCount })}
+                    </Link>
+                  )}
                 </div>
               )}
               <WorkflowAnnotator

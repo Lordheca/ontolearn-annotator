@@ -4,7 +4,8 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { classLabelWithCode } from "@/lib/class-label";
-import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";import { Button } from "@/app/_components/ui/button";
+import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight, History as HistoryIcon } from "lucide-react";
+import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
@@ -37,6 +38,8 @@ type DataFile = {
   }>;
   categories: ImageCategories;
   finalCategories: FinalCategory[];
+  /** Past versions kept by F1-07; the History link shows only when > 0. */
+  revisionCount: number;
 };
 
 type Props = {
@@ -463,6 +466,14 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                             />
                           );
                         })()}
+                        {df.revisionCount > 0 && (
+                          <Link href={`/projects/${slug}/annotations/${df.id}/history`}>
+                            <Button size="sm" variant="outline">
+                              <HistoryIcon className="w-4 h-4 mr-1" />
+                              {t("actions.history", { count: df.revisionCount })}
+                            </Button>
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>

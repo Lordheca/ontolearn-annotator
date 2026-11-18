@@ -669,6 +669,12 @@
     }
   },
   "Annotations": {
+    "history": {
+      "title": "Annotation history",
+      "back": "Back",
+      "openAnnotator": "Open in Annotator",
+      "versionCount": "{count, plural, one {# version} other {# versions}}"
+    },
     "preview": {
       "tabs": { "overview": "Overview", "details": "Details", "classes": "Classes ({count})" },
       "qualityLevels": { "low": "Low", "medium": "Medium", "high": "High" },
@@ -763,6 +769,7 @@
       "pending": "Pending"
     },
     "actions": {
+      "history": "History ({count})",
       "annotate": "Annotate",
       "edit": "Edit",
       "view": "View"
@@ -890,6 +897,7 @@
       "goBackFailed": "Could not go back: {message}"
     },
     "editing": {
+      "history": "History ({count})",
       "savedSession": "You are editing a saved annotation. Last saved {date} by {name}. Use \"Previous Step\" to change it, then save again.",
       "savedSessionNoName": "You are editing a saved annotation. Last saved {date}. Use \"Previous Step\" to change it, then save again."
     },
