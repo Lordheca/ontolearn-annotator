@@ -710,6 +710,20 @@
         "noTrace": "Enregistrée avant la conservation des étapes d'annotation : seuls les cristaux sont affichés.",
         "otherWorkflow": "Enregistrée avec le workflow {version} : ses étapes ne peuvent pas être affichées avec le workflow actuel. Seuls les cristaux sont affichés.",
         "otherWorkflowUnknown": "Enregistrée avec un autre workflow : ses étapes ne peuvent pas être affichées avec le workflow actuel. Seuls les cristaux sont affichés."
+      },
+      "compare": {
+        "title": "Version {before} comparée à la version actuelle ({after})",
+        "summary": "{added} ajouté(s) · {removed} supprimé(s) · {changed} modifié(s) · {same} inchangé(s)",
+        "beforeLabel": "Version {n}",
+        "afterLabel": "Actuelle (version {n})",
+        "added": "Ajouté",
+        "removed": "Supprimé",
+        "changed": "Modifié",
+        "same": "Inchangé",
+        "region": "Région",
+        "regionRedrawn": "redessinée",
+        "imageLevel": "Réponse au niveau de l'image",
+        "noDifferences": "Aucune différence avec la version actuelle."
       }
     },
     "preview": {

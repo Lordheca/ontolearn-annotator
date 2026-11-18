@@ -710,6 +710,20 @@
         "noTrace": "アノテーションのステップが保存される前に記録されました。結晶のみ表示されます。",
         "otherWorkflow": "ワークフロー {version} で記録されました。現在のワークフローではステップを表示できません。結晶のみ表示されます。",
         "otherWorkflowUnknown": "別のワークフローで記録されました。現在のワークフローではステップを表示できません。結晶のみ表示されます。"
+      },
+      "compare": {
+        "title": "バージョン {before} と現在のバージョン（{after}）の比較",
+        "summary": "追加 {added} · 削除 {removed} · 変更 {changed} · 変更なし {same}",
+        "beforeLabel": "バージョン {n}",
+        "afterLabel": "現在（バージョン {n}）",
+        "added": "追加",
+        "removed": "削除",
+        "changed": "変更",
+        "same": "変更なし",
+        "region": "領域",
+        "regionRedrawn": "再描画",
+        "imageLevel": "画像全体の回答",
+        "noDifferences": "現在のバージョンとの違いはありません。"
       }
     },
     "preview": {

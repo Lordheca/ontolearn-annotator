@@ -16,6 +16,7 @@ import type { HistoryVersion } from "@/app/_components/annotations/history/types
 import { HistoryList } from "@/app/_components/annotations/history/history-list";
 import { VersionView } from "@/app/_components/annotations/history/version-view";
 import { VersionSteps } from "@/app/_components/annotations/history/version-steps";
+import { VersionCompare } from "@/app/_components/annotations/history/version-compare";
 import { fetchLegendClasses } from "@/lib/class-legend";
 
 
@@ -151,6 +152,13 @@ export default async function AnnotationHistoryPage({
   const viewed = searchParams.view
     ? versions.find((v) => urlKey(v) === searchParams.view) ?? null
     : null;
+
+  // ?compare=3: a revision against the current version. Comparing the current version
+  // with itself is not offered, and an image with no current version has nothing to compare to.
+  const currentVersion = versions.find((v) => v.revision === null) ?? null;
+  const compared = searchParams.compare
+    ? versions.find((v) => v.revision !== null && urlKey(v) === searchParams.compare) ?? null
+    : null;
   const t = await getTranslations("Annotations.history");
 
   return (
@@ -184,6 +192,16 @@ export default async function AnnotationHistoryPage({
             classes={legendClasses}
           />
         </VersionView>
+      )}
+      {compared && currentVersion && (
+        <VersionCompare
+          imageUrl={`/api/files/${dataFile.id}`}
+          before={compared}
+          after={currentVersion}
+          beforeNumber={numberOf(compared)}
+          afterNumber={currentNumber}
+          classes={legendClasses}
+        />
       )}
       <p className="text-sm text-gray-700 dark:text-gray-300">
         {t("versionCount", { count: versions.length })}

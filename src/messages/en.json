@@ -710,6 +710,20 @@
         "noTrace": "Recorded before annotation steps were kept: only the crystals are shown.",
         "otherWorkflow": "Recorded with workflow {version}: its steps cannot be shown with the current workflow. Only the crystals are shown.",
         "otherWorkflowUnknown": "Recorded with another workflow: its steps cannot be shown with the current workflow. Only the crystals are shown."
+      },
+      "compare": {
+        "title": "Version {before} compared with the current version ({after})",
+        "summary": "{added} added · {removed} removed · {changed} changed · {same} unchanged",
+        "beforeLabel": "Version {n}",
+        "afterLabel": "Current (version {n})",
+        "added": "Added",
+        "removed": "Removed",
+        "changed": "Changed",
+        "same": "Unchanged",
+        "region": "Region",
+        "regionRedrawn": "redrawn",
+        "imageLevel": "Image-level answer",
+        "noDifferences": "No differences with the current version."
       }
     },
     "preview": {
