@@ -679,7 +679,14 @@
       "classifications": "分類：",
       "noDetails": "アノテーションの詳細はありません。",
       "noClassifications": "分類が見つかりません",
-      "close": "閉じる"
+      "close": "閉じる",
+      "annotationCount": "{count, plural, other {#件のアノテーション}}",
+      "aoiCount": "{count, plural, other {#個の関心領域}}",
+      "aoiListTitle": "関心領域（{count}）",
+      "aoiLabel": "領域 {number}",
+      "classCount": "{count, plural, other {#個のクラス}}",
+      "shapes": { "rectangle": "矩形", "polygon": "ポリゴン" },
+      "authors": { "USER": "アノテーター", "EXPERT": "専門家", "ML": "モデル" }
     },
     "notReady": {
       "title": "まだアノテーションできません",

@@ -60,8 +60,10 @@ const UPLOAD_CODES = Array.from(
   (m) => `Data.Form.errors.${m[1]}`,
 );
 const QUALITY_LEVELS = ["low", "medium", "high"].map((q) => `Annotations.preview.qualityLevels.${q}`);
+const SHAPES = ["rectangle", "polygon"].map((s) => `Annotations.preview.shapes.${s}`);
+const AUTHORS = ["USER", "EXPERT", "ML"].map((a) => `Annotations.preview.authors.${a}`);
 
-const ALL = [...USED, ...UPLOAD_CODES, ...QUALITY_LEVELS];
+const ALL = [...USED, ...UPLOAD_CODES, ...QUALITY_LEVELS, ...SHAPES, ...AUTHORS];
 
 describe("message keys (F1-05)", () => {
   it("the scan finds the keys", () => {

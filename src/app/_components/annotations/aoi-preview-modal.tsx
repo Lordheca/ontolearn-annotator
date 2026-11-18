@@ -55,6 +55,9 @@ export default function AoiPreviewModal({
 
   const locale = useLocale();
   const classText = (value: string) => labelForValue(value, classes, locale);
+  /** USER / EXPERT / ML → "Annotator" / "Expert" / "Model"; anything else as it is. */
+  const authorText = (author?: string) =>
+    author === "USER" || author === "EXPERT" || author === "ML" ? t(`authors.${author}`) : author;
 
   const regions = useMemo(() => regionsFromAoiPreviews(aois), [aois]);
   const styled = useMemo(() => styleRegions(regions, classes, locale), [regions, classes, locale]);
@@ -80,11 +83,11 @@ export default function AoiPreviewModal({
               <div className="flex items-center gap-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
                 <div className="flex items-center gap-1">
                   <Target className="w-4 h-4" />
-                  <span>{annotationCount} annotations</span>
+                  <span>{t("annotationCount", { count: annotationCount })}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Layers className="w-4 h-4" />
-                  <span>{aoiCount} AOIs</span>
+                  <span>{t("aoiCount", { count: aoiCount })}</span>
                 </div>
                 {lastAnnotated && (
                   <div className="flex items-center gap-1">
@@ -95,7 +98,7 @@ export default function AoiPreviewModal({
                 {annotators.length > 0 && (
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
-                    <span>{annotators.join(", ")}</span>
+                    <span>{annotators.map(authorText).join(", ")}</span>
                   </div>
                 )}
               </div>
@@ -133,7 +136,7 @@ export default function AoiPreviewModal({
                 {/* AOI List */}
                 <div className="space-y-3 overflow-auto">
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 sticky top-0 bg-white dark:bg-gray-800 py-2 px-3 rounded-lg">
-                    Areas of Interest ({aois.length})
+                    {t("aoiListTitle", { count: aois.length })}
                   </h3>
                   {aois.map((aoi, idx) => {
                     const isSelected = selectedAoi === idx;
@@ -157,18 +160,18 @@ export default function AoiPreviewModal({
                               className="w-3 h-3 rounded-full"
                               style={{ backgroundColor: styled[idx]?.color }}
                             />
-                            <span className="font-medium text-sm dark:text-gray-200">AOI #{idx + 1}</span>
+                            <span className="font-medium text-sm dark:text-gray-200">{t("aoiLabel", { number: idx + 1 })}</span>
                           </div>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">{aoi.type}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">{t(`shapes.${aoi.type}`)}</span>
                         </div>
                         <div className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
                           <div className="flex items-center gap-1">
                             <Target className="w-3 h-3" />
-                            <span>{annCount} annotation{annCount !== 1 ? "s" : ""}</span>
+                            <span>{t("annotationCount", { count: annCount })}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Award className="w-3 h-3" />
-                            <span>{classCount} class{classCount !== 1 ? "es" : ""}</span>
+                            <span>{t("classCount", { count: classCount })}</span>
                           </div>
                         </div>
                         {aoi.meta?.annotations && aoi.meta.annotations.length > 0 && (
@@ -205,7 +208,7 @@ export default function AoiPreviewModal({
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: styled[idx]?.color }}
                       />
-                      <span className="font-semibold dark:text-gray-200">AOI #{idx + 1}</span>
+                      <span className="font-semibold dark:text-gray-200">{t("aoiLabel", { number: idx + 1 })}</span>
                       {aoi.meta?.id && <span className="text-xs text-gray-500 dark:text-gray-400">({aoi.meta.id})</span>}
                     </div>
                     {aoi.meta?.annotations && aoi.meta.annotations.length > 0 ? (
@@ -216,7 +219,7 @@ export default function AoiPreviewModal({
                               <div className="flex items-center gap-1">
                                 <User className="w-3 h-3 text-gray-400 dark:text-gray-500" />
                                 <span className="text-gray-600 dark:text-gray-400">{t("author")}</span>
-                                <span className="font-medium dark:text-gray-200">{ann.author || "—"}</span>
+                                <span className="font-medium dark:text-gray-200">{authorText(ann.author) || "—"}</span>
                               </div>
                               {ann.createdAt && (
                                 <div className="flex items-center gap-1">
@@ -296,9 +299,9 @@ export default function AoiPreviewModal({
                       <div className="space-y-2">
                         {classAnnotations.map(({ ann, aoiIdx }, idx) => (
                           <div key={idx} className="text-xs text-gray-600 dark:text-gray-400 border-l-2 border-blue-300 dark:border-blue-600 pl-2">
-                            <div className="font-medium dark:text-gray-300">AOI #{aoiIdx + 1}</div>
+                            <div className="font-medium dark:text-gray-300">{t("aoiLabel", { number: aoiIdx + 1 })}</div>
                             <div className="flex items-center gap-2 mt-1">
-                              <span>{ann.author}</span>
+                              <span>{authorText(ann.author)}</span>
                               {ann.createdAt && (
                                 <span className="text-gray-400 dark:text-gray-500">
                                   {new Date(ann.createdAt).toLocaleDateString()}

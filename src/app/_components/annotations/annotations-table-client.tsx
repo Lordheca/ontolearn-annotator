@@ -425,7 +425,9 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                       {annotators.length > 0 ? (
                         <div className="flex items-center gap-1">
                           <User className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">{annotators.join(", ")}</span>
+                          <span className="text-sm text-gray-700 dark:text-gray-300">{annotators
+                              .map((a) => (a === "USER" || a === "EXPERT" || a === "ML" ? t(`preview.authors.${a}`) : a))
+                              .join(", ")}</span>
                         </div>
                       ) : (
                         <span className="text-sm text-gray-400 dark:text-gray-500">{t("table.noAnnotator")}</span>

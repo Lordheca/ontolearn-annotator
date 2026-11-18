@@ -679,7 +679,14 @@
       "classifications": "Classifications:",
       "noDetails": "No annotation details available.",
       "noClassifications": "No classifications found",
-      "close": "Close"
+      "close": "Close",
+      "annotationCount": "{count, plural, one {# annotation} other {# annotations}}",
+      "aoiCount": "{count, plural, one {# AOI} other {# AOIs}}",
+      "aoiListTitle": "Areas of Interest ({count})",
+      "aoiLabel": "AOI #{number}",
+      "classCount": "{count, plural, one {# class} other {# classes}}",
+      "shapes": { "rectangle": "Rectangle", "polygon": "Polygon" },
+      "authors": { "USER": "Annotator", "EXPERT": "Expert", "ML": "Model" }
     },
     "notReady": {
       "title": "Annotating isn't available yet",

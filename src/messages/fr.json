@@ -679,7 +679,14 @@
       "classifications": "Classifications :",
       "noDetails": "Aucun détail d'annotation disponible.",
       "noClassifications": "Aucune classification trouvée",
-      "close": "Fermer"
+      "close": "Fermer",
+      "annotationCount": "{count, plural, one {# annotation} other {# annotations}}",
+      "aoiCount": "{count, plural, one {# ZDI} other {# ZDI}}",
+      "aoiListTitle": "Zones d'intérêt ({count})",
+      "aoiLabel": "ZDI n° {number}",
+      "classCount": "{count, plural, one {# classe} other {# classes}}",
+      "shapes": { "rectangle": "Rectangle", "polygon": "Polygone" },
+      "authors": { "USER": "Annotateur", "EXPERT": "Expert", "ML": "Modèle" }
     },
     "notReady": {
       "title": "L'annotation n'est pas encore disponible",
