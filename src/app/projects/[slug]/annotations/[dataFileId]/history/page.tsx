@@ -15,6 +15,7 @@ import { Button } from "@/app/_components/ui/button";
 import type { HistoryVersion } from "@/app/_components/annotations/history/types";
 import { HistoryList } from "@/app/_components/annotations/history/history-list";
 import { VersionView } from "@/app/_components/annotations/history/version-view";
+import { VersionSteps } from "@/app/_components/annotations/history/version-steps";
 import { fetchLegendClasses } from "@/lib/class-legend";
 
 
@@ -65,7 +66,13 @@ async function fetchRevisions(dataFileId: string) {
     },
   });
 }
-
+// The project's current workflow, to replay a version's trace on it.
+async function fetchWorkflowConfig(projectId: string): Promise<string | null> {
+  const config = await prisma.configuration.findUnique({
+    where: { projectId_type: { projectId, type: "annotation_workflow" } },
+  });
+  return (config?.settings as { workflow?: string })?.workflow || null;
+}
 // AnnotationRevision has a userId but no relation to User: one query for all names.
 async function fetchUserNames(ids: (string | null)[]) {
   const unique = Array.from(new Set(ids.filter((id): id is string => id !== null)));
@@ -134,7 +141,7 @@ export default async function AnnotationHistoryPage({
   ];
   // Colours and translated labels for the version view.
   const legendClasses = await fetchLegendClasses(project.id);
-
+  const workflowYaml = await fetchWorkflowConfig(project.id);
   // Same numbering as the list: revisions from 1, the current version after the newest.
   const currentNumber = Math.max(0, ...revisions.map((r) => r.revision)) + 1;
   const numberOf = (v: HistoryVersion) => v.revision ?? currentNumber;
@@ -166,7 +173,17 @@ export default async function AnnotationHistoryPage({
           version={viewed}
           versionNumber={numberOf(viewed)}
           classes={legendClasses}
-        />
+        >
+          <VersionSteps
+            key={urlKey(viewed)}
+            version={viewed}
+            workflowYaml={workflowYaml}
+            projectId={project.id}
+            slug={slug}
+            imageUrl={`/api/files/${dataFile.id}`}
+            classes={legendClasses}
+          />
+        </VersionView>
       )}
       <p className="text-sm text-gray-700 dark:text-gray-300">
         {t("versionCount", { count: versions.length })}

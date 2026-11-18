@@ -703,6 +703,13 @@
           "high": "High"
         },
         "subcategories": "Sub-categories"
+      },
+      "steps": {
+        "title": "Steps",
+        "loading": "Loading steps…",
+        "noTrace": "Recorded before annotation steps were kept: only the crystals are shown.",
+        "otherWorkflow": "Recorded with workflow {version}: its steps cannot be shown with the current workflow. Only the crystals are shown.",
+        "otherWorkflowUnknown": "Recorded with another workflow: its steps cannot be shown with the current workflow. Only the crystals are shown."
       }
     },
     "preview": {

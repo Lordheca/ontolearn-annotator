@@ -703,6 +703,13 @@
           "high": "Élevée"
         },
         "subcategories": "Sous-catégories"
+      },
+      "steps": {
+        "title": "Étapes",
+        "loading": "Chargement des étapes…",
+        "noTrace": "Enregistrée avant la conservation des étapes d'annotation : seuls les cristaux sont affichés.",
+        "otherWorkflow": "Enregistrée avec le workflow {version} : ses étapes ne peuvent pas être affichées avec le workflow actuel. Seuls les cristaux sont affichés.",
+        "otherWorkflowUnknown": "Enregistrée avec un autre workflow : ses étapes ne peuvent pas être affichées avec le workflow actuel. Seuls les cristaux sont affichés."
       }
     },
     "preview": {
