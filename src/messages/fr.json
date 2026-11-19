@@ -798,7 +798,8 @@
       "all": "Tous",
       "annotatedBtn": "Annotés",
       "pendingBtn": "En Attente",
-      "disagreeBtn": "Expert et Modèle en Désaccord"
+    "disagreeBtn": "Expert et Modèle en Désaccord",
+    "undecidedBtn": "Cristaux Indécis"
     },
     "table": {
       "filename": "Nom du Fichier",
@@ -813,8 +814,16 @@
       "expertCategory": "Catégorie de l'Expert",
       "mlSuggestion": "Suggestion du Modèle",
       "finalCategory": "Catégorie Finale",
-      "mlPending": "En Attente"
-    },
+    "mlPending": "En Attente",
+    "finalQuality": "Qualité Finale",
+    "quality": {
+      "low": "Faible",
+      "medium": "Moyenne",
+      "high": "Élevée",
+      "undecided": "Indécis",
+      "votes": "{count, plural, one {# vote} other {# votes}}"
+    }
+  },
     "status": {
       "complete": "Terminé",
       "pending": "En Attente"

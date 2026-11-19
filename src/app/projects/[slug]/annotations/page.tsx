@@ -12,6 +12,8 @@ import type { StyledClass } from "@/lib/annotation-style";
 import { DataFileDestination } from "@prisma/client";
 import { annotatorIds, withUserNames } from "@/lib/annotator-names";
 import { fetchUserNames } from "@/services/user";
+import { auth } from "@/server/auth";
+import { loadImageQualities } from "@/lib/quality-vote-store";
 
 async function fetchDataFiles(projectId: string) {
   // Only the fields the table, the category summaries and the preview read.
@@ -70,6 +72,22 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
 
   if (!allDataFiles) return notFound();
 
+  // Final quality column (F1-09): an ADMIN sees every result, a USER only those of the
+  // crystals they voted on (decision 13). Without a session or membership, only counts.
+  const session = await auth();
+  const viewerId = session?.user?.id ?? null;
+  const member = viewerId
+    ? await prisma.projectMember.findFirst({
+        where: { projectId, userId: viewerId },
+        select: { role: true },
+      })
+    : null;
+  const qualities = await loadImageQualities(
+    prisma,
+    allDataFiles.map((dataFile) => dataFile.id),
+    { userId: viewerId ?? "", seesAll: member?.role === "ADMIN" },
+  );
+
   // The table's counts, status, authors and previews mean "annotated by a person".
   // Expert and ML annotations are loaded too (the category columns will read them),
   // but are kept out of what the existing table logic sees.
@@ -87,6 +105,7 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
       categories: summarizeCategories(dataFile.annotations),
       finalCategories: summarizeFinalCategories(userAnnotations),
       revisionCount: dataFile._count.annotationRevisions,
+      qualities: qualities.get(dataFile.id) ?? { crystals: [], hasUndecided: false },
     };
   });
 

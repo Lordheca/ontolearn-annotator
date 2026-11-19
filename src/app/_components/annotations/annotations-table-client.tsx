@@ -9,6 +9,7 @@ import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
 import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
+import type { CrystalQuality, ImageQualities } from "@/lib/quality-votes";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { annotatorsOf } from "@/lib/annotator-names";
 import type { StyledClass } from "@/lib/annotation-style";
@@ -40,6 +41,8 @@ type DataFile = {
   finalCategories: FinalCategory[];
   /** Past versions kept by F1-07; the History link shows only when > 0. */
   revisionCount: number;
+  /** Final quality of each votable crystal, as the viewer may see it (F1-09, decision 13). */
+  qualities: ImageQualities;
 };
 
 type Props = {
@@ -51,13 +54,19 @@ type Props = {
 const NO_CLASSES: StyledClass[] = [];
 const PAGE_SIZE = 50; 
 
-type FilterStatus = "all" | "annotated" | "pending" | "disagree";
+type FilterStatus = "all" | "annotated" | "pending" | "disagree" | "undecided";
 type SortField = "name" | "createdAt" | "annotationDate" | "annotationCount";
 type SortOrder = "asc" | "desc";
 
 export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }: Props) {
   const t = useTranslations("Annotations");
   const locale = useLocale();
+    // Text of one crystal's chip in the Final quality column (F1-09).
+  const qualityText = (crystal: CrystalQuality) => {
+    if (crystal.final !== null) return t(`table.quality.${crystal.final}`);
+    if (crystal.hidden) return t("table.quality.votes", { count: crystal.total });
+    return "—";
+  };
   const classText = (c: { code: string | null; name: string; translations?: unknown }) =>
     classLabelWithCode(c, locale);
   const [search, setSearch] = useState("");
@@ -85,6 +94,8 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
       filtered = filtered.filter((df) => df.annotations.length === 0);
     } else if (filterStatus === "disagree") {
       filtered = filtered.filter((df) => expertMlDisagree(df.categories));
+    } else if (filterStatus === "undecided") {
+      filtered = filtered.filter((df) => df.qualities.hasUndecided);
     }
 
     // Sort
@@ -139,8 +150,9 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
     const pending = total - annotated;
     const totalAnnotations = dataFiles.reduce((sum, df) => sum + df.annotations.length, 0);
     const disagree = dataFiles.filter((df) => expertMlDisagree(df.categories)).length;
+    const undecided = dataFiles.filter((df) => df.qualities.hasUndecided).length;
 
-    return { total, annotated, pending, totalAnnotations, disagree };
+    return { total, annotated, pending, totalAnnotations, disagree, undecided };
   }, [dataFiles]);
 
   const handleSort = (field: SortField) => {
@@ -267,6 +279,14 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
               <AlertTriangle className="w-4 h-4 mr-1" />
               {t("filters.disagreeBtn")} ({stats.disagree})
             </Button>
+            <Button
+              variant={filterStatus === "undecided" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterStatus("undecided")}
+              className={filterStatus === "undecided" ? "bg-amber-600 hover:bg-amber-700 text-white" : ""}
+            >
+              {t("filters.undecidedBtn")} ({stats.undecided})
+            </Button>
           </div>
         </div>
       </div>
@@ -302,6 +322,9 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {t("table.finalCategory")}
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  {t("table.finalQuality")}
                 </th>
                 <th
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -404,6 +427,29 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                         </span>
                       ) : (
                         <span className="text-gray-400 dark:text-gray-500">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-sm">
+                      {df.qualities.crystals.length === 0 ? (
+                        <span className="text-gray-400 dark:text-gray-500">—</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1 max-w-[14rem]">
+                          {df.qualities.crystals.map((crystal, index) => (
+                            <span
+                              key={crystal.crystalKey}
+                              title={t("table.quality.votes", { count: crystal.total })}
+                              className={
+                                crystal.final === "undecided"
+                                  ? "whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100"
+                                  : crystal.final !== null
+                                    ? "whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100"
+                                    : "whitespace-nowrap px-1.5 py-0.5 rounded text-xs text-gray-500 dark:text-gray-400"
+                              }
+                            >
+                              {index + 1}. {qualityText(crystal)}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

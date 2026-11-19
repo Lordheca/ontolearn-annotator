@@ -7,7 +7,15 @@
 import { Prisma } from "@prisma/client";
 import type { PrismaTx } from "@/lib/annotations";
 import type { AnnotationSnapshot } from "@/lib/annotation-snapshot";
-import { tally, votesToCast, votesToReset, type QualityValue, type VoteTally, } from "@/lib/quality-votes";
+import {
+    summarizeImageQualities,
+    tally,
+    votesToCast,
+    votesToReset,
+    type ImageQualities,
+    type QualityValue,
+    type VoteTally,
+} from "@/lib/quality-votes";
 
 /**
  * Sets the person's active vote on a crystal: changes it if there is one, creates it
@@ -102,6 +110,14 @@ export type CrystalVotes = {
     tally: VoteTally | null;
 };
 
+/** A votable crystal: a USER annotation with a region, a key and a quality, not a sub-category. */
+const VOTABLE_CRYSTAL: Prisma.AnnotationWhereInput = {
+    author: "USER",
+    parentAnnotationId: null,
+    crystalKey: { not: null },
+    quality: { not: null },
+    areaOfInterestId: { not: null },
+};
 /**
  * Keys of the crystals of an image that can be voted on, in save order: USER
  * annotations with a region, a key and a quality, that are not sub-categories. Irregular
@@ -109,14 +125,7 @@ export type CrystalVotes = {
  */
 export async function votableCrystalKeys(tx: PrismaTx, dataFileId: string): Promise<string[]> {
     const rows = await tx.annotation.findMany({
-        where: {
-            dataFileId,
-            author: "USER",
-            parentAnnotationId: null,
-            crystalKey: { not: null },
-            quality: { not: null },
-            areaOfInterestId: { not: null },
-        },
+        where: { dataFileId, ...VOTABLE_CRYSTAL },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         select: { crystalKey: true },
     });
@@ -153,4 +162,52 @@ export async function loadCrystalVotes(
             tally: myVote !== null || input.seesAll ? counted : null,
         };
     });
+}
+
+/**
+ * The quality of the votable crystals of many images, as `viewer` may see it: the
+ * Annotations table's "Final quality" column (F1-09 step 5). Two queries for the whole
+ * table instead of two per image. Images without votable crystals are left out.
+ */
+export async function loadImageQualities(
+    tx: PrismaTx,
+    dataFileIds: string[],
+    viewer: { userId: string; seesAll: boolean }
+): Promise<Map<string, ImageQualities>> {
+    const result = new Map<string, ImageQualities>();
+    if (dataFileIds.length === 0) {
+        return result;
+    }
+
+    const [crystals, votes] = await Promise.all([
+        tx.annotation.findMany({
+            where: { dataFileId: { in: dataFileIds }, ...VOTABLE_CRYSTAL },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            select: { dataFileId: true, crystalKey: true },
+        }),
+        tx.qualityVote.findMany({
+            where: { dataFileId: { in: dataFileIds }, active: true },
+            select: { dataFileId: true, crystalKey: true, userId: true, value: true },
+        }),
+    ]);
+
+    const keysByImage = new Map<string, string[]>();
+    for (const { dataFileId, crystalKey } of crystals) {
+        if (!dataFileId || !crystalKey) continue;
+        const keys = keysByImage.get(dataFileId) ?? [];
+        keys.push(crystalKey);
+        keysByImage.set(dataFileId, keys);
+    }
+
+    const votesByImage = new Map<string, typeof votes>();
+    for (const vote of votes) {
+        const imageVotes = votesByImage.get(vote.dataFileId) ?? [];
+        imageVotes.push(vote);
+        votesByImage.set(vote.dataFileId, imageVotes);
+    }
+
+    keysByImage.forEach((keys, dataFileId) => {
+        result.set(dataFileId, summarizeImageQualities(keys, votesByImage.get(dataFileId) ?? [], viewer));
+    });
+    return result;
 }

@@ -798,7 +798,8 @@
       "all": "All",
       "annotatedBtn": "Annotated",
       "pendingBtn": "Pending",
-      "disagreeBtn": "Expert and model disagree"
+    "disagreeBtn": "Expert and model disagree",
+    "undecidedBtn": "Has undecided crystals"
     },
     "table": {
       "filename": "Filename",
@@ -813,8 +814,16 @@
       "expertCategory": "Expert category",
       "mlSuggestion": "ML suggestion",
       "finalCategory": "Final category",
-      "mlPending": "Pending"
-    },
+    "mlPending": "Pending",
+    "finalQuality": "Final quality",
+    "quality": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "undecided": "Undecided",
+      "votes": "{count, plural, one {# vote} other {# votes}}"
+    }
+  },
     "status": {
       "complete": "Complete",
       "pending": "Pending"

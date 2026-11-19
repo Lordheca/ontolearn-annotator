@@ -798,7 +798,8 @@
       "all": "すべて",
       "annotatedBtn": "アノテーション済み",
       "pendingBtn": "保留中",
-      "disagreeBtn": "専門家とモデルの不一致"
+    "disagreeBtn": "専門家とモデルの不一致",
+    "undecidedBtn": "未決定の結晶あり"
     },
     "table": {
       "filename": "ファイル名",
@@ -813,8 +814,16 @@
       "expertCategory": "専門家のカテゴリ",
       "mlSuggestion": "モデルの提案",
       "finalCategory": "最終カテゴリ",
-      "mlPending": "処理待ち"
-    },
+    "mlPending": "処理待ち",
+    "finalQuality": "最終品質",
+    "quality": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "undecided": "未決定",
+      "votes": "{count}票"
+    }
+  },
     "status": {
       "complete": "完了",
       "pending": "保留中"

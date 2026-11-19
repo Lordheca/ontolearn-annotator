@@ -95,3 +95,48 @@ export function votesToCast(
     }
     return cast;
 }
+
+/** One votable crystal of an image, as one person may see it in the Annotations table. */
+export type CrystalQuality = {
+    crystalKey: string;
+    /** Number of active votes: always visible. */
+    total: number;
+    /**
+     * The final quality; null without votes, or while the viewer may not see it yet:
+     * a USER sees it only after voting on that crystal, an ADMIN always (decision 13).
+     */
+    final: VoteTally["final"];
+    /** There are votes, but the viewer may not see the result yet. */
+    hidden: boolean;
+};
+
+export type ImageQualities = {
+    crystals: CrystalQuality[];
+    /** At least one crystal whose result the viewer can see is "undecided". */
+    hasUndecided: boolean;
+};
+
+/**
+ * The quality of each votable crystal of one image for the Annotations table (F1-09
+ * step 5). `crystalKeys` are the image's votable crystals in save order; `votes` its
+ * active votes (votes of other keys are ignored). Hidden results never count as
+ * undecided, so the filter cannot reveal what the column hides.
+ */
+export function summarizeImageQualities(
+    crystalKeys: readonly string[],
+    votes: ReadonlyArray<{ crystalKey: string; userId: string; value: string }>,
+    viewer: { userId: string; seesAll: boolean }
+): ImageQualities {
+    const crystals = crystalKeys.map((crystalKey) => {
+        const crystalVotes = votes.filter((vote) => vote.crystalKey === crystalKey);
+        const counted = tally(crystalVotes.map((vote) => vote.value));
+        const visible = viewer.seesAll || crystalVotes.some((vote) => vote.userId === viewer.userId);
+        return {
+            crystalKey,
+            total: counted.total,
+            final: visible ? counted.final : null,
+            hidden: !visible && counted.total > 0,
+        };
+    });
+    return { crystals, hasUndecided: crystals.some((crystal) => crystal.final === "undecided") };
+}
