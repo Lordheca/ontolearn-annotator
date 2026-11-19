@@ -140,3 +140,35 @@ export function summarizeImageQualities(
     });
     return { crystals, hasUndecided: crystals.some((crystal) => crystal.final === "undecided") };
 }
+
+/** The votes a crystal had when an edit reset them (redrawn, removed or class changed). */
+export type ResetCrystalVotes = { crystalKey: string; tally: VoteTally };
+
+/**
+ * Reset votes grouped for the history (F1-09 step 5): revision number -> one entry per
+ * crystal, with the tally the crystal had. `resetInRevision` is the revision that holds
+ * the version the votes were cast on, so they are shown on that version. Votes without
+ * one (reset on a first save, which cannot happen today) are left out. Crystals keep the
+ * order of the votes given, so pass them oldest first.
+ */
+export function groupResetVotes(
+    votes: ReadonlyArray<{ crystalKey: string; value: string; resetInRevision: number | null }>
+): Map<number, ResetCrystalVotes[]> {
+    const values = new Map<number, Map<string, string[]>>();
+    for (const { crystalKey, value, resetInRevision } of votes) {
+        if (resetInRevision === null) continue;
+        const crystals = values.get(resetInRevision) ?? new Map<string, string[]>();
+        crystals.set(crystalKey, [...(crystals.get(crystalKey) ?? []), value]);
+        values.set(resetInRevision, crystals);
+    }
+
+    const result = new Map<number, ResetCrystalVotes[]>();
+    values.forEach((crystals, revision) => {
+        const entries: ResetCrystalVotes[] = [];
+        crystals.forEach((crystalValues, crystalKey) => {
+            entries.push({ crystalKey, tally: tally(crystalValues) });
+        });
+        result.set(revision, entries);
+    });
+    return result;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeImageQualities } from "@/lib/quality-votes";
+import { groupResetVotes, summarizeImageQualities } from "@/lib/quality-votes";
 
 // A: 2 high + 1 low -> high. B: 1 low + 1 high -> undecided. C: no votes.
 const keys = ["A", "B", "C"];
@@ -47,5 +47,29 @@ describe("summarizeImageQualities", () => {
             crystals: [],
             hasUndecided: false,
         });
+    });
+});
+
+describe("groupResetVotes", () => {
+    it("groups reset votes by revision and crystal, with their tally", () => {
+        const grouped = groupResetVotes([
+            { crystalKey: "A", value: "high", resetInRevision: 2 },
+            { crystalKey: "A", value: "low", resetInRevision: 2 },
+            { crystalKey: "B", value: "medium", resetInRevision: 2 },
+            { crystalKey: "A", value: "high", resetInRevision: 3 },
+            { crystalKey: "C", value: "low", resetInRevision: null },
+        ]);
+        expect(Array.from(grouped.keys())).toEqual([2, 3]);
+        expect(grouped.get(2)).toEqual([
+            { crystalKey: "A", tally: { low: 1, medium: 0, high: 1, total: 2, final: "undecided" } },
+            { crystalKey: "B", tally: { low: 0, medium: 1, high: 0, total: 1, final: "medium" } },
+        ]);
+        expect(grouped.get(3)).toEqual([
+            { crystalKey: "A", tally: { low: 0, medium: 0, high: 1, total: 1, final: "high" } },
+        ]);
+    });
+
+    it("returns nothing without reset votes", () => {
+        expect(groupResetVotes([]).size).toBe(0);
     });
 });

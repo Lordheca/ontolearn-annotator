@@ -702,7 +702,9 @@
           "medium": "Medium",
           "high": "High"
         },
-        "subcategories": "Sub-categories"
+        "subcategories": "Sub-categories",
+        "resetVotes": "{count, plural, one {# vote} other {# votes}} reset by the next save",
+        "resetUndecided": "Undecided"
       },
       "steps": {
         "title": "Steps",

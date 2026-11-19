@@ -18,6 +18,7 @@ import { VersionView } from "@/app/_components/annotations/history/version-view"
 import { VersionSteps } from "@/app/_components/annotations/history/version-steps";
 import { VersionCompare } from "@/app/_components/annotations/history/version-compare";
 import { fetchLegendClasses } from "@/lib/class-legend";
+import { groupResetVotes } from "@/lib/quality-votes";
 
 
 async function fetchDataFile(projectId: string, dataFileId: string) {
@@ -110,10 +111,17 @@ export default async function AnnotationHistoryPage({
     return notFound();
   }
 
-  const [current, revisions] = await Promise.all([
+  const [current, revisions, resetVoteRows] = await Promise.all([
     fetchCurrentVersion(dataFile.id),
     fetchRevisions(dataFile.id),
+    // Votes reset by an edit (F1-09): active is NULL once reset, never false.
+    prisma.qualityVote.findMany({
+      where: { dataFileId: dataFile.id, active: null, resetInRevision: { not: null } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { crystalKey: true, value: true, resetInRevision: true },
+    }),
   ]);
+  const resetVotesByRevision = groupResetVotes(resetVoteRows);
   const names = await fetchUserNames([current?.userId ?? null, ...revisions.map((r) => r.userId)]);
   const nameOf = (id: string | null) => (id ? names.get(id) || null : null);
 
@@ -138,6 +146,7 @@ export default async function AnnotationHistoryPage({
       workflowVersion: r.workflowVersion,
       trace: r.trace,
       snapshot: r.annotations as unknown as AnnotationSnapshot,
+      resetVotes: resetVotesByRevision.get(r.revision) ?? [],
     })),
   ];
   // Colours and translated labels for the version view.

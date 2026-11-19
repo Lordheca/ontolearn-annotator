@@ -702,7 +702,9 @@
           "medium": "Moyenne",
           "high": "Élevée"
         },
-        "subcategories": "Sous-catégories"
+        "subcategories": "Sous-catégories",
+        "resetVotes": "{count, plural, one {# vote réinitialisé} other {# votes réinitialisés}} à l’enregistrement suivant",
+        "resetUndecided": "Indécis"
       },
       "steps": {
         "title": "Étapes",

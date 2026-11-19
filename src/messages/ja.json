@@ -702,7 +702,9 @@
           "medium": "中",
           "high": "高"
         },
-        "subcategories": "サブカテゴリー"
+        "subcategories": "サブカテゴリー",
+        "resetVotes": "次の保存でリセットされた投票：{count}票",
+        "resetUndecided": "未決定"
       },
       "steps": {
         "title": "ステップ",

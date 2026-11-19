@@ -34,6 +34,11 @@ export function VersionView({ imageUrl, version, versionNumber, classes, childre
     () => new Map(styleRegions(regions, classes, locale).map((r) => [r.id, r.color])),
     [regions, classes, locale]
   );
+  // Quality votes reset when this version was replaced, by crystal key (F1-09).
+  const resetByKey = useMemo(
+    () => new Map((version.resetVotes ?? []).map((r) => [r.crystalKey, r.tally])),
+    [version.resetVotes]
+  );
 
   const classText = (crystal: SnapshotCrystal) => {
     const c = mainClass(crystal);
@@ -83,6 +88,7 @@ export function VersionView({ imageUrl, version, versionNumber, classes, childre
                 const drawn = hasArea(group.crystal);
                 const id = groupRegionId(g);
                 const heading = drawn ? t("crystal", { n: ++crystalNumber }) : t("imageLevel");
+                const reset = group.crystal.crystalKey ? resetByKey.get(group.crystal.crystalKey) : undefined;
                 return (
                   <li
                     key={id}
@@ -110,6 +116,21 @@ export function VersionView({ imageUrl, version, versionNumber, classes, childre
                         </>
                       )}
                     </dl>
+                    {reset && (
+                      <div className="mt-1 rounded bg-gray-50 dark:bg-gray-900 px-2 py-1 text-xs text-gray-600 dark:text-gray-400">
+                        <div>{t("resetVotes", { count: reset.total })}</div>
+                        <div>
+                          {qualityLabels.low} {reset.low} · {qualityLabels.medium} {reset.medium} ·{" "}
+                          {qualityLabels.high} {reset.high}
+                          {reset.final && (
+                            <>
+                              {" → "}
+                              {reset.final === "undecided" ? t("resetUndecided") : qualityLabels[reset.final]}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
                     {group.subcategories.length > 0 && (
                       <div className="mt-1">
                         <span className="text-gray-500 dark:text-gray-400">{t("subcategories")}</span>
