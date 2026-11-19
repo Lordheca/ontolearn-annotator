@@ -8,6 +8,8 @@ export type DashboardCategories = {
     agreement: { agree: number; compared: number };
     modelVersion: string | null;
     testAccuracy: number | null;
+    /** Images the current model has classified, out of all images. */
+    coverage: { classified: number; total: number };
     distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     withExpert: number;
     withoutExpert: number;
@@ -48,23 +50,38 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
         }),
     ]);
 
+        // Current model: the version of the newest ML prediction in the project. Agreement only
+    // counts that version's predictions, so a reclassification in progress does not mix models.
+    let modelVersion: string | null = null;
+    let newestAt = -Infinity;
+    for (const file of files) {
+        for (const a of file.annotations) {
+            if (a.author !== "ML" || !a.modelVersion || a.annotationTypes.length === 0) continue;
+            const at = a.createdAt.getTime();
+            if (at > newestAt) {
+                newestAt = at;
+                modelVersion = a.modelVersion;
+            }
+        }
+    }
+
     const countByClassId = new Map<string, number>();
     let agree = 0;
     let compared = 0;
     let withExpert = 0;
-    let newestMl: { version: string; at: number } | null = null;
+    let classified = 0;
 
     for (const file of files) {
-        const categories = summarizeCategories(file.annotations);
+        const current = file.annotations.filter(
+            (a) => a.author === "EXPERT" || (a.author === "ML" && a.modelVersion === modelVersion),
+        );
+        const categories = summarizeCategories(current);
         const expertId = categories.expert?.id;
         if (expertId) {
             withExpert++;
             countByClassId.set(expertId, (countByClassId.get(expertId) ?? 0) + 1);
         }
-        if (categories.ml) {
-            const at = categories.ml.createdAt.getTime();
-            if (!newestMl || at > newestMl.at) newestMl = { version: categories.ml.modelVersion, at };
-        }
+        if (categories.ml?.labels[0]) classified++;
         if (categories.expert && categories.ml?.labels[0]) {
             compared++;
             if (!expertMlDisagree(categories)) agree++;
@@ -75,11 +92,11 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
         .filter((c) => c.status === "ACTIVE" || countByClassId.has(c.id))
         .map((c) => ({ code: c.code, name: c.name, translations: c.translations, count: countByClassId.get(c.id) ?? 0 }));
 
-    const modelVersion = newestMl?.version || null;
     return {
         agreement: { agree, compared },
         modelVersion,
         testAccuracy: modelVersion ? MODEL_TEST_ACCURACY[modelVersion] ?? null : null,
+        coverage: { classified, total: files.length },
         distribution,
         withExpert,
         withoutExpert: files.length - withExpert,

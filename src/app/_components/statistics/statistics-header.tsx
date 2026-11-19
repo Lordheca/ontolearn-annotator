@@ -17,12 +17,16 @@ export default async function StatisticsHeader({ projectId, categories }: Props)
     const agreementValue = compared > 0
         ? t('agreementValue', { value: ((agree / compared) * 100).toFixed(1) })
         : t('agreementNone');
+    const { classified, total } = categories.coverage;
     const agreementDetails = [
         compared > 0 ? t('agreementDetail', { agree, compared }) : null,
         categories.modelVersion && categories.testAccuracy !== null
             ? t('testAccuracy', { version: categories.modelVersion, value: (categories.testAccuracy * 100).toFixed(1) })
             : null,
-    ].filter(Boolean).join(" · ");
+        categories.modelVersion && classified < total
+            ? t('coverage', { version: categories.modelVersion, classified, total })
+            : null,
+        ].filter(Boolean).join(" · ");
 
     return (
         <>
