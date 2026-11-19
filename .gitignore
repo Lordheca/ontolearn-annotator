@@ -59,3 +59,6 @@ public/img/projects/*
 scripts/.seed-new-workflow.*.json
 examples/water_crystal_classification/model/
 scripts/.seed-f1-08-history.*.json
+
+# Benchmark for only cpu
+bench/

@@ -31,8 +31,7 @@ tdfs build ./datasets/epp_dataset
 
 `02_upload/upload.py` finishes the zip uploads. Uploading a zip in the platform only
 stores it and creates a source in `PENDING`; every 20 seconds the worker takes the
-pending zip sources, extracts each zip, stores each image as it is (original size), stores them
-in the project and, if the zip has a label file at its root (`image_name;label`, `.csv`
+pending zip sources, extracts each zip, stores each image as it is (original size), if the zip has a label file at its root (`image_name;label`, `.csv`
 or `.xlsx`), stores the expert category of each image. The source then shows as
 `COMPLETED` (or `FAILED`, with the reason) in the *Sources* tab.
 

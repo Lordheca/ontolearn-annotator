@@ -1,0 +1,7 @@
+# Run the workers without an NVIDIA GPU (e.g. an office laptop).
+# docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
+services:
+  inference:
+    deploy: !reset {}
+  playground:
+    deploy: !reset {}
