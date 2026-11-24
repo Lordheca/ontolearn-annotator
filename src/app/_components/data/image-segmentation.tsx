@@ -14,11 +14,27 @@ import { ZoomIn, ZoomOut, View, Maximize, Minimize, Hand } from 'lucide-react';
 import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotation-style';
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
+import { pathToPoints, simplifyPolygon } from '@/lib/polygon-simplify';
 
+type DrawingTool = 'rectangle' | 'polygon' | 'freehand';
+
+/** Annotorious' own name for each tool ('freehand' comes from the selector pack). */
+const ANNOTORIOUS_TOOL: Record<DrawingTool, string> = {
+  rectangle: 'rect',
+  polygon: 'polygon',
+  freehand: 'freehand',
+};
+
+/** The tools a step offers, in toolbar order; the first one is selected on open. */
+function allowedTools(toolType: 'rectangle' | 'polygon' | 'freehand' | 'both' | DrawingTool[] | undefined): DrawingTool[] {
+  if (Array.isArray(toolType)) return toolType;
+  if (!toolType || toolType === 'both') return ['polygon', 'rectangle'];
+  return [toolType];
+}
 
 interface ImageSegmentationProps {
   imageUrl: string;
-  toolType?: 'rectangle' | 'polygon' | 'both';
+  toolType?: 'rectangle' | 'polygon' | 'freehand' | 'both' | DrawingTool[];
   allowMultiple?: boolean;
   onAreaSelected: (coordinates: any) => void;
   existingRegions?: DrawnRegion[];
@@ -64,7 +80,21 @@ function parseAnnotationGeometry(annotation: any) {
       }
     }
   }
-
+  // Freehand (pen) via SVG selector with <path d="...">: saved as a plain polygon,
+  // so the history, preview and table code need no change.
+  if (selector.type === 'SvgSelector' && typeof selector.value === 'string') {
+    const pathMatch = selector.value.match(/\sd=["']([^"']+)["']/);
+    if (pathMatch) {
+      const points = simplifyPolygon(pathToPoints(pathMatch[1]));
+      if (points.length > 2) {
+        return {
+          type: 'polygon',
+          coordinates: points,
+          timestamp: new Date().toISOString(),
+        };
+      }
+    }
+  }
   return { type: 'unknown', raw: annotation };
 }
 
@@ -80,9 +110,8 @@ export function ImageSegmentation({
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [annotate, setAnnotate] = useState<any>(null);
-  const [selectedTool, setSelectedTool] = useState<'mouse' | 'rectangle' | 'polygon'>(
-    toolType === 'rectangle' ? 'rectangle' : 'polygon'
-  );
+  const tools = allowedTools(toolType);
+  const [selectedTool, setSelectedTool] = useState<'mouse' | DrawingTool>(tools[0]);
   // Store only raw coordinates (rectangle object or polygon points array)
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);
@@ -118,7 +147,7 @@ export function ImageSegmentation({
 
     // initialize tool
     annotorious.setDrawingEnabled(true);
-    annotorious.setDrawingTool(selectedTool === 'rectangle' ? 'rect' : 'polygon');
+    annotorious.setDrawingTool(ANNOTORIOUS_TOOL[selectedTool === 'mouse' ? tools[0] : selectedTool]);
 
     // events
     annotorious.on('createSelection', (selection: any) => {
@@ -200,7 +229,7 @@ export function ImageSegmentation({
       annotate.setDrawingEnabled(false);
     } else {
       annotate.setDrawingEnabled(true);
-      annotate.setDrawingTool(selectedTool === 'rectangle' ? 'rect' : 'polygon');
+      annotate.setDrawingTool(ANNOTORIOUS_TOOL[selectedTool]);
       annotate.cancelSelected();
     }
   }, [selectedTool, annotate]);
@@ -284,13 +313,31 @@ export function ImageSegmentation({
     >
       <div className="p-2 flex items-center gap-2 text-sm">
         <span className="font-medium">{t("toolLabel")}</span>
-        {(toolType === 'polygon' || toolType === 'both') && (
+        {tools.includes('polygon') && (
           <Button
             variant={selectedTool === 'polygon' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setSelectedTool('polygon')}
           >
             {t("tools.polygon")}
+          </Button>
+        )}
+        {tools.includes('rectangle') && (
+          <Button
+            variant={selectedTool === 'rectangle' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setSelectedTool('rectangle')}
+          >
+            {t("tools.rectangle")}
+          </Button>
+        )}
+        {tools.includes('freehand') && (
+          <Button
+            variant={selectedTool === 'freehand' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setSelectedTool('freehand')}
+          >
+            {t("tools.freehand")}
           </Button>
         )}
         {(toolType === 'rectangle' || toolType === 'both') && (

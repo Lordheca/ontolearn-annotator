@@ -44,6 +44,7 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "@recogito/annotorious-better-polygon": "^0.2.0",
     "@recogito/annotorious-openseadragon": "^2.7.18",
+    "@recogito/annotorious-selector-pack": "^0.6.1",
     "@recogito/annotorious-toolbar": "^1.2.0",
     "@t3-oss/env-nextjs": "^0.11.0",
     "@tanstack/react-query": "^5.51.11",

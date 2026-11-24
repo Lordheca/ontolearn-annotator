@@ -137,7 +137,12 @@ export const YesNoFieldSchema = BaseFieldSchema.extend({
 export const AreaSelectFieldSchema = BaseFieldSchema.extend({
   type: z.literal('area_select'),
   imageSource: z.string().optional(),
-  toolType: z.enum(['rectangle', 'polygon', 'both']).default('both'),
+  toolType: z
+    .union([
+      z.enum(['rectangle', 'polygon', 'freehand', 'both']),
+      z.array(z.enum(['rectangle', 'polygon', 'freehand'])).min(1),
+    ])
+    .default('both'),
   allowMultiple: z.boolean().default(false),
 }).strict();
 
@@ -262,7 +267,12 @@ export const YesNoStateSchema = YesNoStateSchemaBase.refine(
 export const AreaSelectStateSchema = BaseStateSchema.extend({
   type: z.literal('area_select'),
   imageSource: z.string().min(1, 'Image source is required'),
-  toolType: z.enum(['rectangle', 'polygon', 'both']).default('both'),
+  toolType: z
+    .union([
+      z.enum(['rectangle', 'polygon', 'freehand', 'both']),
+      z.array(z.enum(['rectangle', 'polygon', 'freehand'])).min(1),
+    ])
+    .default('both'),
   allowMultiple: z.boolean().default(false),
   fields: z.array(FieldDefinitionSchema).optional(),
   instructions: localizedText().optional(),

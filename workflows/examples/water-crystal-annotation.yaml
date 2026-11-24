@@ -46,7 +46,7 @@ workflow:
         ja: 結晶の領域を選択
         fr: Sélectionner la zone du cristal
       imageSource: ${dataSources.images.data[0].url}
-      toolType: rectangle
+      toolType: [rectangle, freehand]
       allowMultiple: false
       storeAs: crystal.area
 

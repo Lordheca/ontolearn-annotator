@@ -950,6 +950,7 @@
       "tools": {
         "polygon": "Polygone",
         "rectangle": "Rectangle",
+        "freehand": "Main levée",
         "mouse": "Déplacer"
       },
       "mouseHint": "Faites glisser pour déplacer l'image ; utilisez la molette pour zoomer",

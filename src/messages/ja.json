@@ -950,6 +950,7 @@
       "tools": {
         "polygon": "ポリゴン",
         "rectangle": "矩形",
+        "freehand": "ペン",
         "mouse": "移動"
       },
       "mouseHint": "ドラッグで画像を移動、ホイールでズーム",

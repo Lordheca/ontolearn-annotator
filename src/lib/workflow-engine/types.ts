@@ -160,7 +160,7 @@ export interface AreaSelectFieldDefinition extends BaseFieldDefinition {
   /** Image source (URL or context reference) */
   imageSource?: string;
   /** Drawing tool type */
-  toolType?: 'rectangle' | 'polygon' | 'both';
+  toolType?: 'rectangle' | 'polygon' | 'freehand' | 'both' | Array<'rectangle' | 'polygon' | 'freehand'>;
   /** Enable multiple area selection */
   allowMultiple?: boolean;
 }
@@ -315,7 +315,7 @@ export interface AreaSelectState extends BaseState {
   /** Image source (URL or data source reference) */
   imageSource: string;
   /** Drawing tool configuration */
-  toolType?: 'rectangle' | 'polygon' | 'both';
+  toolType?: 'rectangle' | 'polygon' | 'freehand' | 'both' | Array<'rectangle' | 'polygon' | 'freehand'>;
   /** Allow multiple areas */
   allowMultiple?: boolean;
   /** Fields to display after area selection */
