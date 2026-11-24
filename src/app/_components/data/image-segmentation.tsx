@@ -7,6 +7,8 @@ import { v4 as uuid } from 'uuid';
 // @ts-ignore
 import BetterPolygon from '@recogito/annotorious-better-polygon';
 // @ts-ignore
+import SelectorPack from '@recogito/annotorious-selector-pack';
+// @ts-ignore
 import * as Annotorious from '@recogito/annotorious-openseadragon';
 import '@recogito/annotorious-openseadragon/dist/annotorious.min.css';
 import OpenSeadragon from 'openseadragon';
@@ -115,6 +117,9 @@ export function ImageSegmentation({
   // Store only raw coordinates (rectangle object or polygon points array)
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);
+  // True while a region is drawn; read by the Annotorious handlers, which only see
+  // the state of the first render.
+  const hasAreaRef = useRef(false);
   const overlayRef = useRef<RegionOverlay | null>(null);
   const viewerRef = useRef<any>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -144,6 +149,7 @@ export function ImageSegmentation({
     const annotorious = Annotorious(viewerInstance, { disableEditor: true });
     setAnnotate(annotorious);
     BetterPolygon(annotorious);
+    SelectorPack(annotorious, { tools: ['freehand'] });
 
     // initialize tool
     annotorious.setDrawingEnabled(true);
@@ -177,9 +183,11 @@ export function ImageSegmentation({
         lastAnnotationRef.current = annotation;
       }
 
-      // Reset selection and keep drawing enabled
+      // Single-region steps: stop drawing once a region exists, so a stray click
+      // cannot start a second shape. Clear turns drawing back on.
+      hasAreaRef.current = true;
       annotorious.cancelSelected();
-      annotorious.setDrawingEnabled(true);
+      annotorious.setDrawingEnabled(allowMultiple);
     });
 
     // Listen for annotation updates (when user edits existing annotation)
@@ -210,8 +218,7 @@ export function ImageSegmentation({
     });
 
     annotorious.on('cancelSelected', () => {
-      // Keep drawing enabled
-      annotorious.setDrawingEnabled(true);
+      annotorious.setDrawingEnabled(allowMultiple || !hasAreaRef.current);
     });
 
     return () => {
@@ -225,14 +232,28 @@ export function ImageSegmentation({
 
   useEffect(() => {
     if (!annotate) return;
+    // Dragging pans only in Hand mode; in a drawing mode a drag never moves the image.
+    const viewer = viewerRef.current;
+    if (viewer) {
+      viewer.panHorizontal = selectedTool === 'mouse';
+      viewer.panVertical = selectedTool === 'mouse';
+    }
     if (selectedTool === 'mouse') {
       annotate.setDrawingEnabled(false);
     } else {
-      annotate.setDrawingEnabled(true);
+      annotate.setDrawingEnabled(allowMultiple || !hasAreaRef.current);
       annotate.setDrawingTool(ANNOTORIOUS_TOOL[selectedTool]);
       annotate.cancelSelected();
     }
   }, [selectedTool, annotate]);
+
+  // Keep drawing in step with the regions: always on for multi-region steps; for
+  // single-region steps only while no region is drawn (e.g. after Clear).
+  useEffect(() => {
+    hasAreaRef.current = areas.length > 0;
+    if (!annotate || selectedTool === 'mouse') return;
+    annotate.setDrawingEnabled(allowMultiple || areas.length === 0);
+  }, [areas, annotate, allowMultiple, selectedTool]);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
@@ -252,14 +273,14 @@ export function ImageSegmentation({
     // Get fresh annotations from Annotorious in case they were edited
     if (annotate && typeof annotate.getAnnotations === 'function') {
       const currentAnnotations = annotate.getAnnotations();
-      
+
       if (currentAnnotations && currentAnnotations.length > 0) {
         // Parse all current annotations fresh
         const freshAreas = currentAnnotations.map((ann: any) => {
           const parsed = parseAnnotationGeometry(ann);
           return parsed.coordinates ?? parsed;
         });
-        
+
         if (allowMultiple) {
           onAreaSelected(freshAreas);
         } else if (freshAreas[0]) {
@@ -268,7 +289,7 @@ export function ImageSegmentation({
         return;
       }
     }
-    
+
     // Fallback to cached state if Annotorious doesn't have getAnnotations
     if (allowMultiple) {
       onAreaSelected(areas);
@@ -340,15 +361,6 @@ export function ImageSegmentation({
             {t("tools.freehand")}
           </Button>
         )}
-        {(toolType === 'rectangle' || toolType === 'both') && (
-          <Button
-            variant={selectedTool === 'rectangle' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setSelectedTool('rectangle')}
-          >
-            {t("tools.rectangle")}
-          </Button>
-        )}
         <Button
           variant={selectedTool === 'mouse' ? 'default' : 'outline'}
           size="sm"
@@ -392,13 +404,13 @@ export function ImageSegmentation({
       >
         <div ref={containerRef} className="seadragon-viewer" style={{ position: 'relative', height: '100%' }} />
 
-        {areas.length > 0 && (
+        {allowMultiple && areas.length > 0 && (
           <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs">
             ✓ {t("selected", { count: areas.length })}
           </div>
         )}
       </div>
-      
+
       <RegionLegend regions={styledRegions} />
 
       <div className="flex gap-2">
@@ -407,7 +419,7 @@ export function ImageSegmentation({
           disabled={areas.length === 0}
           className="flex-1"
         >
-          {allowMultiple 
+          {allowMultiple
             ? t("confirmMultiple", { count: areas.length })
             : t("confirmSingle")}
         </Button>
