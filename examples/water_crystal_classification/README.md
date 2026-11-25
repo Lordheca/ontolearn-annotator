@@ -8,18 +8,9 @@ Classification and segmentation of water crystals with deep-learning and active 
 
 ## Installation
 
-Create a virtual environment with the following command:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-You can install the required packages with the following command:
-
-```bash
-pip install -r requirements.txt
-```
+The workers run in Docker (see `docker-compose.yml` below); each one has its own
+`requirements.txt` in its folder. The model is trained outside this folder (see the
+handover, section 5).
 
 ## Upload worker
 
