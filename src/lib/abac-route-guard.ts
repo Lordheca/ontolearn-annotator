@@ -7,7 +7,7 @@ import { AbacUnreachableError } from "@/lib/abac-client";
  *
  * 401 for a genuine denial, 503 when ABAC itself is unreachable
  * (AbacUnreachableError) — this lets the ML pipeline scripts that poll these
- * endpoints (playground.py, upload.py, 02_prediction.py, ...) tell "your API
+ * endpoints (playground.py, upload.py, inference.py, ...) tell "your API
  * key doesn't have access, stop" apart from "the auth service is down, retry
  * me later" instead of both looking like the same 401.
  *

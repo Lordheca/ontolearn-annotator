@@ -3,11 +3,10 @@
 Reads the two EPP spreadsheets and writes:
 
 * ``classes.csv``  (``code;name_en;name_ja``) - the class list, in the
-  hierarchical order of the legend. It is the single source of truth for the
-  classes: ``epp_dataset_builder.py`` reads it, and the training notebook saves
-  it next to ``model.keras`` so ``playground.py`` uses the same order.
+hierarchical order of the legend. It is the single source of truth for the
+classes: the platform imports it in Settings > Class types, and the model's classes follow its order.
 * ``data/5k_epp_dataset.csv`` (``image_name;label``) - one row per image,
-  ``label`` being a class code from ``classes.csv``.
+``label`` being a class code from ``classes.csv``.
 
 A class is any legend code with at least one labelled image. Rows whose label
 is not in the legend (e.g. ``X``) are skipped and reported.

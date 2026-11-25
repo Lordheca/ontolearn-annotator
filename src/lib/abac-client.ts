@@ -152,7 +152,7 @@ export async function checkPermission(
  * ApiKey model in schema.prisma) - instead of a signed-in user.
  *
  * Used by the /api/v1 routes the ML pipeline scripts poll (examples/*./playground.py,
- * upload.py, 02_prediction.py), which authenticate with an API key header rather than
+ * upload.py, inference.py), which authenticate with an API key header rather than
  * a NextAuth session. Unlike checkPermission, this does not look up a ProjectMember:
  * the caller must already have resolved `apiKeyId` from the request and confirmed it
  * is a live (non-revoked) key belonging to `projectId` before calling this - this
