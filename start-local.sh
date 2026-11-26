@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Start the whole OntoLearn Annotator stack locally: ABAC_NII first, then the annotator.
+# Start the whole OntolearnAI Annotator stack locally: the ABAC server (abac/) first,
+# then the annotator. On a fresh clone, run it once with --seed.
 #
 # The annotator delegates every authorization decision to ABAC_NII, and fails *closed*
 # when it cannot reach it — so ABAC has to be up and answering before Next starts, or
@@ -21,8 +22,9 @@ set -euo pipefail
 
 # ----------------------------------------------------------------- configuration
 
-ABAC_DIR="${ABAC_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ABAC_NII}"
-ANNOTATOR_DIR="${ANNOTATOR_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ontolearn-annotator}"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ABAC_DIR="${ABAC_DIR:-$ROOT_DIR/abac}"
+ANNOTATOR_DIR="${ANNOTATOR_DIR:-$ROOT_DIR}"
 
 # Shared HS256 secret: the annotator signs its ABAC token with ABAC_SECRET, the
 # inheritance_service verifies it with SECRET_KEY. They MUST be the same string.
@@ -38,7 +40,7 @@ MINIO_PORT=9000 #MinIO / S3
 MINIO_CONSOLE_PORT=9001
 # MinIO no longer publishes public images: quay.io answers 401 and Docker Hub removed
 # them, so these pinned tags must already be in the local image cache (see
-# handover/README.md, "MinIO images"). MINIO_IMAGE must match docker-compose.yml.
+# HANDOVER.md, section 7, "MinIO images"). MINIO_IMAGE must match docker-compose.yml.
 MINIO_IMAGE="quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z"
 MINIO_MC_IMAGE="quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z"
 
@@ -122,7 +124,7 @@ for img in "$MINIO_IMAGE" "$MINIO_MC_IMAGE"; do
 done
 if [ "${#missing_images[@]}" -gt 0 ]; then
 	for img in "${missing_images[@]}"; do warn "missing local image: $img"; done
-	die "MinIO images are no longer public — load them from a teammate's export (handover/README.md, \"MinIO images\")"
+	die "MinIO images are no longer public — load them from a teammate's export (HANDOVER.md, section 7, \"MinIO images\")"
 fi
 ok "MinIO images present locally"
 
@@ -256,8 +258,8 @@ step "2/2 — OntoLearn Annotator"
 
 cd "$ANNOTATOR_DIR"
 
-# The committed .env is stale: it declares postgresql://...@db:5432 while the Prisma
-# provider is mysql and compose publishes MariaDB on 3307. .env.local overrides it.
+# .env.local holds the local settings (variables listed in .env.example); it is
+# created here with local-development defaults when missing.
 if [ -f .env.local ]; then
 	ok ".env.local present"
 else
@@ -269,14 +271,13 @@ GITHUB_CLIENT_SECRET=CLIENT_SECRET
 NEXTAUTH_URL="http://localhost:$ANNOTATOR_PORT"
 
 # MariaDB from docker-compose.dev.yml, published on $ANNOTATOR_DB_PORT.
-# The committed .env still says postgresql://...@db:5432 — that is wrong.
 DATABASE_URL="mysql://app:ChangeMe@localhost:$ANNOTATOR_DB_PORT/app"
 
 AUTH_SECRET="local-dev-secret-not-for-production"
 EMAIL_SERVER=smtp://localhost:1025
 EMAIL_FROM=noreply@example.com
 
-# inheritance_service listens on $ABAC_PORT (the committed .env says 4000).
+# inheritance_service listens on $ABAC_PORT
 ABAC_SERVER_URL="http://localhost:$ABAC_PORT"
 ABAC_SECRET="$SHARED_ABAC_SECRET"
 ABAC_CACHE_TTL=3600
