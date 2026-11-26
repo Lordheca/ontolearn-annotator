@@ -1,63 +1,44 @@
-# OntoLearn Annotator
+# OntolearnAI Annotator
 
-OntoLearn Annotator is a free, open-source crowdsourcing platform compatible with active learning and based on a graph system.
+A web platform to store water-crystal photos, get a class suggestion from a machine-learning model, and let experts annotate them: draw each crystal, choose its class, its quality and its sub-categories. Built for the water-crystal research of Emoto Lab (Emoto Peace Project, Office Masaru Emoto, Tokyo), with Prof. Frederic Andres (NII).
 
+**This is V1** (November 2026). V0 was the platform as received in September 2026; V1 adds:
 
+- **One path for every image:** upload (annotated zip, images-only zip, single image or batch of up to 50; large zips are read in the browser and sent image by image) → storage with the expert's category → the model's top 3 → manual annotation.
+- **26 hierarchical classes** from Emoto Lab's legend, with Japanese names; classes filtered by the expert's category.
+- **ML suggestions** from a DINOv3 model (72.3 % top-1, 92.5 % top-3 in 5-fold cross-validation), run by an inference worker.
+- **Annotator:** zoom and pan, one-click suggestions, live regions, reopen and edit, back and stop.
+- **History** of every annotation (versions viewable and comparable) and **quality voting** by the experts.
+- **Japanese, English and French** interface; *Getting started* guide; archive and delete images.
+- **Security and storage:** every route behind authentication and ABAC; files in object storage, served through an access check.
 
-## Features
+**Read [`HANDOVER.md`](HANDOVER.md) first:** what the system is, how it works, how to run it, the rules to follow, and what is left (`Backlog-Work-to-do/`).
 
-- **ABAC security layer**: fine-grained Attribute-Based Access Control (ABAC) for all project resources and actions, allowing advanced permission management per user, role, and context.
-- **Workflow engine for annotation**: a flexible workflow engine powers the annotation system, supporting custom annotation flows, branching, loops, and complex task logic.
-- **Active learning compatible**: reduce the number of annotations required by introducing active learning.
-- **Playground**: allow you to test your model directly via a web interface
-- **User management**: control user rights on your projects
-- **Extensible**: use one of the proposed interfaces for your annotations (classification, segmentation, transcription, etc.) or create your own interface
-- **Easy to use**: create your annotation tasks in just a few clicks by editing the workflow definition (YAML)
-- **Multilingual**: the tool is available in English, French and Japanese, and you can easily add your own language.
-- **Compatible with Headwork (WIP)**: if you're already using the [Headwork](https://headwork.irisa.fr/headwork/) crowdsourcing platform, you can easily integrate your project with OntoLearn Annotator.
+## Quick start
 
-
-## Annotation System & Workflow Engine
-
-The annotation system is powered by a modular workflow engine. You define annotation workflows by editing a YAML definition in a textarea—no visual editor or graph drawing required. The engine supports:
-- Multiple state types (task, choice, branch, loop, area selection of a picture, etc.)
-- Conditional logic and branching
-- Loops and repeatable steps
-- Custom validation and actions
-- Extensible with your own state types
-
-The workflow engine enables advanced annotation scenarios, quality control, and automation.
-
-## Installation
-
-Make sure you have Node.js and Docker installed on your machine. Then, clone the repository and install the dependencies:
+Requirements: Docker with Compose v2.24 or newer, Node 18.17 or newer, git and curl. The MinIO images can no longer be pulled: load them first from the V1 Zenodo record (`docker load -i minio-images.tar.gz`).
 
 ```bash
-npm install
-cp .env .env.local
+git clone <this repository>
+cd ontolearn-annotator
+./start-local.sh --seed     # first run: starts the ABAC server, then the annotator, and seeds the database
+./start-local.sh            # afterwards
 ```
 
-Then, fill in the `.env.local` file with your own configuration. You can now start the project:
+Then open http://localhost:3000 and sign in with your email; the sign-in link arrives in maildev (http://localhost:1080). The upload and inference workers are started separately: see `examples/water_crystal_classification/README.md` and the handover, section 4.
 
-```bash
-# Start the database and mail server
-docker compose -f ./docker-compose.yml -f ./docker-compose.dev.yml up -d
+## Repository
 
-# Run database migrations  
-dotenv -e .env.local -- npm exec prisma migrate dev
+| Path | What |
+|---|---|
+| `src/` | The annotator (Next.js 14, Prisma, MariaDB, NextAuth) |
+| `abac/` | The authorization server (ABAC: inheritance service + OPA + MySQL) and the project's policy |
+| `examples/water_crystal_classification/` | Upload and inference workers, DINOv3 training scripts (`04_training/`), the class list |
+| `workflows/` | Annotation workflows (YAML) |
+| `scripts/` | Maintenance and seed scripts |
+| `Backlog-Work-to-do/` | Work left after V1 |
 
-# Start the development server
-npm run dev
-```
+## Authors
 
-### Prerequisites
-
-This project requires an ABAC (Attribute-Based Access Control) server for the security layer. Make sure you have:
-- An ABAC server running and accessible (see [ABAC Server](https://zenodo.org/records/18412324?token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6IjgwYWRiYmFjLTgwZTUtNDNmZS1hMjMzLWZhZWUxYTU0ODU3YSIsImRhdGEiOnt9LCJyYW5kb20iOiI3YzFiOTFiNjlkOWU2Yjc1MTY5OTU4YzFlMWI2N2RmZiJ9.J4-qW_ubrfn151UU3CsbwmrAmygVePr0sDYZcoUkkbnSKHqUwHH6N3bk2WXq-ZaL58Ws2fYodGJz_tnSI3IV6A) for more information)
-- The ABAC server URL configured in your `.env.local` file (see `ABAC_SERVER_URL`)
-
-The application will be available at `http://localhost:3000`.
-
-## Author
-
-Made by [Mathis Boultoureau](https://github.com/mboultoureau)
+- V0: [Mathis Boultoureau](https://github.com/mboultoureau) (original platform), Matéo Guezennec (handover, September 2026).
+- V1: Miguel Angel Hernandez Camacho and Elliot Peracchia (NII internship, September–November 2026), supervised by Prof. Frederic Andres.
