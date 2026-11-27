@@ -23,11 +23,18 @@ vi.mock('@/app/_components/common/image-with-area-overlay', () => ({
 
 const mockMessages = {
   Workflow: {
-    history: {
-      stepLabelWithName: 'Step {number}: {name}',
+    actions: {
       yes: 'Yes',
       no: 'No',
+    },
+    history: {
+      stepLabelWithName: 'Step {number}: {name}',
+      answer: 'Answer:',
+      selection: 'Selection:',
+      selections: 'Selections:',
       selectedOptions: 'Selected options',
+      areaSelected: "Area selected",
+      selectedAreaAlt: "Selected area",
     },
   },
 };

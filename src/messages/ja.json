@@ -885,6 +885,9 @@
       "selectedAreaAlt": "選択した領域",
       "noSelections": "選択なし",
       "stepLabel": "ステップ {number}",
+      "answer": "回答：",
+      "selection": "選択：",
+      "selections": "選択項目：",
       "stepLabelWithName": "ステップ {number}: {name}"
     },
     "loops": {

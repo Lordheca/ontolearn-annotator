@@ -885,6 +885,9 @@
       "selectedAreaAlt": "Selected area",
       "noSelections": "No selections",
       "stepLabel": "Step {number}",
+      "answer": "Answer:",
+      "selection": "Selection:",
+      "selections": "Selections:",
       "stepLabelWithName": "Step {number}: {name}"
     },
     "loops": {

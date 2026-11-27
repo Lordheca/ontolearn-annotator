@@ -885,6 +885,9 @@
       "selectedAreaAlt": "Zone sélectionnée",
       "noSelections": "Aucune sélection",
       "stepLabel": "Étape {number}",
+      "answer": "Réponse :",
+      "selection": "Sélection :",
+      "selections": "Sélections :",
       "stepLabelWithName": "Étape {number}: {name}"
     },
     "loops": {

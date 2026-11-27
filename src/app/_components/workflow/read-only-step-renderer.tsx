@@ -167,6 +167,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
  * Read-only choice display
  */
 export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadOnlyStepProps) {
+  const t = useTranslations("Workflow.history");
   const locale = useLocale();
   const selectedValue = step.annotation.payload;
 
@@ -199,7 +200,7 @@ export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadO
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
         <div className="text-sm text-gray-700">
-          <span className="font-medium">Selection:</span>{" "}
+          <span className="font-medium">{t("selection")}</span>{" "}
           <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full inline-block">
             {displayValue}
           </span>
@@ -244,7 +245,7 @@ export function ReadOnlyMultiChoice({ step, stepNumber, classes = NO_CLASSES }: 
   return (
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
-        <div className="text-sm text-gray-700 font-medium">Selections:</div>
+        <div className="text-sm text-gray-700 font-medium">{t("selections")}</div>
         {selections.length > 0 ? (
           <ul className="space-y-1">
             {selections.map((item: any, index: number) => {
@@ -283,6 +284,8 @@ export function ReadOnlyMultiChoice({ step, stepNumber, classes = NO_CLASSES }: 
  * Read-only yes/no display
  */
 export function ReadOnlyYesNo({ step, stepNumber }: ReadOnlyStepProps) {
+  const t = useTranslations("Workflow.history");
+  const tActions = useTranslations("Workflow.actions");
   const payload = step.annotation.payload;
   
   // Handle different payload formats
@@ -293,17 +296,15 @@ export function ReadOnlyYesNo({ step, stepNumber }: ReadOnlyStepProps) {
     answer = payload;
   }
   
-  const answerText = typeof answer === 'boolean' 
-    ? (answer ? 'Yes' : 'No')
-    : String(answer);
-  
   const isYes = answer === true || answer === 'yes' || answer === 'YES';
+  const isNo = answer === false || answer === 'no' || answer === 'NO';
+  const answerText = isYes ? tActions('yes') : isNo ? tActions('no') : String(answer);
   
   return (
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
         <div className="text-sm text-gray-700">
-          <span className="font-medium">Answer:</span>{" "}
+          <span className="font-medium">{t("answer")}</span>{" "}
           <span className={`px-3 py-1 rounded-full inline-block ${
             isYes 
               ? 'bg-green-100 text-green-800' 
