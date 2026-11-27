@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `drawingMode` ENUM('POLYGON', 'FREEHAND') NOT NULL DEFAULT 'POLYGON';
+

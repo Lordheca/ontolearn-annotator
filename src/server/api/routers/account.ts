@@ -1,4 +1,4 @@
-import { updateLocaleInputSchema, updateThemeInputSchema } from "@/lib/validation-schemas/accounts";
+import { updateDrawingModeInputSchema, updateLocaleInputSchema, updateThemeInputSchema } from "@/lib/validation-schemas/accounts";
 import { createTRPCRouter, userProcedure } from "@/server/api/trpc";
 
 export const accountRouter = createTRPCRouter({
@@ -28,6 +28,19 @@ export const accountRouter = createTRPCRouter({
         },
         data: {
           theme: input.theme,
+        },
+      });
+    }),
+
+  updateDrawingMode: userProcedure
+    .input(updateDrawingModeInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.user.update({
+        where: {
+          id: ctx.user.id,
+        },
+        data: {
+          drawingMode: input.drawingMode,
         },
       });
     }),
