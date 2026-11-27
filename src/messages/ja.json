@@ -461,6 +461,9 @@
       "coverage": "{version}：{total}枚中{classified}枚を分類済み",
       "distributionTitle": "専門家カテゴリー別の画像数",
       "distributionDescription": "専門家カテゴリーあり {total} 枚、なし {withoutExpert} 枚",
+      "mlDistributionTitle": "MLカテゴリー別の画像数",
+      "mlDistributionDescription": "{version}で分類済み{total}枚、未分類{unclassified}枚",
+      "mlDistributionEmpty": "モデルで分類された画像はまだありません。",
       "distributionEmpty": "専門家カテゴリーはまだありません。",
       "images": "画像数"
     },

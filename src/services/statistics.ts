@@ -11,6 +11,8 @@ export type DashboardCategories = {
     /** Images the current model has classified, out of all images. */
     coverage: { classified: number; total: number };
     distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
+    /** Images per top-1 class of the current model, same rows and order as distribution. */
+    mlDistribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     withExpert: number;
     withoutExpert: number;
 };
@@ -66,6 +68,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
     }
 
     const countByClassId = new Map<string, number>();
+    const mlCountByClassId = new Map<string, number>();
     let agree = 0;
     let compared = 0;
     let withExpert = 0;
@@ -82,15 +85,22 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
             countByClassId.set(expertId, (countByClassId.get(expertId) ?? 0) + 1);
         }
         if (categories.ml?.labels[0]) classified++;
+        const mlId = categories.ml?.labels[0]?.id;
+        if (mlId) mlCountByClassId.set(mlId, (mlCountByClassId.get(mlId) ?? 0) + 1);
         if (categories.expert && categories.ml?.labels[0]) {
             compared++;
             if (!expertMlDisagree(categories)) agree++;
         }
     }
 
-    const distribution = sortByPosition(classTypes)
-        .filter((c) => c.status === "ACTIVE" || countByClassId.has(c.id))
-        .map((c) => ({ code: c.code, name: c.name, translations: c.translations, count: countByClassId.get(c.id) ?? 0 }));
+    // Same rows for both charts, so the expert and ML bars line up class by class.
+    const shown = sortByPosition(classTypes).filter(
+        (c) => c.status === "ACTIVE" || countByClassId.has(c.id) || mlCountByClassId.has(c.id),
+    );
+    const rows = (counts: Map<string, number>) =>
+        shown.map((c) => ({ code: c.code, name: c.name, translations: c.translations, count: counts.get(c.id) ?? 0 }));
+    const distribution = rows(countByClassId);
+    const mlDistribution = rows(mlCountByClassId);
 
     return {
         agreement: { agree, compared },
@@ -98,6 +108,7 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
         testAccuracy: modelVersion ? MODEL_TEST_ACCURACY[modelVersion] ?? null : null,
         coverage: { classified, total: files.length },
         distribution,
+        mlDistribution,
         withExpert,
         withoutExpert: files.length - withExpert,
     };

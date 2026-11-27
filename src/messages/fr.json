@@ -471,6 +471,9 @@
       "coverage": "{version} a classé {classified} images sur {total}",
       "distributionTitle": "Images par catégorie de l’expert",
       "distributionDescription": "{total} images avec une catégorie de l’expert, {withoutExpert} sans",
+      "mlDistributionTitle": "Images par catégorie ML",
+      "mlDistributionDescription": "{total} images classées par {version}, {unclassified} pas encore",
+      "mlDistributionEmpty": "Aucune image n'a encore été classée par le modèle.",
       "distributionEmpty": "Aucune catégorie d’expert pour l’instant.",
       "images": "Images"
     },

@@ -7,29 +7,45 @@ import { useLocale, useTranslations } from "next-intl";
 import { classLabel, classLabelWithCode } from "@/lib/class-label";
 
 type Props = {
+    /** expert: images per expert category; ml: images per top-1 class of the current model. */
+    kind: "expert" | "ml";
     distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
-    withExpert: number;
-    withoutExpert: number;
+    /** Images counted in the chart. */
+    total: number;
+    /** Images left out: without an expert category, or not classified yet. */
+    missing: number;
+    modelVersion?: string | null;
+    /** Grid width of the card; defaults to col-span-4. */
+    className?: string;
 };
 
-/** Images per expert category, in legend order. One bar per class; the code labels the axis. */
-export default function ClassDistributionCard({ distribution, withExpert, withoutExpert }: Props) {
+/** Images per category, in legend order. One bar per class; the code labels the axis. */
+export default function ClassDistributionCard({ kind, distribution, total, missing, modelVersion, className }: Props) {
     const t = useTranslations("Project.Statistics");
     const locale = useLocale();
-    const data = distribution.map((c) => ({ label: c.code ?? classLabel(c, locale),
+    const data = distribution.map((c) => ({
+        label: c.code ?? classLabel(c, locale),
         full: classLabelWithCode(c, locale),
-        count: c.count, }));
-    const config = { count: { label: t("images"), color: "hsl(var(--chart-1))" } } satisfies ChartConfig;
+        count: c.count,
+    }));
+    const ml = kind === "ml";
+    const config = {
+        count: { label: t("images"), color: ml ? "hsl(var(--chart-2))" : "hsl(var(--chart-1))" },
+    } satisfies ChartConfig;
 
     return (
-        <Card className="col-span-4">
+        <Card className={className ?? "col-span-4"}>
             <CardHeader>
-                <CardTitle>{t("distributionTitle")}</CardTitle>
-                <CardDescription>{t("distributionDescription", { total: withExpert, withoutExpert })}</CardDescription>
+                <CardTitle>{ml ? t("mlDistributionTitle") : t("distributionTitle")}</CardTitle>
+                <CardDescription>
+                    {ml
+                        ? t("mlDistributionDescription", { total, unclassified: missing, version: modelVersion ?? "" })
+                        : t("distributionDescription", { total, withoutExpert: missing })}
+                </CardDescription>
             </CardHeader>
             <CardContent className="pl-2">
-                {withExpert === 0 ? (
-                    <p className="text-center mt-16">{t("distributionEmpty")}</p>
+                {total === 0 ? (
+                    <p className="text-center mt-16">{ml ? t("mlDistributionEmpty") : t("distributionEmpty")}</p>
                 ) : (
                     <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(240, data.length * 22) }}>
                         <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24 }}>

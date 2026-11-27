@@ -51,12 +51,24 @@ export default async function DashboardPage({ params }: Props) {
       <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatisticsHeader projectId={project.id} categories={categories} />
       </div>
-      <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-7">
+      <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2">
         <ClassDistributionCard
+          kind="expert"
+          className="col-span-1"
           distribution={categories.distribution}
-          withExpert={categories.withExpert}
-          withoutExpert={categories.withoutExpert}
+          total={categories.withExpert}
+          missing={categories.withoutExpert}
         />
+        <ClassDistributionCard
+          kind="ml"
+          className="col-span-1"
+          distribution={categories.mlDistribution}
+          total={categories.coverage.classified}
+          missing={categories.coverage.total - categories.coverage.classified}
+          modelVersion={categories.modelVersion}
+        />
+      </div>
+      <div className="mx-auto w-full max-w-6xl">
         <RecentDataTable projectId={project.id} />
       </div>
     </>
