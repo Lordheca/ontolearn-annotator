@@ -17,7 +17,6 @@ import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotati
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
 import { pathToPoints, simplifyPolygon } from '@/lib/polygon-simplify';
-import { api } from '@/trpc/react';
 
 type DrawingTool = 'rectangle' | 'polygon' | 'freehand';
 
@@ -113,15 +112,8 @@ export function ImageSegmentation({
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [annotate, setAnnotate] = useState<any>(null);
-  // The pen is the user's choice (Settings > Appearance): click points or freehand.
-  const { data: account } = api.account.get.useQuery(undefined, { retry: false, staleTime: 60_000 });
-  const pen: DrawingTool = account?.drawingMode === 'FREEHAND' ? 'freehand' : 'polygon';
-  const tools = Array.from(new Set(allowedTools(toolType).map((tool) => (tool === 'polygon' ? pen : tool))));
+  const tools = allowedTools(toolType);
   const [selectedTool, setSelectedTool] = useState<'mouse' | DrawingTool>(tools[0]);
-  // When the preference loads or changes, an active pen switches to the chosen kind.
-  useEffect(() => {
-    setSelectedTool((current) => (current === 'polygon' || current === 'freehand' ? pen : current));
-  }, [pen]);
   // Store only raw coordinates (rectangle object or polygon points array)
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);

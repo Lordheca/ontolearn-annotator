@@ -7,7 +7,3 @@ export const updateLocaleInputSchema = z.object({
 export const updateThemeInputSchema = z.object({
     theme: z.enum(['SYSTEM', 'LIGHT', 'DARK'])
 })
-
-export const updateDrawingModeInputSchema = z.object({
-    drawingMode: z.enum(['POLYGON', 'FREEHAND'])
-})

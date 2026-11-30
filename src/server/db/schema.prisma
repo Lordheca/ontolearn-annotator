@@ -25,12 +25,6 @@ enum Theme {
   DARK
 }
 
-/// How the pen draws: click to place points, or click and drag.
-enum DrawingMode {
-  POLYGON
-  FREEHAND
-}
-
 model User {
   id            String          @id @default(cuid())
   name          String?
@@ -47,7 +41,6 @@ model User {
 
   locale            Locale           @default(ENGLISH)
   theme             Theme            @default(SYSTEM)
-  drawingMode       DrawingMode      @default(POLYGON)
   membersOf         ProjectMember[]
   PlaygroundTask    PlaygroundTask[]
   uploadedSources   Source[]
