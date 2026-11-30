@@ -42,3 +42,9 @@ Then open http://localhost:3000 and sign in with your email; the sign-in link ar
 
 - V0: [Mathis Boultoureau](https://github.com/mboultoureau) (original platform), Matéo Guezennec (handover, September 2026).
 - V1: Miguel Angel Hernandez Camacho and Elliot Peracchia (NII internship, September–November 2026), supervised by Prof. Frederic Andres.
+
+## License
+
+Source code: [Apache 2.0](LICENSE). The ABAC server in `abac/` keeps its own Apache 2.0 license.
+Documents published with the V1 release on Zenodo: CC BY 4.0.
+The water-crystal datasets and the trained model are not included (copyright).
