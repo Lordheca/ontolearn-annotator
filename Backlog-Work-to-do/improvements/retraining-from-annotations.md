@@ -15,7 +15,7 @@ Annotating and re-classifying images in the platform should improve the model, s
 
 ## Today
 
-The flow goes one way only: 5K CSV → `dinov3-eval` scripts (frozen DINOv3 embeddings → linear probe → 5-fold cross-validation → `.joblib`) → inference worker → `ML` suggestions. Nothing exports the platform's annotations to a training set. Since the backbone is frozen, retraining only fits the probe (minutes); the expensive part is the embeddings, which can be cached.
+The flow goes one way only: 5K CSV → `04_training` scripts (frozen DINOv3 embeddings → linear probe → 5-fold cross-validation → `.joblib`) → inference worker → `ML` suggestions. Nothing exports the platform's annotations to a training set. Since the backbone is frozen, retraining only fits the probe (minutes); the expensive part is the embeddings, which can be cached.
 
 ## Proposed path
 
