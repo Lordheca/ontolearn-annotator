@@ -26,6 +26,12 @@
       "system": "System",
       "theme": "Theme",
       "themeDescription": "Select the theme for the interface.",
+      "drawingMode": "Pen",
+      "drawingModeDescription": "How the pen draws regions in the Annotator.",
+      "drawingPolygon": "Standard: draw the polygon directly",
+      "drawingVertices": "Vertices: click to place points, then press Done to connect them",
+      "drawingModeUpdated": "Pen updated",
+      "drawingModeError": "The pen could not be saved",
       "themeUpdated": "Theme updated!",
       "themeUpdatedDescription": "The theme has been updated to: {theme}",
       "title": "Account Settings",
@@ -947,6 +953,10 @@
       "fitView": "Fit image",
       "fullscreen": "Fullscreen",
       "exitFullscreen": "Exit fullscreen",
+      "vertices": {
+        "undo": "Undo last point",
+        "done": "Done"
+      },
       "tools": {
         "polygon": "Polygon",
         "rectangle": "Rectangle",

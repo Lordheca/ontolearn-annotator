@@ -26,6 +26,12 @@
       "system": "システム",
       "theme": "テーマ",
       "themeDescription": "ンターフェースのテーマを選択する",
+      "drawingMode": "ペン",
+      "drawingModeDescription": "アノテーターで領域を描くときのペンの動作。",
+      "drawingPolygon": "標準：多角形を直接描く",
+      "drawingVertices": "頂点：クリックで点を置き、「完了」で点を結ぶ",
+      "drawingModeUpdated": "ペンを更新しました",
+      "drawingModeError": "ペンを保存できませんでした",
       "themeUpdated": "テーマが更新されました！",
       "themeUpdatedDescription": "テーマが{theme}に更新された。",
       "title": "アカウント設定",
@@ -947,6 +953,10 @@
       "fitView": "全体表示",
       "fullscreen": "全画面表示",
       "exitFullscreen": "全画面を終了",
+      "vertices": {
+        "undo": "最後の点を取り消す",
+        "done": "完了"
+      },
       "tools": {
         "polygon": "ポリゴン",
         "rectangle": "矩形",

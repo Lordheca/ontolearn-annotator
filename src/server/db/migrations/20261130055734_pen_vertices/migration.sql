@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `User` ADD COLUMN `drawingMode` ENUM('POLYGON', 'VERTICES') NOT NULL DEFAULT 'POLYGON';
+

@@ -26,6 +26,12 @@
       "system": "Système",
       "theme": "Thème",
       "themeDescription": "Sélectionnez le thème de l'interface.",
+      "drawingMode": "Stylo",
+      "drawingModeDescription": "Comment le stylo dessine les zones dans l'annotateur.",
+      "drawingPolygon": "Standard : dessiner le polygone directement",
+      "drawingVertices": "Sommets : cliquer pour placer des points, puis Terminer pour les relier",
+      "drawingModeUpdated": "Stylo mis à jour",
+      "drawingModeError": "Le stylo n'a pas pu être enregistré",
       "themeUpdated": "Thème mis à jour !",
       "themeUpdatedDescription": "Le thème a été mis à jour vers : {theme}",
       "title": "Paramètres du compte",
@@ -947,6 +953,10 @@
     "fitView": "Ajuster l'image",
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
+      "vertices": {
+        "undo": "Annuler le dernier point",
+        "done": "Terminer"
+      },
       "tools": {
         "polygon": "Polygone",
         "rectangle": "Rectangle",

@@ -25,6 +25,13 @@ enum Theme {
   DARK
 }
 
+/// The pen in the Annotator: POLYGON = the standard polygon tool;
+/// VERTICES = click to place dots, a Done button connects them.
+enum DrawingMode {
+  POLYGON
+  VERTICES
+}
+
 model User {
   id            String          @id @default(cuid())
   name          String?
@@ -41,6 +48,7 @@ model User {
 
   locale            Locale           @default(ENGLISH)
   theme             Theme            @default(SYSTEM)
+  drawingMode       DrawingMode      @default(POLYGON)
   membersOf         ProjectMember[]
   PlaygroundTask    PlaygroundTask[]
   uploadedSources   Source[]

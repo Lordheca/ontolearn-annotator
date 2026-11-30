@@ -17,6 +17,8 @@ import { styleRegions, type DrawnRegion, type StyledClass } from '@/lib/annotati
 import { attachRegionOverlay, type RegionOverlay } from './region-overlay';
 import { RegionLegend } from './region-legend'
 import { pathToPoints, simplifyPolygon } from '@/lib/polygon-simplify';
+import { api } from '@/trpc/react';
+import { Undo2 } from 'lucide-react';
 
 type DrawingTool = 'rectangle' | 'polygon' | 'freehand';
 
@@ -112,8 +114,22 @@ export function ImageSegmentation({
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [annotate, setAnnotate] = useState<any>(null);
+  // The pen is the user's choice (Settings > Appearance): the standard polygon tool,
+  // or vertex mode (click to place dots, Done connects them).
+  const { data: account } = api.account.get.useQuery(undefined, { retry: false, staleTime: 60_000 });
   const tools = allowedTools(toolType);
   const [selectedTool, setSelectedTool] = useState<'mouse' | DrawingTool>(tools[0]);
+  // Vertex mode: the polygon tool, drawn as dots that Done connects.
+  const vertexMode = account?.drawingMode === 'VERTICES' && selectedTool === 'polygon';
+  const vertexModeRef = useRef(false);
+  vertexModeRef.current = vertexMode;
+  const [vertices, setVertices] = useState<[number, number][]>([]);
+  const dotsRef = useRef<HTMLElement[]>([]);
+  // Accepts a finished shape; shared by the standard tool and by Done.
+  const acceptSelectionRef = useRef<((selection: any) => void) | null>(null);
+  useEffect(() => {
+    if (!vertexMode) setVertices([]);
+  }, [vertexMode]);
   // Store only raw coordinates (rectangle object or polygon points array)
   const [areas, setAreas] = useState<any[]>([]);
   const lastAnnotationRef = useRef<any>(null);
@@ -146,6 +162,12 @@ export function ImageSegmentation({
 
     viewerRef.current = viewerInstance;
     overlayRef.current = attachRegionOverlay(viewerInstance);
+    setVertices([]);
+    viewerInstance.addHandler('canvas-click', (e: any) => {
+      if (!vertexModeRef.current || !e.quick) return; // a drag pans, a short click places a point
+      const p = viewerInstance.viewport.viewerElementToImageCoordinates(e.position);
+      setVertices((prev) => [...prev, [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100]]);
+    });
     const annotorious = Annotorious(viewerInstance, { disableEditor: true });
     setAnnotate(annotorious);
     BetterPolygon(annotorious);
@@ -156,7 +178,7 @@ export function ImageSegmentation({
     annotorious.setDrawingTool(ANNOTORIOUS_TOOL[selectedTool === 'mouse' ? tools[0] : selectedTool]);
 
     // events
-    annotorious.on('createSelection', (selection: any) => {
+    const acceptSelection = (selection: any) => {
       // Build a persistent WebAnnotation with an explicit id
       const annotation = {
         ...selection,
@@ -187,8 +209,10 @@ export function ImageSegmentation({
       // cannot start a second shape. Clear turns drawing back on.
       hasAreaRef.current = true;
       annotorious.cancelSelected();
-      annotorious.setDrawingEnabled(allowMultiple);
-    });
+      annotorious.setDrawingEnabled(allowMultiple && !vertexModeRef.current);
+    };
+    acceptSelectionRef.current = acceptSelection;
+    annotorious.on('createSelection', acceptSelection);
 
     // Listen for annotation updates (when user edits existing annotation)
     annotorious.on('updateAnnotation', (annotation: any, previous: any) => {      
@@ -218,7 +242,7 @@ export function ImageSegmentation({
     });
 
     annotorious.on('cancelSelected', () => {
-      annotorious.setDrawingEnabled(allowMultiple || !hasAreaRef.current);
+      annotorious.setDrawingEnabled(!vertexModeRef.current && (allowMultiple || !hasAreaRef.current));
     });
 
     return () => {
@@ -235,25 +259,60 @@ export function ImageSegmentation({
     // Dragging pans only in Hand mode; in a drawing mode a drag never moves the image.
     const viewer = viewerRef.current;
     if (viewer) {
-      viewer.panHorizontal = selectedTool === 'mouse';
-      viewer.panVertical = selectedTool === 'mouse';
+      viewer.panHorizontal = selectedTool === 'mouse' || vertexMode;
+      viewer.panVertical = selectedTool === 'mouse' || vertexMode;
     }
-    if (selectedTool === 'mouse') {
+    if (selectedTool === 'mouse' || vertexMode) {
       annotate.setDrawingEnabled(false);
     } else {
       annotate.setDrawingEnabled(allowMultiple || !hasAreaRef.current);
       annotate.setDrawingTool(ANNOTORIOUS_TOOL[selectedTool]);
       annotate.cancelSelected();
     }
-  }, [selectedTool, annotate]);
+  }, [selectedTool, annotate, vertexMode]);
 
   // Keep drawing in step with the regions: always on for multi-region steps; for
   // single-region steps only while no region is drawn (e.g. after Clear).
   useEffect(() => {
     hasAreaRef.current = areas.length > 0;
-    if (!annotate || selectedTool === 'mouse') return;
+    if (!annotate || selectedTool === 'mouse' || vertexMode) return;
     annotate.setDrawingEnabled(allowMultiple || areas.length === 0);
-  }, [areas, annotate, allowMultiple, selectedTool]);
+  }, [areas, annotate, allowMultiple, selectedTool, vertexMode]);
+
+  // Draw the placed points as dots pinned to the image (first one blue).
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    dotsRef.current.forEach((el) => viewer.removeOverlay(el));
+    dotsRef.current = vertices.map(([x, y], i) => {
+      const el = document.createElement('div');
+      el.style.cssText =
+        'width:12px;height:12px;border-radius:9999px;border:2px solid white;' +
+        'box-shadow:0 0 2px rgba(0,0,0,.7);pointer-events:none;' +
+        `background:${i === 0 ? '#2563eb' : '#ef4444'};`;
+      viewer.addOverlay({
+        element: el,
+        location: viewer.viewport.imageToViewportCoordinates(x, y),
+        placement: (OpenSeadragon as any).Placement.CENTER,
+      });
+      return el;
+    });
+  }, [vertices]);
+
+  // Done: connect the points into the same polygon the standard tool produces.
+  const finishVertices = () => {
+    if (vertices.length < 3 || !acceptSelectionRef.current) return;
+    const points = vertices.map(([x, y]) => `${x},${y}`).join(' ');
+    acceptSelectionRef.current({
+      type: 'Annotation',
+      body: [],
+      target: {
+        source: imageUrl,
+        selector: { type: 'SvgSelector', value: `<svg><polygon points="${points}"></polygon></svg>` },
+      },
+    });
+    setVertices([]);
+  };
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
@@ -300,6 +359,7 @@ export function ImageSegmentation({
 
   const handleClear = () => {
     setAreas([]);
+    setVertices([]);
     lastAnnotationRef.current = null;
     if (annotate && typeof annotate.getAnnotations === 'function') {
       const anns = annotate.getAnnotations();
@@ -351,6 +411,18 @@ export function ImageSegmentation({
           >
             {t("tools.rectangle")}
           </Button>
+        )}
+        {vertexMode && (
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="icon" disabled={vertices.length === 0}
+              title={t("vertices.undo")} aria-label={t("vertices.undo")}
+              onClick={() => setVertices((v) => v.slice(0, -1))}>
+              <Undo2 className="h-4 w-4" />
+            </Button>
+            <Button type="button" size="sm" disabled={vertices.length < 3} onClick={finishVertices}>
+              {t("vertices.done")}
+            </Button>
+          </div>
         )}
         {tools.includes('freehand') && (
           <Button
