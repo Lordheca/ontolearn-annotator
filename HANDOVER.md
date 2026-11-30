@@ -31,7 +31,7 @@ OntolearnAI Annotator is a web platform to store crystal photos, get a class sug
 
 ## 2. State at handover
 
-- **Code:** one repository for V1, the annotator's (`ontolearn-annotator`, a fork of Mathis Boultoureau's original). It now also holds the ABAC server (`abac/`, merged with its history), the DINOv3 training scripts and the backlog.The V1 release is the tag **`v1.0`** of `main`. Every ticket branch is merged; the remote still lists old ticket branches, all contained in `main`.
+- **Code:** one repository for V1, the annotator's (`ontolearn-annotator`, a fork of Mathis Boultoureau's original). It now also holds the ABAC server (`abac/`, merged with its history), the DINOv3 training scripts and the backlog. The V1 release is the tag **`v1.0`** of `main`. Every ticket branch is merged; the remote still lists old ticket branches, all contained in `main`.
 - **Database migrations** (in order, all on `main`): `expert_ml_annotations`, `add_class_type_code`, `annotation_session`, `class_type_translations`, `annotation_revision`, `archive_and_uploader`, `quality_vote`.
 - **Last visit to Emoto Lab (2026-11-20):** the 5K zip uploaded straight from the browser (resumable), the history of every annotation (versions viewable and comparable) and the quality voting in the Annotator. Everything worked.
 - **Tickets closed:** all of *New Workflow* except ticket 10 (replaced by F1-11), and all of *Client Feedback 1* except F1-10 and F1-11 (§3).
@@ -225,4 +225,4 @@ Conclusions:
 
 ## 10. Contact
 
-The author is available again from 2026-11-28, through Prof. Frederic Andres. Contact with Emoto Lab also goes through Prof. Frederic Andres.
+The author, Miguel Angel Hernandez Camacho, can be reached by email or Microsoft Teams at **heca54@outlook.com**, or through Prof. Frederic Andres. Contact with Emoto Lab goes through Prof. Frederic Andres.
