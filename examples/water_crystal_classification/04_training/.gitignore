@@ -1,0 +1,7 @@
+.venv/
+# The dataset and everything computed from it stay out of git (copyright).
+data/
+embeddings/
+test_photos/
+# The trained model is handed over between maintainers, not committed.
+model/

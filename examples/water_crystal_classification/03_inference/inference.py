@@ -5,7 +5,7 @@ model on each one and saves the 3 most likely classes as an ML suggestion. It lo
 images, not at uploads, so it covers zips, single images and small batches alike.
 
 The model is a frozen DINOv3 backbone (downloaded from Hugging Face) plus a linear
-probe trained on its embeddings (the .joblib file saved by dinov3-eval/save_model.py).
+probe trained on its embeddings (the .joblib file saved by 04_training/save_model.py).
 
 Environment:
     PLATFORM_URL   e.g. http://localhost:3000
@@ -62,7 +62,7 @@ def log(message):
 def load_image(content, size):
     """Image bytes -> RGB image, decoded at reduced size when possible.
 
-    Same steps as the evaluation (dinov3-eval/predict.py): a JPEG is decoded at about
+    Same steps as the evaluation (04_training/predict.py): a JPEG is decoded at about
     twice the model input size, which is much faster for 20-megapixel photos, then
     converted to RGB (a PNG with transparency or a greyscale image has another number
     of channels). The DINOv3 processor does the final resize and normalisation.

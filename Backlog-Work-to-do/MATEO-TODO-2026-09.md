@@ -1,3 +1,5 @@
+> **Status at the V1 handover (2026-11-26).** This is Matéo Guezennec's `TODO.md` as he left it in September 2026, kept as written. A note under each item says what happened to it during V1. Items still open are listed in `README.md` of this folder.
+
 # TODO
 
 Backlog for OntoLearn Annotator, as of 2026-09-02, merged to `main`.
@@ -19,6 +21,8 @@ it will save re-diagnosing behaviour that has already been explained.
 
 ### 1. `/api/v1/*` has no authentication at all
 
+> **V1: done.** The `/api/v1` routes now require a project API key checked through ABAC (September 2026). Only `api/v1/categories` (global catalogue) is still open, low severity.
+
 Six routes accept unauthenticated requests: `data`, `tasks`, `sources`, `statistics`,
 `playground-tasks`, `data/[id]`; `api/v1/categories` too. No `auth()` call, no API key, no
 `Authorization` header check.
@@ -33,12 +37,16 @@ uploaded files public — see item 2.
 
 ### 2. Uploaded files are served publicly with no access control
 
+> **V1: done.** Files moved out of `public/` to object storage, served through `/api/files/[id]` with an ABAC check (September 2026).
+
 Covered under [File storage](#3-real-file-storage) below — listed here because the
 access-control half is a security bug, not an architecture preference. Bear in mind
 `playground.py` fetches `{platformUrl}{filePath}` with no credentials, so locking this down and
 item 1 have to land together.
 
 ## P1 — Workflow engine: what is still missing
+
+> **V1: still open.** The crystal workflow (v1.3.0) does not use these features. To do before building new workflows or the node editor (item 8).
 
 **A loop's own `storeAs` does not accumulate.** Per-step `storeAs` now writes (fixed
 2026-09-02), but the loop's own path — meant to hold one entry per iteration, e.g. `qa.details`
@@ -76,6 +84,8 @@ field of those types leaves Continue permanently disabled.
 
 ### 3. Real file storage
 
+> **V1: done** with MinIO behind `src/lib/storage.ts` (September 2026). Replacing MinIO with a simpler storage is a new item: `improvements/replace-minio.md`.
+
 Today: synchronous `writeFileSync` into the Next.js `public/` directory, in three places
 — `src/actions/data.ts:91`, `src/actions/projects.ts:41`,
 `src/server/actions/playground.ts:24`.
@@ -94,6 +104,8 @@ existing `filePath` values, which are currently `/uploads/...` public paths.
 
 ### 4. Deployment
 
+> **V1: still open.** Production deployment was out of scope. Node 18 and secrets baked into the image are unchanged.
+
 The multi-stage Dockerfile builds a Next standalone image and is broadly correct. Two
 hard blockers:
 
@@ -110,6 +122,8 @@ services plus two databases, not one.
 
 ### 5. UX / navigation
 
+> **V1: still open.**
+
 - **An ABAC denial renders as a 404.** `fetchProjectBySlug`
   (`src/services/projects.ts:83`) returns `null` on a failed `project:read`, and the page
   calls `notFound()`. A project you are a member of but lack rights on is
@@ -117,6 +131,8 @@ services plus two databases, not one.
   "access denied" screen.
 
 ### 6. Project members can only be viewed, not managed
+
+> **V1: still open.** New members are still added with an `INSERT` into `ProjectMember`.
 
 `/projects/{slug}/settings/users` lists the members and nothing else. There is no way to
 invite someone, change a role or remove a member — so a project is stuck with whoever
@@ -136,6 +152,8 @@ Related, and worth deciding at the same time: nothing stops the last ADMIN from
 demoting or removing themselves.
 
 ### 7. Finish replacing `Data` with `DataFile`
+
+> **V1: done** (2026-09-28): the `Data` model was removed and `upload.py` stores `DataFile`s.
 
 `main` has only `Data`; commit `5d4c709` added `DataFile` beside it and the `Data` model
 is byte-identical to what it was on `main` — never deprecated, never removed. So the
@@ -168,6 +186,8 @@ This item has been resolved on 09/28/2026 via the PLAN-upload-pipeline-storage.m
 
 ### 8. Node-based workflow editor instead of YAML
 
+> **V1: still open.** `FlowBuilder` is still a static mock; see also `improvements/v0-features-ask-first.md`.
+
 Current state of the two halves:
 
 - The **real** editor is a YAML textarea at `/projects/{slug}/settings/annotations`, with
@@ -197,6 +217,8 @@ Two engine gaps to close first, or the editor will offer nodes that do not work:
   but render as a bare label.
 
 ### 9. Headwork integration
+
+> **V1: still open, and to ask first** (`improvements/v0-features-ask-first.md`). Not to confuse with the plan to send the 20K dataset to HeadWork for validation (`improvements/retraining-from-annotations.md`).
 
 Effectively unstarted. What exists: the `DataFileDestination.HEADWORK` and
 `AuthorType.HEADWORK` enum values, a few validation schemas, and `amqplib` as a
