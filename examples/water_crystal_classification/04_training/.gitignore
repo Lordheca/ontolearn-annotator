@@ -4,4 +4,7 @@ data/
 embeddings/
 test_photos/
 # The trained model is handed over between maintainers, not committed.
-model/
+model/f1-10/*.csv
+f1-10/*.npz
+f1-10/*.joblib
+f1-10/*.png
