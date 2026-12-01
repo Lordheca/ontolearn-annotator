@@ -54,10 +54,10 @@ describe('SuggestionsPanel', () => {
         expect(screen.queryByText('Expert and model agree')).toBeNull();
     });
 
-    it('ML only: "No expert category", no mark, percentages rounded', () => {
+    it('ML only: "No expert suggestion", no mark, percentages rounded', () => {
         show({ expert: null, ml: ml([FAN, HEXAGON, MICRO], [0.396, 0.335, 0.124]) });
 
-        expect(screen.getByText('No expert category')).toBeInTheDocument();
+        expect(screen.getByText('No expert suggestion')).toBeInTheDocument();
         expect(screen.getByText('40%')).toBeInTheDocument();
         expect(screen.getByText('34%')).toBeInTheDocument();
         expect(screen.getByText('12%')).toBeInTheDocument();
@@ -78,10 +78,10 @@ describe('SuggestionsPanel', () => {
         expect(screen.queryByText('Expert and model differ')).toBeNull();
     });
 
-    it('neither: "No expert category" and "Pending"', () => {
+    it('neither: "No expert suggestion" and "Pending"', () => {
         show({ expert: null, ml: null });
 
-        expect(screen.getByText('No expert category')).toBeInTheDocument();
+        expect(screen.getByText('No expert suggestion')).toBeInTheDocument();
         expect(screen.getByText('Pending')).toBeInTheDocument();
     });
 

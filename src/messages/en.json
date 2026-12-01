@@ -143,7 +143,7 @@
       "batchNoFiles": "Choose at least one image.",
       "batchUploaded": "{count, plural, one {# image uploaded} other {# images uploaded}}",
       "batchFailed": "These images could not be uploaded:",
-      "batchExpertCategory": "Expert category",
+      "batchExpertCategory": "Expert suggestion",
       "batchNoCategory": "No category",
       "batchZipAlone": "A zip file must be uploaded on its own, without other files.",
       "errorOccurred": "Error occurred.",
@@ -187,9 +187,9 @@
       "name": "Name",
       "recentData": "Recent Data",
       "uploadedAt": "Uploaded At",
-      "expertCategory": "Expert category",
+      "expertCategory": "Expert suggestion",
       "mlSuggestion": "ML suggestion",
-      "finalCategory": "Final category",
+      "finalCategory": "Current category",
       "mlPending": "Pending",
       "pagination": {
         "showing": "Showing {from}-{to} of {total}",
@@ -476,11 +476,11 @@
       "testAccuracy": "Test accuracy ({version}): {value}%",
       "coverage": "{version} has classified {classified} of {total} images",
       "distributionTitle": "Expert classification",
-      "distributionDescription": "{total} images with an expert category, {withoutExpert} without",
+      "distributionDescription": "{total} images with an expert suggestion, {withoutExpert} without",
       "mlDistributionTitle": "ML classification",
       "mlDistributionDescription": "{total} images classified by {version}, {unclassified} not yet",
       "mlDistributionEmpty": "No image has been classified by the model yet.",
-      "distributionEmpty": "No expert categories yet.",
+      "distributionEmpty": "No expert suggestions yet.",
       "images": "Images"
     },
     "Users": {
@@ -492,14 +492,14 @@
       "empty": "No sources available.",
       "name": "Name",
       "status": "Status",
-      "labels": "Expert categories",
+      "labels": "Expert suggestions",
       "uploadedAt": "Uploaded At",
       "problems": "Problems"
     },
     "Problems": {
       "button": "{count, plural, one {# problem} other {# problems}}",
       "more": "… and {count} more",
-      "labelLost": "Its expert category was not applied.",
+      "labelLost": "Its expert suggestion was not applied.",
       "failure": {
         "NOT_A_ZIP": "The file is not a zip file.",
         "UNEXPECTED": "The upload stopped because of an unexpected error."
@@ -532,18 +532,18 @@
         "TOO_LARGE": "This image is too large (limit 20 MB). It was not stored.",
         "UNSUPPORTED_TYPE": "This type of file is not accepted. It was not stored.",
         "REFUSED": "This file was not accepted. It was not stored.",
-        "UNKNOWN_CODE": "Its label {classCode} is not a class of this project. The image was stored without expert category.",
+        "UNKNOWN_CODE": "Its label {classCode} is not a class of this project. The image was stored without expert suggestion.",
         "LABEL_FILE_MULTIPLE": "More than one label file was found. None was used.",
-        "LABEL_FILE_UNREADABLE": "The label file could not be read. No expert categories were imported.",
-        "LABEL_FILE_COLUMNS": "The label file needs the columns image_name and label (or Img_name and Label). No expert categories were imported.",
+        "LABEL_FILE_UNREADABLE": "The label file could not be read. No expert suggestions were imported.",
+        "LABEL_FILE_COLUMNS": "The label file needs the columns image_name and label (or Img_name and Label). No expert suggestions were imported.",
         "LABEL_CONFLICT": "It has more than one label in the label file ({codes}). None was applied.",
         "LABEL_SAME_NAME": "These images have the same file name. The label was not applied to any of them.",
         "LABEL_NOT_IN_ZIP": "This row of the label file has no image in the zip.",
-        "LABEL_MISSING": "It has no row in the label file. It was stored without expert category."
+        "LABEL_MISSING": "It has no row in the label file. It was stored without expert suggestion."
       }
     },
     "Labels": {
-      "stored": "{count, plural, =0 {No expert category imported} one {# expert category imported} other {# expert categories imported}}",
+      "stored": "{count, plural, =0 {No expert suggestion imported} one {# expert suggestion imported} other {# expert suggestions imported}}",
       "unknownCode": "{count, plural, one {# label is not a class of this project} other {# labels are not classes of this project}}",
       "withoutLabel": "{count, plural, one {# image has no row in the label file} other {# images have no row in the label file}}",
       "notApplied": "{count, plural, one {# label could not be applied} other {# labels could not be applied}}",
@@ -763,8 +763,8 @@
     },
     "suggestions": {
       "label": "Suggested categories",
-      "expert": "Expert category",
-      "noExpert": "No expert category",
+      "expert": "Expert suggestion",
+      "noExpert": "No expert suggestion",
       "model": "Model suggestion",
       "pending": "Pending",
       "pendingHelp": "The model has not classified this image yet. You can annotate it now.",
@@ -823,9 +823,9 @@
       "actions": "Actions",
       "added": "Added {date}",
       "noAnnotator": "—",
-      "expertCategory": "Expert category",
+      "expertCategory": "Expert suggestion",
       "mlSuggestion": "ML suggestion",
-      "finalCategory": "Final category",
+      "finalCategory": "Current category",
     "mlPending": "Pending",
     "finalQuality": "Final quality",
     "quality": {

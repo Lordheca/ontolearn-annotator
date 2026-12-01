@@ -143,7 +143,7 @@
       "batchNoFiles": "Choisissez au moins une image.",
       "batchUploaded": "{count, plural, one {# image envoyée} other {# images envoyées}}",
       "batchFailed": "Ces images n’ont pas pu être envoyées :",
-      "batchExpertCategory": "Catégorie de l’expert",
+      "batchExpertCategory": "Suggestion de l’expert",
       "batchNoCategory": "Aucune catégorie",
       "batchZipAlone": "Un fichier zip doit être envoyé seul, sans autres fichiers.",
       "errorOccurred": "Une erreur s'est produite.",
@@ -187,9 +187,9 @@
       "name": "Nom",
       "recentData": "Données récentes",
       "uploadedAt": "Date de mise en ligne",
-      "expertCategory": "Catégorie de l'expert",
+      "expertCategory": "Suggestion de l'expert",
       "mlSuggestion": "Suggestion du modèle",
-      "finalCategory": "Catégorie finale",
+      "finalCategory": "Catégorie actuelle",
       "mlPending": "En attente",
       "pagination": {
         "showing": "Affichage de {from} à {to} sur {total}",
@@ -476,11 +476,11 @@
       "testAccuracy": "Exactitude en test ({version}) : {value} %",
       "coverage": "{version} a classé {classified} images sur {total}",
       "distributionTitle": "Classification de l'expert",
-      "distributionDescription": "{total} images avec une catégorie de l’expert, {withoutExpert} sans",
+      "distributionDescription": "{total} images avec une suggestion de l’expert, {withoutExpert} sans",
       "mlDistributionTitle": "Classification ML",
       "mlDistributionDescription": "{total} images classées par {version}, {unclassified} pas encore",
       "mlDistributionEmpty": "Aucune image n'a encore été classée par le modèle.",
-      "distributionEmpty": "Aucune catégorie d’expert pour l’instant.",
+      "distributionEmpty": "Aucune suggestion d’expert pour l’instant.",
       "images": "Images"
     },
     "Users": {
@@ -492,14 +492,14 @@
       "empty": "Aucun source disponible.",
       "name": "Nom",
       "status": "Statut",
-      "labels": "Catégories de l'expert",
+      "labels": "Suggestions de l'expert",
       "uploadedAt": "Téléverser le",
       "problems": "Problèmes"
     },
     "Problems": {
       "button": "{count, plural, one {# problème} other {# problèmes}}",
       "more": "… et {count} de plus",
-      "labelLost": "Sa catégorie d'expert n'a pas été appliquée.",
+      "labelLost": "Sa suggestion d'expert n'a pas été appliquée.",
       "failure": {
         "NOT_A_ZIP": "Le fichier n'est pas un fichier zip.",
         "UNEXPECTED": "Le téléversement s'est arrêté à cause d'une erreur inattendue."
@@ -532,18 +532,18 @@
         "TOO_LARGE": "Cette image est trop volumineuse (limite 20 Mo). Elle n'a pas été enregistrée.",
         "UNSUPPORTED_TYPE": "Ce type de fichier n'est pas accepté. Il n'a pas été enregistré.",
         "REFUSED": "Ce fichier n'a pas été accepté. Il n'a pas été enregistré.",
-        "UNKNOWN_CODE": "Son étiquette {classCode} n'est pas une classe de ce projet. L'image a été enregistrée sans catégorie d'expert.",
+        "UNKNOWN_CODE": "Son étiquette {classCode} n'est pas une classe de ce projet. L'image a été enregistrée sans suggestion d'expert.",
         "LABEL_FILE_MULTIPLE": "Plusieurs fichiers d'étiquettes ont été trouvés. Aucun n'a été utilisé.",
-        "LABEL_FILE_UNREADABLE": "Le fichier d'étiquettes n'a pas pu être lu. Aucune catégorie d'expert n'a été importée.",
-        "LABEL_FILE_COLUMNS": "Le fichier d'étiquettes doit avoir les colonnes image_name et label (ou Img_name et Label). Aucune catégorie d'expert n'a été importée.",
+        "LABEL_FILE_UNREADABLE": "Le fichier d'étiquettes n'a pas pu être lu. Aucune suggestion d'expert n'a été importée.",
+        "LABEL_FILE_COLUMNS": "Le fichier d'étiquettes doit avoir les colonnes image_name et label (ou Img_name et Label). Aucune suggestion d'expert n'a été importée.",
         "LABEL_CONFLICT": "Elle a plusieurs étiquettes dans le fichier d'étiquettes ({codes}). Aucune n'a été appliquée.",
         "LABEL_SAME_NAME": "Ces images ont le même nom de fichier. L'étiquette n'a été appliquée à aucune d'elles.",
         "LABEL_NOT_IN_ZIP": "Cette ligne du fichier d'étiquettes n'a pas d'image dans le zip.",
-        "LABEL_MISSING": "Elle n'a pas de ligne dans le fichier d'étiquettes. Elle a été enregistrée sans catégorie d'expert."
+        "LABEL_MISSING": "Elle n'a pas de ligne dans le fichier d'étiquettes. Elle a été enregistrée sans suggestion d'expert."
       }
     },
     "Labels": {
-      "stored": "{count, plural, =0 {Aucune catégorie d'expert importée} one {# catégorie d'expert importée} other {# catégories d'expert importées}}",
+      "stored": "{count, plural, =0 {Aucune suggestion d'expert importée} one {# suggestion d'expert importée} other {# suggestions d'expert importées}}",
       "unknownCode": "{count, plural, one {# étiquette ne correspond à aucune classe du projet} other {# étiquettes ne correspondent à aucune classe du projet}}",
       "withoutLabel": "{count, plural, one {# image sans ligne dans le fichier d'étiquettes} other {# images sans ligne dans le fichier d'étiquettes}}",
       "notApplied": "{count, plural, one {# étiquette n'a pas pu être appliquée} other {# étiquettes n'ont pas pu être appliquées}}",
@@ -763,8 +763,8 @@
     },
     "suggestions": {
       "label": "Catégories suggérées",
-      "expert": "Catégorie de l'expert",
-      "noExpert": "Aucune catégorie d'expert",
+      "expert": "Suggestion de l'expert",
+      "noExpert": "Aucune suggestion d'expert",
       "model": "Suggestion du modèle",
       "pending": "En attente",
       "pendingHelp": "Le modèle n'a pas encore classé cette image. Vous pouvez l'annoter dès maintenant.",
@@ -823,9 +823,9 @@
       "actions": "Actions",
       "added": "Ajouté le {date}",
       "noAnnotator": "—",
-      "expertCategory": "Catégorie de l'Expert",
+      "expertCategory": "Suggestion de l'expert",
       "mlSuggestion": "Suggestion du Modèle",
-      "finalCategory": "Catégorie Finale",
+      "finalCategory": "Catégorie actuelle",
     "mlPending": "En Attente",
     "finalQuality": "Qualité Finale",
     "quality": {
