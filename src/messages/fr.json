@@ -475,9 +475,9 @@
       "agreementDetail": "{agree} sur {compared} images concordent avec l’expert",
       "testAccuracy": "Exactitude en test ({version}) : {value} %",
       "coverage": "{version} a classé {classified} images sur {total}",
-      "distributionTitle": "Classification de l'expert",
+      "distributionTitle": "Suggestions de l'expert",
       "distributionDescription": "{total} images avec une suggestion de l’expert, {withoutExpert} sans",
-      "mlDistributionTitle": "Classification ML",
+      "mlDistributionTitle": "Suggestions ML",
       "mlDistributionDescription": "{total} images classées par {version}, {unclassified} pas encore",
       "mlDistributionEmpty": "Aucune image n'a encore été classée par le modèle.",
       "distributionEmpty": "Aucune suggestion d’expert pour l’instant.",
@@ -762,7 +762,7 @@
       "description": "Ce projet a besoin d'au moins une classe active et d'un workflow YAML. Utilisez « Bien démarrer » en haut de la page pour terminer sa configuration."
     },
     "suggestions": {
-      "label": "Catégories suggérées",
+      "label": "Suggestions ML",
       "expert": "Suggestion de l'expert",
       "noExpert": "Aucune suggestion d'expert",
       "model": "Suggestion du modèle",

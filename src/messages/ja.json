@@ -465,9 +465,9 @@
       "agreementDetail": "{compared}枚中{agree}枚が専門家と一致",
       "testAccuracy": "テスト精度（{version}）：{value}%",
       "coverage": "{version}：{total}枚中{classified}枚を分類済み",
-      "distributionTitle": "専門家による分類",
+      "distributionTitle": "専門家の提案",
       "distributionDescription": "専門家の提案あり {total} 枚、なし {withoutExpert} 枚",
-      "mlDistributionTitle": "MLによる分類",
+      "mlDistributionTitle": "MLの提案",
       "mlDistributionDescription": "{version}で分類済み{total}枚、未分類{unclassified}枚",
       "mlDistributionEmpty": "モデルで分類された画像はまだありません。",
       "distributionEmpty": "専門家の提案はまだありません。",
@@ -762,7 +762,7 @@
       "description": "このプロジェクトには、有効なクラスが 1 つ以上とワークフロー YAML が必要です。ページ上部の「はじめに」から設定を完了してください。"
     },
     "suggestions": {
-      "label": "推奨カテゴリ",
+      "label": "MLの提案",
       "expert": "専門家の提案",
       "noExpert": "専門家の提案はありません",
       "model": "モデルの提案",

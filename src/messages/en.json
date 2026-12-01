@@ -475,9 +475,9 @@
       "agreementDetail": "{agree} of {compared} images match the expert",
       "testAccuracy": "Test accuracy ({version}): {value}%",
       "coverage": "{version} has classified {classified} of {total} images",
-      "distributionTitle": "Expert classification",
+      "distributionTitle": "Expert suggestions",
       "distributionDescription": "{total} images with an expert suggestion, {withoutExpert} without",
-      "mlDistributionTitle": "ML classification",
+      "mlDistributionTitle": "ML suggestions",
       "mlDistributionDescription": "{total} images classified by {version}, {unclassified} not yet",
       "mlDistributionEmpty": "No image has been classified by the model yet.",
       "distributionEmpty": "No expert suggestions yet.",
@@ -762,7 +762,7 @@
       "description": "This project needs at least one active class and a workflow YAML. Use Getting started at the top of the page to finish setting it up."
     },
     "suggestions": {
-      "label": "Suggested categories",
+      "label": "ML suggestions",
       "expert": "Expert suggestion",
       "noExpert": "No expert suggestion",
       "model": "Model suggestion",
