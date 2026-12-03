@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { classLabelWithCode } from "@/lib/class-label";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { MAX_BATCH_IMAGES, isImageFileName } from "@/lib/upload-limits";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { ClassSelect, type ClassOption } from "../common/class-select";
 
 export type BatchItem = { file: File; classTypeId: string };
 
-export type ClassOption = { id: string; name: string; code: string | null; translations?: unknown };
+export type { ClassOption };
 
 type Props = {
     items: BatchItem[];
@@ -25,7 +25,6 @@ type Props = {
 
 export default function BatchFileList({ items, onItemsChange, zipFile, onZipChange, classTypes, disabled }: Props) {
     const t = useTranslations("Data.Form");
-    const locale = useLocale();
     const [message, setMessage] = useState<string | null>(null);
     const [previews, setPreviews] =  useState<string[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -123,21 +122,15 @@ export default function BatchFileList({ items, onItemsChange, zipFile, onZipChan
                             <span className="flex-1 truncate text-sm">{item.file.name}</span>
                             {}
                             {classTypes.length > 0 && (
-                                <select
+                                <ClassSelect
                                     className="h-9 max-w-[45%] rounded-md border bg-background px-2 text-sm"
+                                    classTypes={classTypes}
                                     value={item.classTypeId}
                                     disabled={disabled}
-                                    onChange={(event) => setCategory(index, event.target.value)}
-                                    aria-label={t("batchExpertCategory")}
-                                    title={t("batchExpertCategory")}
-                                >
-                                    <option value="">{t("batchNoCategory")}</option>
-                                    {classTypes.map((classType) => (
-                                        <option key={classType.id} value={classType.id}>
-                                            {classLabelWithCode(classType, locale)}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(classTypeId) => setCategory(index, classTypeId)}
+                                    label={t("batchExpertCategory")}
+                                    emptyLabel={t("batchNoCategory")}
+                                />
                             )}
 
                             <Button

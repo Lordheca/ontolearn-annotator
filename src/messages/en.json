@@ -770,7 +770,16 @@
       "pendingHelp": "The model has not classified this image yet. You can annotate it now.",
       "modelVersion": "Model {version}",
       "agree": "Expert and model agree",
-      "differ": "Expert and model differ"
+      "differ": "Expert and model differ",
+      "chooseLabel": "Choose a label",
+      "add": "Add",
+      "adding": "Adding…",
+      "addErrors": {
+        "ALREADY_HAS_EXPERT_SUGGESTION": "Another expert has just added an expert suggestion.",
+        "LABEL_NOT_FOUND": "This label is no longer available. Reload the page and choose another.",
+        "NOT_AN_EXPERT": "Only the project's experts can add an expert suggestion.",
+        "generic": "The expert suggestion could not be added. Try again."
+      }
     },
     "quality": {
       "title": "Crystal quality",

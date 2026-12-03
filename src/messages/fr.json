@@ -770,7 +770,16 @@
       "pendingHelp": "Le modèle n'a pas encore classé cette image. Vous pouvez l'annoter dès maintenant.",
       "modelVersion": "Modèle {version}",
       "agree": "L'expert et le modèle sont d'accord",
-      "differ": "L'expert et le modèle divergent"
+      "differ": "L'expert et le modèle divergent",
+      "chooseLabel": "Choisir une étiquette",
+      "add": "Ajouter",
+      "adding": "Ajout…",
+      "addErrors": {
+        "ALREADY_HAS_EXPERT_SUGGESTION": "Un autre expert vient d'ajouter une suggestion d'expert.",
+        "LABEL_NOT_FOUND": "Cette étiquette n'est plus disponible. Rechargez la page et choisissez-en une autre.",
+        "NOT_AN_EXPERT": "Seuls les experts du projet peuvent ajouter une suggestion d'expert.",
+        "generic": "La suggestion d'expert n'a pas pu être ajoutée. Réessayez."
+      }
     },
     "quality": {
       "title": "Qualité des cristaux",

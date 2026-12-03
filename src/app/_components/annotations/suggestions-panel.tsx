@@ -1,8 +1,14 @@
 import type { ImageCategories } from "@/lib/annotations";
 import { useLocale, useTranslations } from "next-intl";
 import { classLabelWithCode } from "@/lib/class-label";
+import type { ClassOption } from "@/app/_components/common/class-select";
+import { AddExpertSuggestion } from "./add-expert-suggestion";
 
-type Props = { categories: ImageCategories };
+type Props = {
+    categories: ImageCategories;
+    /** Set when the caller may add the expert suggestion: a USER, image without one (F1-21). */
+    addExpert?: { slug: string; dataFileId: string; classTypes: ClassOption[] } | null;
+};
 type Category = { code: string | null; name: string; translations?: unknown};
 
 function percent(confidence: number) {
@@ -13,7 +19,7 @@ function sameClass(a: Category, b: Category) {
     return a.code && b.code ? a.code === b.code : a.name === b.name;
 }
 
-export function SuggestionsPanel({ categories }: Props) {
+export function SuggestionsPanel({ categories, addExpert }: Props) {
     const t = useTranslations("Annotations.suggestions")
     const locale = useLocale();
     const labelText = (category: Category) => classLabelWithCode(category, locale);
@@ -30,6 +36,8 @@ export function SuggestionsPanel({ categories }: Props) {
                 <h2 className="text-sm font-semibold">{t("expert")}</h2>
                 {expert ? (
                     <p>{labelText(expert)}</p>
+                ) : addExpert ? (
+                    <AddExpertSuggestion {...addExpert} />
                 ) : (
                     <p className="text-sm text-gray-500 dark:text-gray-400">{t("noExpert")}</p>
                 )}

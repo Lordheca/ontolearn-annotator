@@ -15,6 +15,7 @@ import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { annotatorIds, annotatorsOf, withUserNames } from "@/lib/annotator-names";
 import { fetchUserNames } from "@/services/user";
 import { fetchLegendClasses } from "@/lib/class-legend";
+import { sortByPosition } from "@/lib/class-types-order";
 import { LegacyAnnotation } from "@/app/_components/annotations/legacy-annotation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BackButton } from "@/app/_components/common/back-button";
@@ -63,6 +64,22 @@ async function fetchSuggestions(projectId: string, dataFileId: string) {
       },
     },
   });
+}
+
+// The project's active labels for the expert-suggestion dropdown (F1-21): exactly the
+// labels the route accepts, in the legend's order.
+async function fetchActiveClassOptions(projectId: string) {
+  const classTypes = await prisma.classType.findMany({
+    where: { projectId, status: "ACTIVE" },
+    select: { id: true, name: true, code: true, position: true, translations: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return sortByPosition(classTypes).map(({ id, name, code, translations }) => ({
+    id,
+    name,
+    code: code ?? null,
+    translations,
+  }));
 }
 
 // The annotator's saved work on the image (ticket 7c), with the name of who saved it.
@@ -124,6 +141,16 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   const canArchive = await checkPermission(project.id, "data:archive");
 
   const categories = summarizeCategories(await fetchSuggestions(project.id, dataFileId));
+  // Expert suggestion after upload (F1-21): a USER of the project, on an image without one.
+  // The route checks the same again; this only decides what the panel shows.
+  const member = await prisma.projectMember.findFirst({
+    where: { projectId: project.id, userId: session.user.id },
+    select: { role: true },
+  });
+  const addExpert =
+    member?.role === "USER" && !categories.expert
+      ? { slug, dataFileId: dataFile.id, classTypes: await fetchActiveClassOptions(project.id) }
+      : null;
   const legendClasses = await fetchLegendClasses(project.id);
   // The regular crystals of the image, for the quality votes (F1-09).
   const quality = panelCrystals(annotations, legendClasses);
@@ -175,8 +202,8 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
         )}
       </div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="lg:w-72 lg:shrink-0space-y-6">
-          <SuggestionsPanel categories={categories} />
+        <div className="lg:w-72 lg:shrink-0 space-y-6">
+          <SuggestionsPanel categories={categories} addExpert={addExpert} />
           <QualityPanel
             slug={slug}
             dataFileId={dataFile.id}
