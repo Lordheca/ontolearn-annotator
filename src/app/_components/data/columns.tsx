@@ -12,12 +12,6 @@ import { ImageActionsDialog } from "./image-actions-dialog";
 
 const empty = <span className="text-gray-400 dark:text-gray-500">-</span>;
 
-function ExpertCategoryCell({ file }: { file: RecentDataFile }) {
-    const locale = useLocale();
-    const expert = file.categories?.expert;
-    return expert ? <span>{classLabelWithCode(expert, locale)}</span> : empty;
-}
-
 function MlSuggestionCell({ file }: { file: RecentDataFile }) {
     const locale = useLocale();
     const top = file.categories?.ml?.labels[0];
@@ -33,9 +27,10 @@ function MlSuggestionCell({ file }: { file: RecentDataFile }) {
     );
 }
 
-function FinalCategoryCell({ file }: { file: RecentDataFile }) {
+// The annotator's categories, or the category given at upload (F1-22).
+function CurrentCategoryCell({ file }: { file: RecentDataFile }) {
     const locale = useLocale();
-    const finals = file.finalCategories ?? [];
+    const finals = file.currentCategories ?? [];
     if (finals.length === 0) return empty;
     return (
         <span title={finals.map((c) => classLabelWithCode(c, locale)).join(", ")}>
@@ -68,11 +63,6 @@ export const columns: ColumnDef<RecentDataFile>[] = [
         },
     },
     {
-        id: "expertCategory",
-        header: "expertCategory",
-        cell: ({ row }) => <ExpertCategoryCell file={row.original} />,
-    },
-    {
         id: "mlSuggestion",
         header: "mlSuggestion",
         cell: ({ row }) => <MlSuggestionCell file={row.original} />,
@@ -80,7 +70,7 @@ export const columns: ColumnDef<RecentDataFile>[] = [
     {
         id: "finalCategory",
         header: "finalCategory",
-        cell: ({ row }) => <FinalCategoryCell file={row.original} />,
+        cell: ({ row }) => <CurrentCategoryCell file={row.original} />,
     },
     {
         id: 'actions',

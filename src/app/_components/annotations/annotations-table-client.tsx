@@ -4,11 +4,11 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { classLabelWithCode } from "@/lib/class-label";
-import { Search, User, CheckCircle2, Clock, Eye, FileImage, AlertTriangle, ChevronLeft, ChevronRight, History as HistoryIcon } from "lucide-react";
+import { Search, User, CheckCircle2, Clock, Eye, FileImage, ChevronLeft, ChevronRight, History as HistoryIcon } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import AoiPreviewModal from "@/app/_components/annotations/aoi-preview-modal";
-import { expertMlDisagree, type ImageCategories, type FinalCategory } from "@/lib/annotations"
+import { type ImageCategories, type FinalCategory } from "@/lib/annotations"
 import type { CrystalQuality, ImageQualities } from "@/lib/quality-votes";
 import { buildAoiPreviews } from "@/lib/aoi-preview";
 import { annotatorsOf } from "@/lib/annotator-names";
@@ -38,7 +38,8 @@ type DataFile = {
     }>;
   }>;
   categories: ImageCategories;
-  finalCategories: FinalCategory[];
+  /** The annotator's categories, or the category given at upload (F1-22). */
+  currentCategories: FinalCategory[];
   /** Past versions kept by F1-07; the History link shows only when > 0. */
   revisionCount: number;
   /** Final quality of each votable crystal, as the viewer may see it (F1-09, decision 13). */
@@ -54,7 +55,7 @@ type Props = {
 const NO_CLASSES: StyledClass[] = [];
 const PAGE_SIZE = 50; 
 
-type FilterStatus = "all" | "annotated" | "pending" | "disagree" | "undecided";
+type FilterStatus = "all" | "annotated" | "pending" | "undecided";
 type SortField = "name" | "createdAt" | "annotationDate" | "annotationCount";
 type SortOrder = "asc" | "desc";
 
@@ -92,8 +93,6 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
       filtered = filtered.filter((df) => df.annotations.length > 0);
     } else if (filterStatus === "pending") {
       filtered = filtered.filter((df) => df.annotations.length === 0);
-    } else if (filterStatus === "disagree") {
-      filtered = filtered.filter((df) => expertMlDisagree(df.categories));
     } else if (filterStatus === "undecided") {
       filtered = filtered.filter((df) => df.qualities.hasUndecided);
     }
@@ -149,10 +148,9 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
     const annotated = dataFiles.filter((df) => df.annotations.length > 0).length;
     const pending = total - annotated;
     const totalAnnotations = dataFiles.reduce((sum, df) => sum + df.annotations.length, 0);
-    const disagree = dataFiles.filter((df) => expertMlDisagree(df.categories)).length;
     const undecided = dataFiles.filter((df) => df.qualities.hasUndecided).length;
 
-    return { total, annotated, pending, totalAnnotations, disagree, undecided };
+    return { total, annotated, pending, totalAnnotations, undecided };
   }, [dataFiles]);
 
   const handleSort = (field: SortField) => {
@@ -271,15 +269,6 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
               {t("filters.pendingBtn")} ({stats.pending})
             </Button>
             <Button
-              variant={filterStatus === "disagree" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setFilterStatus("disagree")}
-              className={filterStatus === "disagree" ? "bg-orange-600 hover:bg-orange-700 text-white" : ""}
-            >
-              <AlertTriangle className="w-4 h-4 mr-1" />
-              {t("filters.disagreeBtn")} ({stats.disagree})
-            </Button>
-            <Button
               variant={filterStatus === "undecided" ? "default" : "outline"}
               size="sm"
               onClick={() => setFilterStatus("undecided")}
@@ -313,9 +302,6 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {t("table.status")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  {t("table.expertCategory")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {t("table.mlSuggestion")}
@@ -362,7 +348,7 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                 const latestDate = getLatestAnnotationDate(df);
                 const annotators = getAnnotators(df);
                 const topMl = df.categories.ml?.labels[0];
-                const finals = df.finalCategories;
+                const finals = df.currentCategories;
 
                 return (
                   <tr key={df.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
@@ -395,13 +381,6 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                           <Clock className="w-3 h-3 mr-1" />
                           {t("status.pending")}
                         </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                      {df.categories.expert ? (
-                        classText(df.categories.expert)
-                      ) : (
-                        <span className="text-gray-400 dark:text-gray-500">—</span>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
