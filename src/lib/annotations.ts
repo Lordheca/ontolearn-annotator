@@ -249,14 +249,6 @@ export function currentCategories(
     : [];
 }
 
-export function expertMlDisagree(categories: ImageCategories): boolean {
-  const expert = categories.expert;
-  const top = categories.ml?.labels[0];
-  if (!expert || !top) return false;
-
-  if (expert.id && top.id) return expert.id !== top.id;
-  return `${expert.code ?? ""}|${expert.name}` !== `${top.code ?? ""}|${top.name}`;
-}
 /**
  * One class the Annotator offers as a one-click choice. Built from ImageCategories:
  * the expert class first, then the ML labels in rank order. A class given by both

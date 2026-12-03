@@ -1,27 +1,72 @@
 import prisma from "@/lib/prisma";
 import { requireRead } from "@/lib/abac-guards";
-import { summarizeCategories,expertMlDisagree } from "@/lib/annotations";
+import { currentCategories, summarizeCategories, summarizeFinalCategories, type AnnotationWithTypes } from "@/lib/annotations";
 import { sortByPosition } from "@/lib/class-types-order";
 import { MODEL_TEST_ACCURACY } from "@/lib/model-info";
 
 export type DashboardCategories = {
-    agreement: { agree: number; compared: number };
     modelVersion: string | null;
     testAccuracy: number | null;
     /** Images the current model has classified, out of all images. */
     coverage: { classified: number; total: number };
+    /** Images per current category (F1-22), one row per class. */
     distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     /** Images per top-1 class of the current model, same rows and order as distribution. */
     mlDistribution: { code: string | null; name: string; translations?: unknown; count: number }[];
-    withExpert: number;
-    withoutExpert: number;
+    withCurrent: number;
+    withoutCurrent: number;
 };
 
+type DashboardFile = { annotations: AnnotationWithTypes[] };
+
 /**
- * Expert/model agreement and the images per expert category, for the Dashboard.
- * Same rule as the Annotations "disagree" filter: newest ML annotation of each image,
- * top 1, exact class (expertMlDisagree).
+ * The current model: the version of the newest ML prediction in the project. Only that
+ * version's predictions are counted, so a reclassification in progress does not mix models.
  */
+export function currentModelVersion(files: DashboardFile[]): string | null {
+    let modelVersion: string | null = null;
+    let newestAt = -Infinity;
+    for (const file of files) {
+        for (const a of file.annotations) {
+            if (a.author !== "ML" || !a.modelVersion || a.annotationTypes.length === 0) continue;
+            const at = new Date(a.createdAt).getTime();
+            if (at > newestAt) {
+                newestAt = at;
+                modelVersion = a.modelVersion;
+            }
+        }
+    }
+    return modelVersion;
+}
+
+/**
+ * Per image: its current categories (F1-22: the annotator's, else the category given at
+ * upload; each class once per image) and the current model's top-1 class.
+ */
+export function countCategories(files: DashboardFile[], modelVersion: string | null) {
+    const countByClassId = new Map<string, number>();
+    const mlCountByClassId = new Map<string, number>();
+    let withCurrent = 0;
+    let classified = 0;
+
+    for (const file of files) {
+        const latest = file.annotations.filter(
+            (a) => a.author === "EXPERT" || (a.author === "ML" && a.modelVersion === modelVersion),
+        );
+        const categories = summarizeCategories(latest);
+        const current = currentCategories(summarizeFinalCategories(file.annotations), categories);
+        if (current.length > 0) withCurrent++;
+        for (const c of current) {
+            if (c.id) countByClassId.set(c.id, (countByClassId.get(c.id) ?? 0) + 1);
+        }
+        const top = categories.ml?.labels[0];
+        if (top) classified++;
+        if (top?.id) mlCountByClassId.set(top.id, (mlCountByClassId.get(top.id) ?? 0) + 1);
+    }
+    return { countByClassId, mlCountByClassId, withCurrent, classified };
+}
+
+/** The Dashboard's model figures and its two class charts (current categories, ML). */
 export async function fetchDashboardCategories(projectId: string): Promise<DashboardCategories> {
     await requireRead(projectId, "statistics");
 
@@ -30,11 +75,13 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
             where: { source: { projectId }, archivedAt: null },
             select: {
                 annotations: {
-                    where: { author: { in: ["EXPERT", "ML"] } },
+                    // USER: the annotator's crystals, for the current category (F1-22).
+                    where: { author: { in: ["EXPERT", "ML", "USER"] } },
                     select: {
                         author: true,
                         modelVersion: true,
                         createdAt: true,
+                        parentAnnotationId: true,
                         annotationTypes: {
                             select: {
                                 rank: true,
@@ -52,65 +99,24 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
         }),
     ]);
 
-        // Current model: the version of the newest ML prediction in the project. Agreement only
-    // counts that version's predictions, so a reclassification in progress does not mix models.
-    let modelVersion: string | null = null;
-    let newestAt = -Infinity;
-    for (const file of files) {
-        for (const a of file.annotations) {
-            if (a.author !== "ML" || !a.modelVersion || a.annotationTypes.length === 0) continue;
-            const at = a.createdAt.getTime();
-            if (at > newestAt) {
-                newestAt = at;
-                modelVersion = a.modelVersion;
-            }
-        }
-    }
+    const modelVersion = currentModelVersion(files);
+    const { countByClassId, mlCountByClassId, withCurrent, classified } = countCategories(files, modelVersion);
 
-    const countByClassId = new Map<string, number>();
-    const mlCountByClassId = new Map<string, number>();
-    let agree = 0;
-    let compared = 0;
-    let withExpert = 0;
-    let classified = 0;
-
-    for (const file of files) {
-        const current = file.annotations.filter(
-            (a) => a.author === "EXPERT" || (a.author === "ML" && a.modelVersion === modelVersion),
-        );
-        const categories = summarizeCategories(current);
-        const expertId = categories.expert?.id;
-        if (expertId) {
-            withExpert++;
-            countByClassId.set(expertId, (countByClassId.get(expertId) ?? 0) + 1);
-        }
-        if (categories.ml?.labels[0]) classified++;
-        const mlId = categories.ml?.labels[0]?.id;
-        if (mlId) mlCountByClassId.set(mlId, (mlCountByClassId.get(mlId) ?? 0) + 1);
-        if (categories.expert && categories.ml?.labels[0]) {
-            compared++;
-            if (!expertMlDisagree(categories)) agree++;
-        }
-    }
-
-    // Same rows for both charts, so the expert and ML bars line up class by class.
+    // Same rows for both charts, so the current and ML bars line up class by class.
     const shown = sortByPosition(classTypes).filter(
         (c) => c.status === "ACTIVE" || countByClassId.has(c.id) || mlCountByClassId.has(c.id),
     );
     const rows = (counts: Map<string, number>) =>
         shown.map((c) => ({ code: c.code, name: c.name, translations: c.translations, count: counts.get(c.id) ?? 0 }));
-    const distribution = rows(countByClassId);
-    const mlDistribution = rows(mlCountByClassId);
 
     return {
-        agreement: { agree, compared },
         modelVersion,
         testAccuracy: modelVersion ? MODEL_TEST_ACCURACY[modelVersion] ?? null : null,
         coverage: { classified, total: files.length },
-        distribution,
-        mlDistribution,
-        withExpert,
-        withoutExpert: files.length - withExpert,
+        distribution: rows(countByClassId),
+        mlDistribution: rows(mlCountByClassId),
+        withCurrent,
+        withoutCurrent: files.length - withCurrent,
     };
 }
 

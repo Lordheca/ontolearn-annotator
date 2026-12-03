@@ -5,7 +5,6 @@ import {
   summarizeCategories,
   summarizeFinalCategories,
   currentCategories,
-  expertMlDisagree,
   type ImageCategories,
   ExpertAnnotationExistsError,
   type AnnotationWithTypes,
@@ -139,51 +138,6 @@ describe("summarizeFinalCategories", () => {
     const input = [second, first];
     summarizeFinalCategories(input);
     expect(input).toEqual([second, first]);
-  });
-});
-
-describe("expertMlDisagree", () => {
-  type Cat = { id: string | null; code: string | null; name: string };
-  const hexagon: Cat = { id: "class-12", code: "1.2", name: "Hexagon" };
-  const fanHexagon: Cat = { id: "class-13", code: "1.3", name: "Fan-like Hexagon" };
-  const parent: Cat = { id: "class-17", code: "1.7", name: "Singular" };
-  const child: Cat = { id: "class-173", code: "1.7.3", name: "Singular Irregular" };
-
-  const categories = (expert: Cat | null, top: Cat | null): ImageCategories => ({
-    expert,
-    ml: top
-      ? { modelVersion: "epp26-v1", createdAt: new Date("2026-10-02T00:00:00Z"), labels: [{ ...top, confidence: 0.5 }] }
-      : null,
-  });
-
-  it("is false when expert and model give the same class", () => {
-    expect(expertMlDisagree(categories(hexagon, hexagon))).toBe(false);
-  });
-
-  it("is true when they give different classes", () => {
-    expect(expertMlDisagree(categories(hexagon, fanHexagon))).toBe(true);
-  });
-
-  it("treats a parent and its child as different classes", () => {
-    expect(expertMlDisagree(categories(parent, child))).toBe(true);
-  });
-
-  it("is false when either side is missing", () => {
-    expect(expertMlDisagree(categories(null, hexagon))).toBe(false);
-    expect(expertMlDisagree(categories(hexagon, null))).toBe(false);
-    expect(expertMlDisagree(categories(null, null))).toBe(false);
-  });
-
-  it("only looks at the model's first label", () => {
-    const c = categories(hexagon, fanHexagon);
-    c.ml!.labels.push({ ...hexagon, confidence: 0.3 });
-    expect(expertMlDisagree(c)).toBe(true);
-  });
-
-  it("falls back to code and name when ids are missing", () => {
-    const noId = (c: Cat): Cat => ({ ...c, id: null });
-    expect(expertMlDisagree(categories(noId(hexagon), noId(hexagon)))).toBe(false);
-    expect(expertMlDisagree(categories(noId(hexagon), noId(fanHexagon)))).toBe(true);
   });
 });
 

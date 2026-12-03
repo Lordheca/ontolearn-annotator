@@ -7,12 +7,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { classLabel, classLabelWithCode } from "@/lib/class-label";
 
 type Props = {
-    /** expert: images per expert category; ml: images per top-1 class of the current model. */
-    kind: "expert" | "ml";
+    /** current: images per current category (F1-22); ml: images per top-1 class of the current model. */
+    kind: "current" | "ml";
     distribution: { code: string | null; name: string; translations?: unknown; count: number }[];
     /** Images counted in the chart. */
     total: number;
-    /** Images left out: without an expert category, or not classified yet. */
+    /** Images left out: without a current category, or not classified yet. */
     missing: number;
     modelVersion?: string | null;
     /** Grid width of the card; defaults to col-span-4. */
@@ -40,7 +40,7 @@ export default function ClassDistributionCard({ kind, distribution, total, missi
                 <CardDescription>
                     {ml
                         ? t("mlDistributionDescription", { total, unclassified: missing, version: modelVersion ?? "" })
-                        : t("distributionDescription", { total, withoutExpert: missing })}
+                        : t("distributionDescription", { total, withoutCurrent: missing })}
                 </CardDescription>
             </CardHeader>
             <CardContent className="pl-2">
