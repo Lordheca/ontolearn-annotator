@@ -233,6 +233,22 @@ export function summarizeFinalCategories(annotations: AnnotationWithTypes[]): Fi
   return result;
 }
 
+/**
+ * The image's current category (F1-22): the annotator's categories when the image is
+ * annotated, otherwise the category given at upload (stored as the EXPERT annotation),
+ * otherwise none. Built from the two summaries the callers already have.
+ */
+export function currentCategories(
+  finalCategories: FinalCategory[],
+  categories: Pick<ImageCategories, "expert">
+): FinalCategory[] {
+  if (finalCategories.length > 0) return finalCategories;
+  const upload = categories.expert;
+  return upload
+    ? [{ id: upload.id ?? null, code: upload.code, name: upload.name, translations: upload.translations }]
+    : [];
+}
+
 export function expertMlDisagree(categories: ImageCategories): boolean {
   const expert = categories.expert;
   const top = categories.ml?.labels[0];

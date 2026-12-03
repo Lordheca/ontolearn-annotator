@@ -4,6 +4,7 @@ import {
   createMlAnnotation,
   summarizeCategories,
   summarizeFinalCategories,
+  currentCategories,
   expertMlDisagree,
   type ImageCategories,
   ExpertAnnotationExistsError,
@@ -472,5 +473,49 @@ describe("translations for display (F1-06)", () => {
       { author: "USER", createdAt: "2026-11-01", parentAnnotationId: null, annotationTypes: [{ rank: 1, classType: hexagon }] },
     ]);
     expect(finals).toEqual([{ id: "c12", code: "1.2", name: "Hexagon", translations: { ja: "六角形" } }]);
+  });
+});
+
+describe("currentCategories (F1-22)", () => {
+  const hexagon = { id: "class-12", name: "Hexagon", code: "1.2" };
+  const dendrite = { id: "class-3", name: "Dendrite", code: "3" };
+  const upload: AnnotationWithTypes = {
+    author: "EXPERT",
+    createdAt: "2026-10-01T00:00:00Z",
+    annotationTypes: [{ rank: 1, classType: hexagon }],
+  };
+  const ml: AnnotationWithTypes = {
+    author: "ML",
+    modelVersion: "epp26-v1",
+    createdAt: "2026-10-02T00:00:00Z",
+    annotationTypes: [{ rank: 1, confidence: 0.7, classType: dendrite }],
+  };
+  const crystal = (classType: { id: string; name: string; code: string }): AnnotationWithTypes => ({
+    author: "USER",
+    createdAt: "2026-10-03T00:00:00Z",
+    parentAnnotationId: null,
+    annotationTypes: [{ rank: 1, classType }],
+  });
+  const current = (list: AnnotationWithTypes[]) =>
+    currentCategories(summarizeFinalCategories(list), summarizeCategories(list));
+
+  it("not annotated: the category given at upload", () => {
+    expect(current([upload, ml])).toEqual([{ id: "class-12", code: "1.2", name: "Hexagon" }]);
+  });
+
+  it("annotated: the annotator's categories, also when they differ from the upload", () => {
+    expect(current([upload, ml, crystal(hexagon)]).map((c) => c.name)).toEqual(["Hexagon"]);
+    expect(current([upload, ml, crystal(dendrite)]).map((c) => c.name)).toEqual(["Dendrite"]);
+  });
+
+  it("neither annotated nor labelled at upload: none (an ML suggestion is never current)", () => {
+    expect(current([])).toEqual([]);
+    expect(current([ml])).toEqual([]);
+  });
+
+  it("an upload category without id: id null", () => {
+    expect(currentCategories([], { expert: { code: "1.2", name: "Hexagon" } })).toEqual([
+      { id: null, code: "1.2", name: "Hexagon", translations: undefined },
+    ]);
   });
 });
