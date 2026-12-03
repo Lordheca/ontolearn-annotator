@@ -143,7 +143,7 @@
       "batchNoFiles": "Choose at least one image.",
       "batchUploaded": "{count, plural, one {# image uploaded} other {# images uploaded}}",
       "batchFailed": "These images could not be uploaded:",
-      "batchExpertCategory": "Expert suggestion",
+      "batchExpertCategory": "Current category",
       "batchNoCategory": "No category",
       "batchZipAlone": "A zip file must be uploaded on its own, without other files.",
       "errorOccurred": "Error occurred.",
@@ -187,7 +187,6 @@
       "name": "Name",
       "recentData": "Recent Data",
       "uploadedAt": "Uploaded At",
-      "expertCategory": "Expert suggestion",
       "mlSuggestion": "ML suggestion",
       "finalCategory": "Current category",
       "mlPending": "Pending",
@@ -490,14 +489,14 @@
       "empty": "No sources available.",
       "name": "Name",
       "status": "Status",
-      "labels": "Expert suggestions",
+      "labels": "Categories",
       "uploadedAt": "Uploaded At",
       "problems": "Problems"
     },
     "Problems": {
       "button": "{count, plural, one {# problem} other {# problems}}",
       "more": "… and {count} more",
-      "labelLost": "Its expert suggestion was not applied.",
+      "labelLost": "Its category was not applied.",
       "failure": {
         "NOT_A_ZIP": "The file is not a zip file.",
         "UNEXPECTED": "The upload stopped because of an unexpected error."
@@ -530,18 +529,18 @@
         "TOO_LARGE": "This image is too large (limit 20 MB). It was not stored.",
         "UNSUPPORTED_TYPE": "This type of file is not accepted. It was not stored.",
         "REFUSED": "This file was not accepted. It was not stored.",
-        "UNKNOWN_CODE": "Its label {classCode} is not a class of this project. The image was stored without expert suggestion.",
+        "UNKNOWN_CODE": "Its label {classCode} is not a class of this project. The image was stored without a category.",
         "LABEL_FILE_MULTIPLE": "More than one label file was found. None was used.",
-        "LABEL_FILE_UNREADABLE": "The label file could not be read. No expert suggestions were imported.",
-        "LABEL_FILE_COLUMNS": "The label file needs the columns image_name and label (or Img_name and Label). No expert suggestions were imported.",
+        "LABEL_FILE_UNREADABLE": "The label file could not be read. No categories were imported.",
+        "LABEL_FILE_COLUMNS": "The label file needs the columns image_name and label (or Img_name and Label). No categories were imported.",
         "LABEL_CONFLICT": "It has more than one label in the label file ({codes}). None was applied.",
         "LABEL_SAME_NAME": "These images have the same file name. The label was not applied to any of them.",
         "LABEL_NOT_IN_ZIP": "This row of the label file has no image in the zip.",
-        "LABEL_MISSING": "It has no row in the label file. It was stored without expert suggestion."
+        "LABEL_MISSING": "It has no row in the label file. It was stored without a category."
       }
     },
     "Labels": {
-      "stored": "{count, plural, =0 {No expert suggestion imported} one {# expert suggestion imported} other {# expert suggestions imported}}",
+      "stored": "{count, plural, =0 {No category imported} one {# category imported} other {# categories imported}}",
       "unknownCode": "{count, plural, one {# label is not a class of this project} other {# labels are not classes of this project}}",
       "withoutLabel": "{count, plural, one {# image has no row in the label file} other {# images have no row in the label file}}",
       "notApplied": "{count, plural, one {# label could not be applied} other {# labels could not be applied}}",
@@ -753,7 +752,7 @@
       "aoiLabel": "AOI #{number}",
       "classCount": "{count, plural, one {# class} other {# classes}}",
       "shapes": { "rectangle": "Rectangle", "polygon": "Polygon" },
-      "authors": { "USER": "Annotator", "EXPERT": "Expert", "ML": "Model" }
+      "authors": { "USER": "Annotator", "EXPERT": "Upload", "ML": "Model" }
     },
     "notReady": {
       "title": "Annotating isn't available yet",
@@ -806,7 +805,6 @@
       "all": "All",
       "annotatedBtn": "Annotated",
       "pendingBtn": "Pending",
-    "disagreeBtn": "Expert and model disagree",
     "undecidedBtn": "Has undecided crystals"
     },
     "table": {
@@ -819,7 +817,6 @@
       "actions": "Actions",
       "added": "Added {date}",
       "noAnnotator": "—",
-      "expertCategory": "Expert suggestion",
       "mlSuggestion": "ML suggestion",
       "finalCategory": "Current category",
     "mlPending": "Pending",
@@ -921,9 +918,9 @@
     },
     "suggestions": {
       "label": "Suggested",
-      "expert": "Expert",
+      "expert": "Current category",
       "model": "Model {percent}%",
-      "expertVia": "Expert: {name}",
+      "expertVia": "Current category: {name}",
       "modelVia": "Model {percent}%: {name}"
     },
     "multiChoice": {

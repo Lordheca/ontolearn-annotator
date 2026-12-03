@@ -55,7 +55,7 @@ export default function AoiPreviewModal({
 
   const locale = useLocale();
   const classText = (value: string) => labelForValue(value, classes, locale);
-  /** USER / EXPERT / ML → "Annotator" / "Expert" / "Model"; anything else as it is. */
+  /** USER / EXPERT / ML → "Annotator" / "Upload" / "Model"; anything else as it is. */
   const authorText = (author?: string) =>
     author === "USER" || author === "EXPERT" || author === "ML" ? t(`authors.${author}`) : author;
 

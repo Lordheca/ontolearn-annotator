@@ -559,7 +559,7 @@ function AreaSelectRenderer({
 
 /**
  * One button per suggestion that the step can offer (see suggestionsForStep), for
- * example "1.7 Singular Irregular — Expert: 1.7.3 Deficient Hexagonal · Model 64%".
+ * example "1.7 Singular Irregular — Current category: 1.7.3 Deficient Hexagonal · Model 64%".
  * Clicking only picks the option; the annotator still presses Continue.
  */
 function SuggestionRow({

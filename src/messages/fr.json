@@ -143,7 +143,7 @@
       "batchNoFiles": "Choisissez au moins une image.",
       "batchUploaded": "{count, plural, one {# image envoyée} other {# images envoyées}}",
       "batchFailed": "Ces images n’ont pas pu être envoyées :",
-      "batchExpertCategory": "Suggestion de l’expert",
+      "batchExpertCategory": "Catégorie actuelle",
       "batchNoCategory": "Aucune catégorie",
       "batchZipAlone": "Un fichier zip doit être envoyé seul, sans autres fichiers.",
       "errorOccurred": "Une erreur s'est produite.",
@@ -187,7 +187,6 @@
       "name": "Nom",
       "recentData": "Données récentes",
       "uploadedAt": "Date de mise en ligne",
-      "expertCategory": "Suggestion de l'expert",
       "mlSuggestion": "Suggestion du modèle",
       "finalCategory": "Catégorie actuelle",
       "mlPending": "En attente",
@@ -490,14 +489,14 @@
       "empty": "Aucun source disponible.",
       "name": "Nom",
       "status": "Statut",
-      "labels": "Suggestions de l'expert",
+      "labels": "Catégories",
       "uploadedAt": "Téléverser le",
       "problems": "Problèmes"
     },
     "Problems": {
       "button": "{count, plural, one {# problème} other {# problèmes}}",
       "more": "… et {count} de plus",
-      "labelLost": "Sa suggestion d'expert n'a pas été appliquée.",
+      "labelLost": "Sa catégorie n'a pas été appliquée.",
       "failure": {
         "NOT_A_ZIP": "Le fichier n'est pas un fichier zip.",
         "UNEXPECTED": "Le téléversement s'est arrêté à cause d'une erreur inattendue."
@@ -530,18 +529,18 @@
         "TOO_LARGE": "Cette image est trop volumineuse (limite 20 Mo). Elle n'a pas été enregistrée.",
         "UNSUPPORTED_TYPE": "Ce type de fichier n'est pas accepté. Il n'a pas été enregistré.",
         "REFUSED": "Ce fichier n'a pas été accepté. Il n'a pas été enregistré.",
-        "UNKNOWN_CODE": "Son étiquette {classCode} n'est pas une classe de ce projet. L'image a été enregistrée sans suggestion d'expert.",
+        "UNKNOWN_CODE": "Son étiquette {classCode} n'est pas une classe de ce projet. L'image a été enregistrée sans catégorie.",
         "LABEL_FILE_MULTIPLE": "Plusieurs fichiers d'étiquettes ont été trouvés. Aucun n'a été utilisé.",
-        "LABEL_FILE_UNREADABLE": "Le fichier d'étiquettes n'a pas pu être lu. Aucune suggestion d'expert n'a été importée.",
-        "LABEL_FILE_COLUMNS": "Le fichier d'étiquettes doit avoir les colonnes image_name et label (ou Img_name et Label). Aucune suggestion d'expert n'a été importée.",
+        "LABEL_FILE_UNREADABLE": "Le fichier d'étiquettes n'a pas pu être lu. Aucune catégorie n'a été importée.",
+        "LABEL_FILE_COLUMNS": "Le fichier d'étiquettes doit avoir les colonnes image_name et label (ou Img_name et Label). Aucune catégorie n'a été importée.",
         "LABEL_CONFLICT": "Elle a plusieurs étiquettes dans le fichier d'étiquettes ({codes}). Aucune n'a été appliquée.",
         "LABEL_SAME_NAME": "Ces images ont le même nom de fichier. L'étiquette n'a été appliquée à aucune d'elles.",
         "LABEL_NOT_IN_ZIP": "Cette ligne du fichier d'étiquettes n'a pas d'image dans le zip.",
-        "LABEL_MISSING": "Elle n'a pas de ligne dans le fichier d'étiquettes. Elle a été enregistrée sans suggestion d'expert."
+        "LABEL_MISSING": "Elle n'a pas de ligne dans le fichier d'étiquettes. Elle a été enregistrée sans catégorie."
       }
     },
     "Labels": {
-      "stored": "{count, plural, =0 {Aucune suggestion d'expert importée} one {# suggestion d'expert importée} other {# suggestions d'expert importées}}",
+      "stored": "{count, plural, =0 {Aucune catégorie importée} one {# catégorie importée} other {# catégories importées}}",
       "unknownCode": "{count, plural, one {# étiquette ne correspond à aucune classe du projet} other {# étiquettes ne correspondent à aucune classe du projet}}",
       "withoutLabel": "{count, plural, one {# image sans ligne dans le fichier d'étiquettes} other {# images sans ligne dans le fichier d'étiquettes}}",
       "notApplied": "{count, plural, one {# étiquette n'a pas pu être appliquée} other {# étiquettes n'ont pas pu être appliquées}}",
@@ -753,7 +752,7 @@
       "aoiLabel": "ZDI n° {number}",
       "classCount": "{count, plural, one {# classe} other {# classes}}",
       "shapes": { "rectangle": "Rectangle", "polygon": "Polygone" },
-      "authors": { "USER": "Annotateur", "EXPERT": "Expert", "ML": "Modèle" }
+      "authors": { "USER": "Annotateur", "EXPERT": "Import", "ML": "Modèle" }
     },
     "notReady": {
       "title": "L'annotation n'est pas encore disponible",
@@ -806,7 +805,6 @@
       "all": "Tous",
       "annotatedBtn": "Annotés",
       "pendingBtn": "En Attente",
-    "disagreeBtn": "Expert et Modèle en Désaccord",
     "undecidedBtn": "Cristaux Indécis"
     },
     "table": {
@@ -819,7 +817,6 @@
       "actions": "Actions",
       "added": "Ajouté le {date}",
       "noAnnotator": "—",
-      "expertCategory": "Suggestion de l'expert",
       "mlSuggestion": "Suggestion du Modèle",
       "finalCategory": "Catégorie actuelle",
     "mlPending": "En Attente",
@@ -921,9 +918,9 @@
     },
     "suggestions": {
       "label": "Suggestions",
-      "expert": "Expert",
+      "expert": "Catégorie actuelle",
       "model": "Modèle {percent} %",
-      "expertVia": "Expert : {name}",
+      "expertVia": "Catégorie actuelle : {name}",
       "modelVia": "Modèle {percent} % : {name}"
     },
     "multiChoice": {
