@@ -763,14 +763,12 @@
     },
     "suggestions": {
       "label": "ML suggestions",
-      "expert": "Expert suggestion",
-      "noExpert": "No expert suggestion",
+      "current": "Current category",
+      "noCurrent": "No current category",
       "model": "Model suggestion",
       "pending": "Pending",
       "pendingHelp": "The model has not classified this image yet. You can annotate it now.",
-      "modelVersion": "Model {version}",
-      "agree": "Expert and model agree",
-      "differ": "Expert and model differ"
+      "modelVersion": "Model {version}"
     },
     "quality": {
       "title": "Crystal quality",

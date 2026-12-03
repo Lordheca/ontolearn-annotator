@@ -763,14 +763,12 @@
     },
     "suggestions": {
       "label": "MLの提案",
-      "expert": "専門家の提案",
-      "noExpert": "専門家の提案はありません",
+      "current": "現在のカテゴリ",
+      "noCurrent": "現在のカテゴリはありません",
       "model": "モデルの提案",
       "pending": "処理待ち",
       "pendingHelp": "モデルはまだこの画像を分類していません。今すぐアノテーションできます。",
-      "modelVersion": "モデル {version}",
-      "agree": "専門家とモデルの判断が一致しています",
-      "differ": "専門家とモデルの判断が異なります"
+      "modelVersion": "モデル {version}"
     },
     "quality": {
       "title": "結晶の品質",

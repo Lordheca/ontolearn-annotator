@@ -763,14 +763,12 @@
     },
     "suggestions": {
       "label": "Suggestions ML",
-      "expert": "Suggestion de l'expert",
-      "noExpert": "Aucune suggestion d'expert",
+      "current": "Catégorie actuelle",
+      "noCurrent": "Aucune catégorie actuelle",
       "model": "Suggestion du modèle",
       "pending": "En attente",
       "pendingHelp": "Le modèle n'a pas encore classé cette image. Vous pouvez l'annoter dès maintenant.",
-      "modelVersion": "Modèle {version}",
-      "agree": "L'expert et le modèle sont d'accord",
-      "differ": "L'expert et le modèle divergent"
+      "modelVersion": "Modèle {version}"
     },
     "quality": {
       "title": "Qualité des cristaux",

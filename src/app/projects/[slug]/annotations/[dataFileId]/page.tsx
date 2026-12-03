@@ -6,7 +6,7 @@ import { auth } from "@/server/auth";
 // Goes through the service so a denied project:read becomes null -> notFound().
 import { fetchProject } from "@/services/projects";
 import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
-import { summarizeCategories, toImageClasses } from "@/lib/annotations";
+import { currentCategories, summarizeCategories, summarizeFinalCategories, toImageClasses } from "@/lib/annotations";
 import { SuggestionsPanel } from "@/app/_components/annotations/suggestions-panel";
 import { QualityPanel } from "@/app/_components/annotations/quality-panel";
 import { panelCrystals } from "@/lib/quality-panel";
@@ -124,6 +124,8 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
   const canArchive = await checkPermission(project.id, "data:archive");
 
   const categories = summarizeCategories(await fetchSuggestions(project.id, dataFileId));
+  // The annotator's categories, or the category given at upload (F1-22).
+  const current = currentCategories(summarizeFinalCategories(annotations), categories);
   const legendClasses = await fetchLegendClasses(project.id);
   // The regular crystals of the image, for the quality votes (F1-09).
   const quality = panelCrystals(annotations, legendClasses);
@@ -175,8 +177,8 @@ export default async function AnnotateDataFilePage({ params }: { params: { slug:
         )}
       </div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="lg:w-72 lg:shrink-0space-y-6">
-          <SuggestionsPanel categories={categories} />
+        <div className="lg:w-72 lg:shrink-0 space-y-6">
+          <SuggestionsPanel categories={categories} current={current} />
           <QualityPanel
             slug={slug}
             dataFileId={dataFile.id}
