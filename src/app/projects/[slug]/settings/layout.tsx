@@ -44,14 +44,9 @@ export default async function Layout({
                             <SettingLink href={`/projects/${project.slug}/settings`}>
                                 {t('general')}
                             </SettingLink>
-                            <SettingLink href={`/projects/${project.slug}/settings/integrations`}>
-                                {t('integrations')}
-                            </SettingLink>
+                            {/* Integrations and Tasks tabs hidden: unfinished (F1-22 D6, F1-18, F1-19). The routes still exist. */}
                             <SettingLink href={`/projects/${project.slug}/settings/source-types`}>
                                 {t('sourceTypes')}
-                            </SettingLink>
-                            <SettingLink href={`/projects/${project.slug}/settings/tasks`}>
-                                {t('tasks')}
                             </SettingLink>
                             <SettingLink href={`/projects/${project.slug}/settings/annotations`}>
                                 {t('annotations')}

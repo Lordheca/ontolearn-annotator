@@ -25,8 +25,6 @@ export default async function HeaderMenu({
   
   // Check permissions server-side
   const canReadData = project ? await checkPermission(project.id, "data:read") : false;
-  const canWritePlayground = project ? await checkPermission(project.id, "playground:write") : false;
-  const canReadTask = project ? await checkPermission(project.id, "task:read") : false;
 
   
   const annotationsLink = !project ? null : annotationsEnabled ? (
@@ -57,12 +55,7 @@ export default async function HeaderMenu({
             {canReadData && (
               <HeaderLink href={`/projects/${project.slug}/data`}>{t('data')}</HeaderLink>
             )}
-            {canWritePlayground && (
-              <HeaderLink href={`/projects/${project.slug}/playground`}>{t('playground')}</HeaderLink>
-            )}
-            {canReadTask && (
-              <HeaderLink href={`/projects/${project.slug}/tasks`}>{t('tasks')}</HeaderLink>
-            )}
+            {/* Playground and Tasks hidden from the menu: unfinished (F1-22 D6, F1-18). The routes still exist. */}
             {annotationsLink}
             <HeaderLink href={`/projects/${project.slug}/settings`}>{t('settings')}</HeaderLink>
           </>
@@ -96,12 +89,7 @@ export default async function HeaderMenu({
                 {canReadData && (
                   <HeaderLink href={`/projects/${project.slug}/data`}>{t('data')}</HeaderLink>
                 )}
-                {canWritePlayground && (
-                  <HeaderLink href={`/projects/${project.slug}/playground`}>{t('playground')}</HeaderLink>
-                )}
-                {canReadTask && (
-                  <HeaderLink href={`/projects/${project.slug}/tasks`}>{t('tasks')}</HeaderLink>
-                )}
+                {/* Playground and Tasks hidden from the menu: unfinished (F1-22 D6, F1-18). The routes still exist. */}
                 {annotationsLink}
                 <HeaderLink href={`/projects/${project.slug}/settings`}>{t('settings')}</HeaderLink>
               </>
