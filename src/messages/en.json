@@ -936,7 +936,7 @@
     "regions": {
       "legend": "Legend",
       "crystal": "Crystal",
-      "subsection": "Sub-section",
+      "subsection": "Sub-category",
       "unclassified": "Class not chosen yet"
     },
     "areaSelect": {
