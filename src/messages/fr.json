@@ -5,6 +5,7 @@
       "title": "Se connecter"
     },
     "Menu": {
+      "about": "À propos",
       "logout": "Se déconnecter",
       "settings": "Paramètres du compte",
       "toggleUserMenu": "Afficher/Masquer le menu utilisateur"
@@ -988,6 +989,28 @@
     "page": {
       "title": "Annoter l’image",
       "back": "Retour"
+    }
+  },
+  "About": {
+    "title": "À propos",
+    "description": "Utiliser OntoLearn Annotator, étape par étape.",
+    "toc": "Sur cette page",
+    "adminsOnly": "Réservé aux administrateurs",
+    "sections": {
+      "intro": "Qu'est-ce qu'OntoLearn Annotator ?",
+      "signIn": "Connexion et langue",
+      "roles": "Rôles",
+      "projectSetup": "Configurer un projet",
+      "upload": "Téléverser des images",
+      "data": "Onglet Données",
+      "mlSuggestions": "Suggestions ML",
+      "annotator": "Annoter une image",
+      "qualityVoting": "Vote sur la qualité",
+      "annotations": "Onglet Annotations",
+      "history": "Historique",
+      "dashboard": "Tableau de bord",
+      "glossary": "Glossaire",
+      "contact": "Qui contacter"
     }
   }
 }

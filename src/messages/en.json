@@ -5,6 +5,7 @@
       "title": "Login"
     },
     "Menu": {
+      "about": "About",
       "logout": "Sign out",
       "settings": "Account Settings",
       "toggleUserMenu": "Toggle user menu"
@@ -988,6 +989,28 @@
     "page": {
       "title": "Annotate image",
       "back": "Back"
+    }
+  },
+  "About": {
+    "title": "About",
+    "description": "How to use OntoLearn Annotator, step by step.",
+    "toc": "On this page",
+    "adminsOnly": "Admins only",
+    "sections": {
+      "intro": "What OntoLearn Annotator is",
+      "signIn": "Signing in and language",
+      "roles": "Roles",
+      "projectSetup": "Setting up a project",
+      "upload": "Uploading images",
+      "data": "Data tab",
+      "mlSuggestions": "ML suggestions",
+      "annotator": "Annotating an image",
+      "qualityVoting": "Quality voting",
+      "annotations": "Annotations tab",
+      "history": "History",
+      "dashboard": "Dashboard",
+      "glossary": "Glossary",
+      "contact": "Who to contact"
     }
   }
 }

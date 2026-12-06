@@ -5,6 +5,7 @@
       "title": "ログイン"
     },
     "Menu": {
+      "about": "このシステムについて",
       "logout": "サインアウト",
       "settings": "アカウント設定",
       "toggleUserMenu": "ユーザーメニューの切り替え"
@@ -988,6 +989,28 @@
     "page": {
       "title": "画像のアノテーション",
       "back": "戻る"
+    }
+  },
+  "About": {
+    "title": "このシステムについて",
+    "description": "OntoLearn Annotatorの使い方を順を追って説明します。",
+    "toc": "目次",
+    "adminsOnly": "管理者のみ",
+    "sections": {
+      "intro": "OntoLearn Annotatorとは",
+      "signIn": "ログインと言語",
+      "roles": "役割",
+      "projectSetup": "プロジェクトの設定",
+      "upload": "画像のアップロード",
+      "data": "データタブ",
+      "mlSuggestions": "ML 提案",
+      "annotator": "画像のアノテーション",
+      "qualityVoting": "品質の投票",
+      "annotations": "アノテーションタブ",
+      "history": "履歴",
+      "dashboard": "ダッシュボード",
+      "glossary": "用語集",
+      "contact": "問い合わせ先"
     }
   }
 }
