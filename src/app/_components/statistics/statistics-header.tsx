@@ -13,27 +13,24 @@ export default async function StatisticsHeader({ projectId, categories }: Props)
     const t = await getTranslations("Project.Statistics")
     const statistics = await fetchHeaderStatistics(projectId);
 
-    const { agree, compared } = categories.agreement;
-    const agreementValue = compared > 0
-        ? t('agreementValue', { value: ((agree / compared) * 100).toFixed(1) })
-        : t('agreementNone');
+    // The current model (F1-22 removed the expert/model agreement): its test accuracy and,
+    // while classification is incomplete, how many images it has classified.
     const { classified, total } = categories.coverage;
-    const agreementDetails = [
-        compared > 0 ? t('agreementDetail', { agree, compared }) : null,
-        categories.modelVersion && categories.testAccuracy !== null
-            ? t('testAccuracy', { version: categories.modelVersion, value: (categories.testAccuracy * 100).toFixed(1) })
-            : null,
-        categories.modelVersion && classified < total
+    const modelValue = categories.testAccuracy !== null
+        ? t('modelValue', { value: (categories.testAccuracy * 100).toFixed(1) })
+        : t('modelNone');
+    const modelDetail = !categories.modelVersion
+        ? undefined
+        : classified < total
             ? t('coverage', { version: categories.modelVersion, classified, total })
-            : null,
-        ].filter(Boolean).join(" · ");
+            : categories.modelVersion;
 
     return (
         <>
             <HeaderCard
-                title={t('agreement')}
-                value={agreementValue}
-                change={agreementDetails || undefined}
+                title={t('model')}
+                value={modelValue}
+                change={modelDetail}
                 icon={<Target className="h-4 w-4 text-muted-foreground" />}
             />
             <HeaderCard

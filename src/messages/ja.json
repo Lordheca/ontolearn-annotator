@@ -144,7 +144,7 @@
       "batchNoFiles": "画像を1枚以上選択してください。",
       "batchUploaded": "{count}枚の画像をアップロードしました",
       "batchFailed": "次の画像はアップロードできませんでした：",
-      "batchExpertCategory": "専門家の提案",
+      "batchExpertCategory": "現在のカテゴリ",
       "batchNoCategory": "カテゴリーなし",
       "batchZipAlone": "zipファイルは他のファイルと一緒にせず、単独でアップロードしてください。",
       "sourceType": "ソースタイプ",
@@ -187,7 +187,6 @@
       "name": "名",
       "recentData": "最近のデータ",
       "uploadedAt": "オンライン公開日",
-      "expertCategory": "専門家の提案",
       "mlSuggestion": "モデルの提案",
       "finalCategory": "現在のカテゴリ",
       "mlPending": "処理待ち",
@@ -459,18 +458,16 @@
       "title": "統計",
       "users": "ユーザー",
       "usersValue": "{value}",
-      "agreement": "モデルと専門家の一致率",
-      "agreementValue": "{value}%",
-      "agreementNone": "データがありません",
-      "agreementDetail": "{compared}枚中{agree}枚が専門家と一致",
-      "testAccuracy": "テスト精度（{version}）：{value}%",
+      "model": "モデルのテスト精度",
+      "modelValue": "{value}%",
+      "modelNone": "データがありません",
       "coverage": "{version}：{total}枚中{classified}枚を分類済み",
-      "distributionTitle": "専門家の提案",
-      "distributionDescription": "専門家の提案あり {total} 枚、なし {withoutExpert} 枚",
+      "distributionTitle": "現在のカテゴリ",
+      "distributionDescription": "現在のカテゴリあり {total} 枚、なし {withoutCurrent} 枚",
       "mlDistributionTitle": "MLの提案",
       "mlDistributionDescription": "{version}で分類済み{total}枚、未分類{unclassified}枚",
       "mlDistributionEmpty": "モデルで分類された画像はまだありません。",
-      "distributionEmpty": "専門家の提案はまだありません。",
+      "distributionEmpty": "現在のカテゴリはまだありません。",
       "images": "画像数"
     },
     "Users": {
@@ -482,14 +479,14 @@
       "empty": "ソースがありません。",
       "name": "名",
       "status": "ステータス",
-      "labels": "専門家の提案",
+      "labels": "カテゴリ",
       "uploadedAt": "オンライン公開日",
       "problems": "問題"
     },
     "Problems": {
       "button": "問題 {count}件",
       "more": "… ほか{count}件",
-      "labelLost": "専門家の提案は適用されませんでした。",
+      "labelLost": "カテゴリは適用されませんでした。",
       "failure": {
         "NOT_A_ZIP": "このファイルはzipファイルではありません。",
         "UNEXPECTED": "予期しないエラーのため、アップロードが中断されました。"
@@ -522,18 +519,18 @@
         "TOO_LARGE": "この画像はサイズが大きすぎます（上限20 MB）。保存されていません。",
         "UNSUPPORTED_TYPE": "この種類のファイルは受け付けられません。保存されていません。",
         "REFUSED": "このファイルは受け付けられませんでした。保存されていません。",
-        "UNKNOWN_CODE": "ラベル{classCode}はこのプロジェクトのクラスではありません。画像は専門家の提案なしで保存されました。",
+        "UNKNOWN_CODE": "ラベル{classCode}はこのプロジェクトのクラスではありません。画像はカテゴリなしで保存されました。",
         "LABEL_FILE_MULTIPLE": "ラベルファイルが複数見つかりました。どれも使用されていません。",
-        "LABEL_FILE_UNREADABLE": "ラベルファイルを読み込めませんでした。専門家の提案は取り込まれていません。",
-        "LABEL_FILE_COLUMNS": "ラベルファイルには image_name と label（または Img_name と Label）の列が必要です。専門家の提案は取り込まれていません。",
+        "LABEL_FILE_UNREADABLE": "ラベルファイルを読み込めませんでした。カテゴリは取り込まれていません。",
+        "LABEL_FILE_COLUMNS": "ラベルファイルには image_name と label（または Img_name と Label）の列が必要です。カテゴリは取り込まれていません。",
         "LABEL_CONFLICT": "ラベルファイルに複数のラベル（{codes}）があります。どれも適用されていません。",
         "LABEL_SAME_NAME": "これらの画像はファイル名が同じです。どの画像にもラベルは適用されていません。",
         "LABEL_NOT_IN_ZIP": "ラベルファイルのこの行に対応する画像がzip内にありません。",
-        "LABEL_MISSING": "ラベルファイルに行がありません。専門家の提案なしで保存されました。"
+        "LABEL_MISSING": "ラベルファイルに行がありません。カテゴリなしで保存されました。"
       }
     },
     "Labels": {
-      "stored": "{count, plural, =0 {専門家の提案は取り込まれませんでした} other {専門家の提案を#件取り込みました}}",
+      "stored": "{count, plural, =0 {カテゴリは取り込まれませんでした} other {カテゴリを#件取り込みました}}",
       "unknownCode": "{count}件のラベルはこのプロジェクトのクラスではありません",
       "withoutLabel": "{count}枚の画像はラベルファイルに行がありません",
       "notApplied": "{count}件のラベルは適用できませんでした",
@@ -755,7 +752,7 @@
       "aoiLabel": "領域 {number}",
       "classCount": "{count, plural, other {#個のクラス}}",
       "shapes": { "rectangle": "矩形", "polygon": "ポリゴン" },
-      "authors": { "USER": "アノテーター", "EXPERT": "専門家", "ML": "モデル" }
+      "authors": { "USER": "アノテーター", "EXPERT": "アップロード", "ML": "モデル" }
     },
     "notReady": {
       "title": "まだアノテーションできません",
@@ -763,14 +760,12 @@
     },
     "suggestions": {
       "label": "MLの提案",
-      "expert": "専門家の提案",
-      "noExpert": "専門家の提案はありません",
+      "current": "現在のカテゴリ",
+      "noCurrent": "現在のカテゴリはありません",
       "model": "モデルの提案",
       "pending": "処理待ち",
       "pendingHelp": "モデルはまだこの画像を分類していません。今すぐアノテーションできます。",
-      "modelVersion": "モデル {version}",
-      "agree": "専門家とモデルの判断が一致しています",
-      "differ": "専門家とモデルの判断が異なります"
+      "modelVersion": "モデル {version}"
     },
     "quality": {
       "title": "結晶の品質",
@@ -810,7 +805,6 @@
       "all": "すべて",
       "annotatedBtn": "アノテーション済み",
       "pendingBtn": "保留中",
-    "disagreeBtn": "専門家とモデルの不一致",
     "undecidedBtn": "未決定の結晶あり"
     },
     "table": {
@@ -823,7 +817,6 @@
       "actions": "アクション",
       "added": "{date}に追加",
       "noAnnotator": "—",
-      "expertCategory": "専門家の提案",
       "mlSuggestion": "モデルの提案",
       "finalCategory": "現在のカテゴリ",
     "mlPending": "処理待ち",
@@ -925,9 +918,9 @@
     },
     "suggestions": {
       "label": "候補",
-      "expert": "専門家",
+      "expert": "現在のカテゴリ",
       "model": "モデル {percent}%",
-      "expertVia": "専門家: {name}",
+      "expertVia": "現在のカテゴリ: {name}",
       "modelVia": "モデル {percent}%: {name}"
     },
     "multiChoice": {

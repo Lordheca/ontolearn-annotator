@@ -3,8 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { NextIntlClientProvider } from 'next-intl';
-import messages from '@/messages/en.json';
-import type { ImageCategories } from '@/lib/annotations';
+import en from '@/messages/en.json';
+import ja from '@/messages/ja.json';
+import type { FinalCategory, ImageCategories } from '@/lib/annotations';
 import { SuggestionsPanel } from '../suggestions-panel';
 
 type Category = { code: string | null; name: string };
@@ -12,6 +13,8 @@ type Category = { code: string | null; name: string };
 const MICRO: Category = { code: '1.1', name: 'Microparticle' };
 const HEXAGON: Category = { code: '1.2', name: 'Hexagon' };
 const FAN: Category = { code: '1.3', name: 'Fan-like Hexagon' };
+
+const asCurrent = (c: Category): FinalCategory => ({ id: null, ...c });
 
 // An ML suggestion with three labels in rank order.
 const ml = (
@@ -23,19 +26,20 @@ const ml = (
     labels: labels.map((l, i) => ({ ...l, confidence: confidences[i] ?? 0 })),
 });
 
-// Real en.json, so a missing or misspelt key fails the test.
-const show = (categories: ImageCategories) =>
+// Real message files, so a missing or misspelt key fails the test.
+const show = (categories: ImageCategories, current: FinalCategory[] = [], locale: 'en' | 'ja' = 'en') =>
     render(
-        <NextIntlClientProvider locale="en" messages={messages}>
-            <SuggestionsPanel categories={categories} />
+        <NextIntlClientProvider locale={locale} messages={locale === 'ja' ? ja : en}>
+            <SuggestionsPanel categories={categories} current={current} />
         </NextIntlClientProvider>,
     );
 
 describe('SuggestionsPanel', () => {
-    it('expert + ML that agree: both shown, labels in rank order, agree mark', () => {
-        show({ expert: MICRO, ml: ml([MICRO, HEXAGON, FAN]) });
+    it('current category and ML labels in rank order', () => {
+        show({ expert: null, ml: ml([MICRO, HEXAGON, FAN]) }, [asCurrent(MICRO)]);
 
-        // Once under Expert, once as the model's first label.
+        expect(screen.getByText('Current category')).toBeInTheDocument();
+        // Once as the current category, once as the model's first label.
         expect(screen.getAllByText('1.1 Microparticle')).toHaveLength(2);
         expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
             '1.1 Microparticle71%',
@@ -43,30 +47,34 @@ describe('SuggestionsPanel', () => {
             '1.3 Fan-like Hexagon6%',
         ]);
         expect(screen.getByText('Model seed-v0')).toBeInTheDocument();
-        expect(screen.getByText('Expert and model agree')).toBeInTheDocument();
-        expect(screen.queryByText('Expert and model differ')).toBeNull();
     });
 
-    it('expert + ML that differ: differ mark', () => {
-        show({ expert: MICRO, ml: ml([HEXAGON, MICRO, FAN]) });
+    it('several current categories: all of them, comma-separated', () => {
+        show({ expert: null, ml: null }, [asCurrent(MICRO), asCurrent(HEXAGON)]);
 
-        expect(screen.getByText('Expert and model differ')).toBeInTheDocument();
-        expect(screen.queryByText('Expert and model agree')).toBeNull();
+        expect(screen.getByText('1.1 Microparticle, 1.2 Hexagon')).toBeInTheDocument();
     });
 
-    it('ML only: "No expert suggestion", no mark, percentages rounded', () => {
+    it('no current category: says so; ML percentages rounded', () => {
         show({ expert: null, ml: ml([FAN, HEXAGON, MICRO], [0.396, 0.335, 0.124]) });
 
-        expect(screen.getByText('No expert suggestion')).toBeInTheDocument();
+        expect(screen.getByText('No current category')).toBeInTheDocument();
         expect(screen.getByText('40%')).toBeInTheDocument();
         expect(screen.getByText('34%')).toBeInTheDocument();
         expect(screen.getByText('12%')).toBeInTheDocument();
-        expect(screen.queryByText('Expert and model agree')).toBeNull();
-        expect(screen.queryByText('Expert and model differ')).toBeNull();
     });
 
-    it('expert only: "Pending" with explanation, no labels, no mark', () => {
-        show({ expert: MICRO, ml: null });
+    it('never shows an expert suggestion or an agree/differ mark (F1-22)', () => {
+        // The page passes the upload label in `current`; categories.expert itself is not shown.
+        show({ expert: MICRO, ml: ml([HEXAGON, MICRO, FAN]) });
+
+        expect(screen.getByText('No current category')).toBeInTheDocument();
+        expect(screen.queryByText(/expert/i)).toBeNull();
+        expect(screen.queryByText(/agree|differ/i)).toBeNull();
+    });
+
+    it('ML pending: "Pending" with explanation, no labels', () => {
+        show({ expert: null, ml: null }, [asCurrent(MICRO)]);
 
         expect(screen.getByText('1.1 Microparticle')).toBeInTheDocument();
         expect(screen.getByText('Pending')).toBeInTheDocument();
@@ -74,20 +82,18 @@ describe('SuggestionsPanel', () => {
             screen.getByText('The model has not classified this image yet. You can annotate it now.'),
         ).toBeInTheDocument();
         expect(screen.queryAllByRole('listitem')).toHaveLength(0);
-        expect(screen.queryByText('Expert and model agree')).toBeNull();
-        expect(screen.queryByText('Expert and model differ')).toBeNull();
-    });
-
-    it('neither: "No expert suggestion" and "Pending"', () => {
-        show({ expert: null, ml: null });
-
-        expect(screen.getByText('No expert suggestion')).toBeInTheDocument();
-        expect(screen.getByText('Pending')).toBeInTheDocument();
     });
 
     it('class without a code: name only', () => {
-        show({ expert: { code: null, name: 'Microparticle' }, ml: null });
+        show({ expert: null, ml: null }, [{ id: null, code: null, name: 'Microparticle' }]);
 
         expect(screen.getByText('Microparticle')).toBeInTheDocument();
+    });
+
+    it('Japanese: the panel keys exist', () => {
+        show({ expert: null, ml: null }, [], 'ja');
+
+        expect(screen.getByText(ja.Annotations.suggestions.current)).toBeInTheDocument();
+        expect(screen.getByText(ja.Annotations.suggestions.noCurrent)).toBeInTheDocument();
     });
 });

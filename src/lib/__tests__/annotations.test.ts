@@ -4,7 +4,7 @@ import {
   createMlAnnotation,
   summarizeCategories,
   summarizeFinalCategories,
-  expertMlDisagree,
+  currentCategories,
   type ImageCategories,
   ExpertAnnotationExistsError,
   type AnnotationWithTypes,
@@ -138,51 +138,6 @@ describe("summarizeFinalCategories", () => {
     const input = [second, first];
     summarizeFinalCategories(input);
     expect(input).toEqual([second, first]);
-  });
-});
-
-describe("expertMlDisagree", () => {
-  type Cat = { id: string | null; code: string | null; name: string };
-  const hexagon: Cat = { id: "class-12", code: "1.2", name: "Hexagon" };
-  const fanHexagon: Cat = { id: "class-13", code: "1.3", name: "Fan-like Hexagon" };
-  const parent: Cat = { id: "class-17", code: "1.7", name: "Singular" };
-  const child: Cat = { id: "class-173", code: "1.7.3", name: "Singular Irregular" };
-
-  const categories = (expert: Cat | null, top: Cat | null): ImageCategories => ({
-    expert,
-    ml: top
-      ? { modelVersion: "epp26-v1", createdAt: new Date("2026-10-02T00:00:00Z"), labels: [{ ...top, confidence: 0.5 }] }
-      : null,
-  });
-
-  it("is false when expert and model give the same class", () => {
-    expect(expertMlDisagree(categories(hexagon, hexagon))).toBe(false);
-  });
-
-  it("is true when they give different classes", () => {
-    expect(expertMlDisagree(categories(hexagon, fanHexagon))).toBe(true);
-  });
-
-  it("treats a parent and its child as different classes", () => {
-    expect(expertMlDisagree(categories(parent, child))).toBe(true);
-  });
-
-  it("is false when either side is missing", () => {
-    expect(expertMlDisagree(categories(null, hexagon))).toBe(false);
-    expect(expertMlDisagree(categories(hexagon, null))).toBe(false);
-    expect(expertMlDisagree(categories(null, null))).toBe(false);
-  });
-
-  it("only looks at the model's first label", () => {
-    const c = categories(hexagon, fanHexagon);
-    c.ml!.labels.push({ ...hexagon, confidence: 0.3 });
-    expect(expertMlDisagree(c)).toBe(true);
-  });
-
-  it("falls back to code and name when ids are missing", () => {
-    const noId = (c: Cat): Cat => ({ ...c, id: null });
-    expect(expertMlDisagree(categories(noId(hexagon), noId(hexagon)))).toBe(false);
-    expect(expertMlDisagree(categories(noId(hexagon), noId(fanHexagon)))).toBe(true);
   });
 });
 
@@ -472,5 +427,49 @@ describe("translations for display (F1-06)", () => {
       { author: "USER", createdAt: "2026-11-01", parentAnnotationId: null, annotationTypes: [{ rank: 1, classType: hexagon }] },
     ]);
     expect(finals).toEqual([{ id: "c12", code: "1.2", name: "Hexagon", translations: { ja: "六角形" } }]);
+  });
+});
+
+describe("currentCategories (F1-22)", () => {
+  const hexagon = { id: "class-12", name: "Hexagon", code: "1.2" };
+  const dendrite = { id: "class-3", name: "Dendrite", code: "3" };
+  const upload: AnnotationWithTypes = {
+    author: "EXPERT",
+    createdAt: "2026-10-01T00:00:00Z",
+    annotationTypes: [{ rank: 1, classType: hexagon }],
+  };
+  const ml: AnnotationWithTypes = {
+    author: "ML",
+    modelVersion: "epp26-v1",
+    createdAt: "2026-10-02T00:00:00Z",
+    annotationTypes: [{ rank: 1, confidence: 0.7, classType: dendrite }],
+  };
+  const crystal = (classType: { id: string; name: string; code: string }): AnnotationWithTypes => ({
+    author: "USER",
+    createdAt: "2026-10-03T00:00:00Z",
+    parentAnnotationId: null,
+    annotationTypes: [{ rank: 1, classType }],
+  });
+  const current = (list: AnnotationWithTypes[]) =>
+    currentCategories(summarizeFinalCategories(list), summarizeCategories(list));
+
+  it("not annotated: the category given at upload", () => {
+    expect(current([upload, ml])).toEqual([{ id: "class-12", code: "1.2", name: "Hexagon" }]);
+  });
+
+  it("annotated: the annotator's categories, also when they differ from the upload", () => {
+    expect(current([upload, ml, crystal(hexagon)]).map((c) => c.name)).toEqual(["Hexagon"]);
+    expect(current([upload, ml, crystal(dendrite)]).map((c) => c.name)).toEqual(["Dendrite"]);
+  });
+
+  it("neither annotated nor labelled at upload: none (an ML suggestion is never current)", () => {
+    expect(current([])).toEqual([]);
+    expect(current([ml])).toEqual([]);
+  });
+
+  it("an upload category without id: id null", () => {
+    expect(currentCategories([], { expert: { code: "1.2", name: "Hexagon" } })).toEqual([
+      { id: null, code: "1.2", name: "Hexagon", translations: undefined },
+    ]);
   });
 });

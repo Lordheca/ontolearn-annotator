@@ -6,7 +6,7 @@ import { AnnotationsTableClient } from "@/app/_components/annotations/annotation
 // of the unguarded lookup this page used to do.
 import { fetchProject } from "@/services/projects";
 import { canAnnotate, getSetupStatus, setupInclude } from "@/lib/project-setup";
-import { summarizeCategories, summarizeFinalCategories } from "@/lib/annotations";
+import { currentCategories, summarizeCategories, summarizeFinalCategories } from "@/lib/annotations";
 import { fetchLegendClasses } from "@/lib/class-legend";
 import type { StyledClass } from "@/lib/annotation-style";
 import { DataFileDestination } from "@prisma/client";
@@ -99,11 +99,13 @@ export default async function AnnotationsPage({ params }: { params: { slug: stri
       dataFile.annotations.filter((annotations) => annotations.author === "USER"),
       names,
     );
+    const categories = summarizeCategories(dataFile.annotations);
     return {
       ...dataFile,
       annotations: userAnnotations,
-      categories: summarizeCategories(dataFile.annotations),
-      finalCategories: summarizeFinalCategories(userAnnotations),
+      categories,
+      // The annotator's categories, or the category given at upload (F1-22).
+      currentCategories: currentCategories(summarizeFinalCategories(userAnnotations), categories),
       revisionCount: dataFile._count.annotationRevisions,
       qualities: qualities.get(dataFile.id) ?? { crystals: [], hasUndecided: false },
     };

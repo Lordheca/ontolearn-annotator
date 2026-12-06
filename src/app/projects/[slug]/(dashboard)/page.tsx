@@ -53,11 +53,11 @@ export default async function DashboardPage({ params }: Props) {
       </div>
       <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2">
         <ClassDistributionCard
-          kind="expert"
+          kind="current"
           className="col-span-1"
           distribution={categories.distribution}
-          total={categories.withExpert}
-          missing={categories.withoutExpert}
+          total={categories.withCurrent}
+          missing={categories.withoutCurrent}
         />
         <ClassDistributionCard
           kind="ml"

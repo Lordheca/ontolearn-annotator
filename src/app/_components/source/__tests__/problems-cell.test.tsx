@@ -44,7 +44,7 @@ describe("ProblemsCell", () => {
         expect(screen.getByText("crystals.zip")).toBeTruthy();
         expect(screen.getByText("Images already in this project (1)")).toBeTruthy();
         expect(screen.getByText(/Same image as IMG_0003\.JPG/)).toBeTruthy();
-        expect(screen.getByText(/Its expert suggestion was not applied/)).toBeTruthy();
+        expect(screen.getByText(/Its category was not applied/)).toBeTruthy();
         expect(screen.getByText("Images without a row in the label file (43)")).toBeTruthy();
         expect(screen.getByText("… and 42 more")).toBeTruthy();
         expect(screen.getByText("Other (1)")).toBeTruthy();

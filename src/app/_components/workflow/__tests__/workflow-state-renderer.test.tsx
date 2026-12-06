@@ -92,7 +92,7 @@ describe('Choice steps with class hierarchy rules', () => {
       </NextIntlClientProvider>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: '1.7 単数の不定形 — Expert: 1.7.1 板状' }));
+    fireEvent.click(screen.getByRole('button', { name: '1.7 単数の不定形 — Current category: 1.7.1 板状' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(onEvent).toHaveBeenCalledWith('NEXT', 'Singular Irregular');
   });
@@ -207,7 +207,7 @@ describe('Choice steps with class hierarchy rules', () => {
     expect(screen.getByText('Suggested')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Model 71%/ })).not.toBeInTheDocument();
 
-    const button = screen.getByRole('button', { name: '1.7 Singular Irregular — Expert: 1.7.1 Simple Plate' });
+    const button = screen.getByRole('button', { name: '1.7 Singular Irregular — Current category: 1.7.1 Simple Plate' });
     expect(button).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
 
@@ -275,7 +275,7 @@ describe('Sub-section (multi_choice) steps', () => {
       </NextIntlClientProvider>
     );
 
-    const plate = screen.getByRole('button', { name: '1.7.1 Simple Plate — Expert' });
+    const plate = screen.getByRole('button', { name: '1.7.1 Simple Plate — Current category' });
     const hexagon = screen.getByRole('button', { name: '1.2 Hexagon — Model 71%' });
 
     fireEvent.click(plate);
