@@ -6,8 +6,11 @@
  * dinov3-vitl16-448x672-v1: 0.723 is the mean top-1 accuracy of 5-fold
  *   cross-validation on the EPP 5K set (examples/water_crystal_classification/04_training/evaluate_cv.py), not the
  *   same split as epp26-v1.
+ * dinov3-vitl16-448x672-ts1: the same probe with temperature scaling (T = 1.435, fitted on
+ *   out-of-fold predictions); T changes confidences only, so accuracy is unchanged.
  */
 export const MODEL_TEST_ACCURACY: Record<string, number> = {
   "epp26-v1": 0.669,
   "dinov3-vitl16-448x672-v1": 0.723,
+  "dinov3-vitl16-448x672-ts1": 0.723,
 };

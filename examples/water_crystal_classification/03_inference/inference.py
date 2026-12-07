@@ -141,7 +141,10 @@ def predict_probabilities(model, content):
     use_bf16 = model["device"] == "cuda"
     with torch.inference_mode(), torch.autocast(model["device"], dtype=torch.bfloat16, enabled=use_bf16):
         embedding = model["backbone"](**inputs).pooler_output.float().cpu().numpy()
-    return model["probe"].predict_proba(embedding)[0]
+    import numpy as np
+    # temperature scaling: divide log-probabilities by T (T > 1 tones down overconfidence); T = 1 changes nothing
+    log_p = model["probe"].predict_log_proba(embedding)[0] / model.get("temperature", 1.0)
+    return np.exp(log_p - np.logaddexp.reduce(log_p))
 
 
 def list_pending():
@@ -217,6 +220,8 @@ def main():
     codes = [str(c) for c in bundle["classes"]]
     check_platform_classes(codes)
     model = load_model(bundle)
+    model["temperature"] = float(bundle.get("temperature", 1.0))
+    log(f"temperature T = {model['temperature']:.3f}")
     height, width = model["size"]
     log(
         f"Model {modelFile} ({bundle['dinov3_model_id']}, {width}x{height}) loaded with "
