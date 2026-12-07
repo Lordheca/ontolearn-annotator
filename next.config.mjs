@@ -21,6 +21,11 @@ const nextConfig = {
             }
         ],
     },
+    // F1-22: content/about/*.md is bundled as text (About page).
+    webpack: (config) => {
+        config.module.rules.push({ test: /\.md$/, type: "asset/source" });
+        return config;
+    },
     experimental: {
         serverActions: {
             bodySizeLimit: "10gb"
