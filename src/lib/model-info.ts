@@ -17,3 +17,7 @@ export const MODEL_TEST_ACCURACY: Record<string, number> = {
   "dinov3-vitl16-448x672-ts1": 0.723,
   "dinov3-vitl16-224x336-ft1": 0.714,
 };
+/** F1-23: the model the inference worker reports running; else the newest prediction's. */
+export function activeOrNewest(active: string | null | undefined, newest: string | null): string | null {
+  return active && active.trim() ? active : newest;
+}
