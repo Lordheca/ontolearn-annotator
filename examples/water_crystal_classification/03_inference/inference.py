@@ -215,6 +215,33 @@ def classify(model, codes, data_file):
     return labels
 
 
+reportFailed = False
+
+
+def report_active_model():
+    """Tell the platform which model version this worker runs (F1-23), for the Dashboard.
+
+    Called on every poll, so the platform also knows when the worker was last alive. A
+    failure is logged once (not on every poll) and never stops the worker.
+    """
+    global reportFailed
+    try:
+        response = requests.put(
+            f"{projectUrl}/active-model",
+            json={"modelVersion": modelVersion},
+            headers=headers,
+            timeout=HTTP_TIMEOUT,
+        )
+        response.raise_for_status()
+        if reportFailed:
+            log("Reporting the active model to the platform works again")
+        reportFailed = False
+    except requests.RequestException as e:
+        if not reportFailed:
+            log(f"Could not report the active model (the Dashboard may show another model): {e}")
+        reportFailed = True
+
+
 def poll(model, codes, skip_until):
     """One pass over the pending images. Returns True if the list came back full."""
     data_files = list_pending()
@@ -287,6 +314,7 @@ def main():
 
     skip_until = {}  # data file id -> time.monotonic() when it can be retried
     while True:
+        report_active_model()
         more = False
         try:
             more = poll(model, codes, skip_until)
