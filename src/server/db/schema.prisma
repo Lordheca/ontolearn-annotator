@@ -129,6 +129,9 @@ model Project {
   icon            String?
   useHeadwork     Boolean          @default(false)
   visibility      Visibility       @default(PRIVATE)
+  // F1-23: the model version the inference worker last reported, and when.
+  activeModelVersion String?   @db.VarChar(50)
+  activeModelSeenAt  DateTime?
   categories      Category[]
   members         ProjectMember[]
   sources         Source[]

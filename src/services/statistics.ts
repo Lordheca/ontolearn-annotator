@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { requireRead } from "@/lib/abac-guards";
 import { currentCategories, summarizeCategories, summarizeFinalCategories, type AnnotationWithTypes } from "@/lib/annotations";
 import { sortByPosition } from "@/lib/class-types-order";
-import { MODEL_TEST_ACCURACY } from "@/lib/model-info";
+import { MODEL_TEST_ACCURACY, activeOrNewest } from "@/lib/model-info";
 
 export type DashboardCategories = {
     modelVersion: string | null;
@@ -70,7 +70,7 @@ export function countCategories(files: DashboardFile[], modelVersion: string | n
 export async function fetchDashboardCategories(projectId: string): Promise<DashboardCategories> {
     await requireRead(projectId, "statistics");
 
-    const [files, classTypes] = await Promise.all([
+    const [files, classTypes, project] = await Promise.all([
         prisma.dataFile.findMany({
             where: { source: { projectId }, archivedAt: null },
             select: {
@@ -97,9 +97,10 @@ export async function fetchDashboardCategories(projectId: string): Promise<Dashb
             where: { projectId },
             select: { id: true, name: true, code: true, position: true, status: true, translations: true },
         }),
+        prisma.project.findUnique({ where: { id: projectId }, select: { activeModelVersion: true } }),
     ]);
 
-    const modelVersion = currentModelVersion(files);
+    const modelVersion = activeOrNewest(project?.activeModelVersion, currentModelVersion(files));
     const { countByClassId, mlCountByClassId, withCurrent, classified } = countCategories(files, modelVersion);
 
     // Same rows for both charts, so the current and ML bars line up class by class.
