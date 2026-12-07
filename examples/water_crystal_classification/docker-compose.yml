@@ -37,6 +37,9 @@ services:
       MODEL_DIR: /model
       MODEL_FILE: ${MODEL_FILE:-dinov3_probe_vitl16_448x672.joblib}
       MODEL_VERSION: ${MODEL_VERSION}
+      ML_MODEL: ${ML_MODEL:-accurate}
+      FAST_MODEL_FILE: ${FAST_MODEL_FILE:-}
+      FAST_MODEL_VERSION: ${FAST_MODEL_VERSION:-}
       HF_TOKEN: ${HF_TOKEN}
     # Lets the container reach a platform running on the host (npm run dev).
     extra_hosts:
