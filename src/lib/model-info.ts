@@ -8,9 +8,12 @@
  *   same split as epp26-v1.
  * dinov3-vitl16-448x672-ts1: the same probe with temperature scaling (T = 1.435, fitted on
  *   out-of-fold predictions); T changes confidences only, so accuracy is unchanged.
+ * dinov3-vitl16-224x336-ft1: the fast model (last 4 of 24 blocks fine-tuned at 224x336,
+ *   T = 1.301); 0.714 is the mean top-1 of 5-fold cross-validation (dinov3-eval/finetune.py).
  */
 export const MODEL_TEST_ACCURACY: Record<string, number> = {
   "epp26-v1": 0.669,
   "dinov3-vitl16-448x672-v1": 0.723,
   "dinov3-vitl16-448x672-ts1": 0.723,
+  "dinov3-vitl16-224x336-ft1": 0.714,
 };
