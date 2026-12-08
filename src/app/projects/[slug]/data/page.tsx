@@ -11,6 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/_components/ui/t
 import { checkPermission } from "@/lib/abac-client";
 import { fetchProject } from "@/services/projects";
 import { fetchAllDataFiles } from "@/services/data";
+import { fetchUploadHistory } from "@/services/upload-history";
+import { UploadHistory } from "@/app/_components/data/upload-history";
 import { Upload } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -44,6 +46,9 @@ export default async function DataPage({ params }: { params: { slug: string } })
     // backend -- pre-existing, not caused by Phase 2. Switched to the
     // actual DataFile rows the download link (columns.tsx) was written for.
     const dataFiles = await fetchAllDataFiles(project.id);
+    // Upload history (F1-24): dates sent as ISO strings to the client component.
+    const uploads = (await fetchUploadHistory(project.id))
+        .map((u) => ({ ...u, uploadedAt: u.uploadedAt.toISOString() }));
 
     return (
         <>
@@ -75,6 +80,7 @@ export default async function DataPage({ params }: { params: { slug: string } })
                     <TabsList>
                         <TabsTrigger value="data">{t('data')}</TabsTrigger>
                         <TabsTrigger value="sources">{t('sources')}</TabsTrigger>
+                        <TabsTrigger value="uploads">{t('uploads')}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="data">
                         {/* Getting started (layout banner + popup) explains a missing source type. */}
@@ -82,6 +88,9 @@ export default async function DataPage({ params }: { params: { slug: string } })
                     </TabsContent>
                     <TabsContent value="sources">
                         <SourceDataTable columns={sourceColumns} data={project.sources} />
+                    </TabsContent>
+                    <TabsContent value="uploads">
+                        <UploadHistory projectId={project.id} uploads={uploads} />
                     </TabsContent>
                 </Tabs>
             </div>

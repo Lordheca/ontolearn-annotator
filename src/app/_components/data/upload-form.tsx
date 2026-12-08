@@ -307,12 +307,15 @@ export default function UploadForm({ project, sourceTypes }: Props) {
         const archivedFound: ArchivedMatch[] = [];
         setProgress({ done: 0, total: items.length });
 
+        // One id for the whole batch, sent with every chunk: the upload history lists it once (F1-24).
+        const uploadBatchId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
         for (let start = 0; start < items.length; start += BATCH_SEND_SIZE) {
             const chunk = items.slice(start, start + BATCH_SEND_SIZE);
 
             // Each group sends its own files and their expert categories, in the same order
             const formData = new FormData();
             formData.append('sourceTypeId', sourceTypeId);
+            formData.append('uploadBatchId', uploadBatchId);
             chunk.forEach((item) => {
                 formData.append('files', item.file);
                 formData.append('expertClassTypeIds', item.classTypeId);

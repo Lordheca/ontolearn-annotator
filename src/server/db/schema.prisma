@@ -200,6 +200,11 @@ model Source {
   dataFiles    DataFile[]
   uploadedBy   User?               @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   uploadedById String?
+  // Same value on every Source created by one batch upload (F1-24), so the
+  // upload history lists the batch once. Null for zips and single images.
+  uploadBatchId String?           @db.VarChar(30)
+
+  @@index([uploadBatchId])
 }
 
 model SourceType {

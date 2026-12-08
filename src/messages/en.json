@@ -180,7 +180,19 @@
       "title": "Data",
       "upload": "Upload Data",
       "uploadDisabledNoSourceType": "Add a source type before uploading data.",
-      "uploadDisabledNoPermission": "You don't have permission to upload data."
+      "uploadDisabledNoPermission": "You don't have permission to upload data.",
+      "uploads": "Uploads"
+    },
+    "Uploads": {
+      "empty": "No uploads yet.",
+      "when": "Uploaded",
+      "uploader": "By",
+      "images": "Images",
+      "csv": "CSV",
+      "download": "Download CSV",
+      "failed": "The CSV could not be created.",
+      "noImages": "This upload has no images left.",
+      "mlConfidence": "ML confidence"
     },
     "Table": {
       "actions": "Actions",
