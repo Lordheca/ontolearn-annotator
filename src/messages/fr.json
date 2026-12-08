@@ -180,7 +180,19 @@
       "title": "Données",
       "upload": "Téléverser des données",
       "uploadDisabledNoSourceType": "Ajoutez un type de sources avant de téléverser des données.",
-      "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données."
+      "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données.",
+      "uploads": "Envois"
+    },
+    "Uploads": {
+      "empty": "Aucun envoi pour l'instant.",
+      "when": "Envoyé le",
+      "uploader": "Par",
+      "images": "Images",
+      "csv": "CSV",
+      "download": "Télécharger le CSV",
+      "failed": "Le CSV n'a pas pu être créé.",
+      "noImages": "Cet envoi n'a plus d'image.",
+      "mlConfidence": "Confiance ML"
     },
     "Table": {
       "actions": "Actions",

@@ -180,7 +180,19 @@
       "title": "データ",
       "upload": "データのアップロード",
       "uploadDisabledNoSourceType": "データをアップロードする前に、ソースタイプを追加してください。",
-      "uploadDisabledNoPermission": "データをアップロードする権限がありません。"
+      "uploadDisabledNoPermission": "データをアップロードする権限がありません。",
+      "uploads": "アップロード履歴"
+    },
+    "Uploads": {
+      "empty": "アップロードはまだありません。",
+      "when": "アップロード日時",
+      "uploader": "アップロード者",
+      "images": "画像数",
+      "csv": "CSV",
+      "download": "CSVをダウンロード",
+      "failed": "CSVを作成できませんでした。",
+      "noImages": "このアップロードには画像が残っていません。",
+      "mlConfidence": "ML信頼度"
     },
     "Table": {
       "actions": "アクション",

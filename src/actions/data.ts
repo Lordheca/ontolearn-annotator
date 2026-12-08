@@ -1,5 +1,6 @@
 "use server"
 
+import { randomBytes } from "crypto";
 import { z } from "zod";
 import { createDataInputSchema, destinationSchema } from "@/lib/validation-schemas/data";
 import { authedProcedure } from "@/lib/zsa-procedures";
@@ -42,7 +43,7 @@ async function storeImageSource(
     fieldId: string,
     file: File,
     uploadedById: string,
-    opts?: { expertClassTypeId?: string; expertCode?: string | null }
+    opts?: { expertClassTypeId?: string; expertCode?: string | null; uploadBatchId?: string }
 ): Promise<StoreImageSourceResult> {
     const extension = extensionOf(file.name);
     const storageKey = `uploads/manual/${uuidv4()}.${extension}`;
@@ -76,6 +77,7 @@ async function storeImageSource(
                     projectId: project.id,
                     status: "COMPLETED",
                     uploadedById,
+                    uploadBatchId: opts?.uploadBatchId ?? null,
                     destination: "MANUAL",
                     fields: { create: [{ fieldId, value: storageKey }] },
                     dataFiles: {
@@ -302,6 +304,7 @@ export const createData = authedProcedure
         sourceTypeId: z.string().min(1),
         files: z.union([z.instanceof(File), z.array(z.instanceof(File))]),
         expertClassTypeIds: z.union([z.string(), z.array(z.string())]).optional(),
+        uploadBatchId: z.string().regex(/^[0-9a-f]{24}$/).optional(),
     });
 
     export const createImageBatch = authedProcedure
@@ -378,11 +381,14 @@ export const createData = authedProcedure
             // Images found in the archive: not stored, offered for restore by the form.
             const archived: Array<{ name: string; dataFileId: string; other: string }> = [];
 
+            // One id for the whole batch (F1-24): sent by the form with every chunk, else one per request.
+            const uploadBatchId = input.uploadBatchId ?? randomBytes(12).toString("hex");
             for (const { file, expertClassTypeId } of items) {
                 try {
                     const result = await storeImageSource(prisma, project, sourceType.id, fieldId, file, user.id, {
                         expertClassTypeId,
                         expertCode: expertClassTypeId ? codeByClassId.get(expertClassTypeId) ?? null : null,
+                        uploadBatchId,
                     });
                     if (result.status === "STORED") {
                         uploaded++;
