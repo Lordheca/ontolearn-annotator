@@ -278,10 +278,9 @@ export function WorkflowAnnotator({ projectId, projectSlug, dataFileId, userId, 
       // Redirect to project annotations page
       setTimeout(() => {
         stopWorkflow();
-        // Clear the browser's page cache: the list and a reopened image must show this save,
-        // not a copy cached before it (seen in F1-11: a saved image still listed as pending).
-        router.refresh();
-        router.push(`/projects/${projectSlug}/annotations`);
+        // Full page load, not router.push: the client router cache served the list from before
+        // this save (F1-11 issue 18; router.refresh() + push did not fix it).
+        window.location.assign(`/projects/${projectSlug}/annotations`);
       }, 500);
     } catch (error) {
       alert(t("errors.networkError", { message: error instanceof Error ? error.message : String(error) }));
