@@ -181,7 +181,7 @@
       "upload": "データのアップロード",
       "uploadDisabledNoSourceType": "データをアップロードする前に、ソースタイプを追加してください。",
       "uploadDisabledNoPermission": "データをアップロードする権限がありません。",
-      "uploads": "アップロード履歴"
+      "uploads": "レポート"
     },
     "Uploads": {
       "empty": "アップロードはまだありません。",

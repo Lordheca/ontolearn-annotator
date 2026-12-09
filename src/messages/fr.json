@@ -181,7 +181,7 @@
       "upload": "Téléverser des données",
       "uploadDisabledNoSourceType": "Ajoutez un type de sources avant de téléverser des données.",
       "uploadDisabledNoPermission": "Vous n'avez pas l'autorisation de téléverser des données.",
-      "uploads": "Envois"
+      "uploads": "Rapports"
     },
     "Uploads": {
       "empty": "Aucun envoi pour l'instant.",

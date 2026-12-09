@@ -181,7 +181,7 @@
       "upload": "Upload Data",
       "uploadDisabledNoSourceType": "Add a source type before uploading data.",
       "uploadDisabledNoPermission": "You don't have permission to upload data.",
-      "uploads": "Uploads"
+      "uploads": "Reports"
     },
     "Uploads": {
       "empty": "No uploads yet.",
