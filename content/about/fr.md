@@ -151,11 +151,11 @@ Le Tableau de bord du projet montre :
 
 ## Glossaire {#glossary}
 
-- **Cristal :** une zone dessinée autour d’un cristal, avec sa classe.
+- **Cristal d’eau :** une zone dessinée autour d’un cristal d’eau, avec sa classe.
 - **Cristal régulier / irrégulier :** déterminé par la classe. Les cristaux irréguliers peuvent avoir des sous-catégories et n’ont pas de qualité.
 - **Sous-catégorie :** une partie d’un cristal irrégulier, dessinée et classée séparément.
-- **Catégorie :** la classe donnée à une image ou à un cristal. **Classification :** les catégories comptées sur de nombreuses images (Tableau de bord).
-- **Catégorie actuelle :** la catégorie de l’annotateur, ou celle du téléversement tant que l’image n’est pas annotée.
+- **Catégorie / catégorie actuelle :** la classe donnée à une image ou à un cristal / celle qui compte maintenant : celle de l’annotateur, ou celle du téléversement tant que l’image n’est pas annotée.
+- **Classification :** les catégories comptées sur de nombreuses images (Tableau de bord).
 - **Suggestion ML :** les trois catégories les plus probables selon le modèle, avec leur confiance.
 - **Qualité / Qualité Finale :** la note d’un expert / la majorité de tous les votes.
 - **Types de classes :** la liste des classes qu’utilise un projet (Paramètres).

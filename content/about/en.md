@@ -151,11 +151,11 @@ The project's Dashboard shows:
 
 ## Glossary {#glossary}
 
-- **Crystal:** one region drawn around a crystal, with its class.
+- **Water crystal:** one region drawn around a water crystal, with its class.
 - **Regular / irregular crystal:** set by the class. Irregular crystals can have sub-categories and have no quality.
 - **Sub-category:** a part of an irregular crystal, drawn and classified on its own.
-- **Category:** the class given to one image or crystal. **Classification:** categories counted across many images (Dashboard).
-- **Current category:** the annotator's category, or the upload's until the image is annotated.
+- **Category / current category:** the class given to an image or crystal / the one that counts now: the annotator's, or the upload's label until the image is annotated.
+- **Classification:** categories counted across many images (Dashboard).
 - **ML suggestion:** the model's three most likely categories, with their confidence.
 - **Quality / Final quality:** one expert's rating / the majority of all votes.
 - **Class types:** the list of classes a project uses (Settings).
