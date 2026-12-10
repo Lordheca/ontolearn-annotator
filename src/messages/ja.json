@@ -60,7 +60,7 @@
       "description": "説明",
       "descriptionPlaceholder": "このカテゴリは健康関連のプロジェクト用です",
       "icon": "アイコン",
-      "name": "名",
+      "name": "名前",
       "namePlaceholder": "健康",
       "slug": "スラッグ",
       "slugPlaceholder": "健康",
@@ -197,9 +197,9 @@
     "Table": {
       "actions": "アクション",
       "empty": "データがありません。",
-      "name": "名",
+      "name": "名前",
       "recentData": "最近のデータ",
-      "uploadedAt": "オンライン公開日",
+      "uploadedAt": "アップロード日時",
       "mlSuggestion": "モデルの提案",
       "finalCategory": "現在のカテゴリ",
       "mlPending": "処理待ち",
@@ -293,7 +293,7 @@
       "description": "説明",
       "descriptionPlaceholder": "このプロジェクトは、ディープラーニングモデルを使って水の結晶を分類することを目的としています。",
       "edit": "編集プロジェクト",
-      "name": "名",
+      "name": "名前",
       "namePlaceholder": "深層学習による水の結晶分類",
       "projectCreated": "プロジェクトを作成しました！",
       "projectCreatedDescription": "プロジェクト「{name}」を作成しました。",
@@ -478,7 +478,7 @@
       "distributionTitle": "現在のカテゴリ",
       "distributionDescription": "現在のカテゴリあり {total} 枚、なし {withoutCurrent} 枚",
       "mlDistributionTitle": "MLの提案",
-      "mlDistributionDescription": "{version}で分類済み{total}枚、未分類{unclassified}枚",
+      "mlDistributionDescription": "分類済み {total}枚（{version}）、未分類 {unclassified}枚",
       "mlDistributionEmpty": "モデルで分類された画像はまだありません。",
       "distributionEmpty": "現在のカテゴリはまだありません。",
       "images": "画像数"
@@ -490,10 +490,10 @@
   "Source": {
     "Table": {
       "empty": "ソースがありません。",
-      "name": "名",
+      "name": "名前",
       "status": "ステータス",
       "labels": "カテゴリ",
-      "uploadedAt": "オンライン公開日",
+      "uploadedAt": "アップロード日時",
       "problems": "問題"
     },
     "Problems": {
@@ -558,7 +558,7 @@
     "Form": {
       "addField": "フィールドを追加",
       "fieldLabel": "ラベル",
-      "fieldName": "名",
+      "fieldName": "名前",
       "fieldNumber": "フィールド{number}",
       "fieldType": "タイプ",
       "fieldTypeFile": "ファイル",
@@ -567,7 +567,7 @@
       "label": "ラベル",
       "labelDescription": "ラベルはユーザーから見える名前です。",
       "labelPlaceholder": "IDX ファイルフォーマット",
-      "name": "名",
+      "name": "名前",
       "nameDescription": "この名前は、データを処理するアプリケーションで使用する必要があります。",
       "namePlaceholder": "idx-file-format"
     },
@@ -665,7 +665,7 @@
     },
     "Table": {
       "createdAt": "作成日時",
-      "name": "名",
+      "name": "名前",
       "type": "タイプ",
       "empty": "タスクがありません。"
     }

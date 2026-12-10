@@ -20,7 +20,7 @@ function MlSuggestionCell({ file }: { file: RecentDataFile }) {
         <span>
             {classLabelWithCode(top, locale)}
             <span className="text-gray-500 dark:text-gray-400">
-                {" . "}
+                {" · "}
                 {Math.round(top.confidence * 100)}%
             </span>
         </span>
