@@ -487,6 +487,7 @@
       "title": "ユーザー"
     }
   },
+  "QualityValue": { "low": "低", "medium": "中", "high": "高" },
   "Breadcrumb": { "projects": "プロジェクト" },
   "Source": {
     "Status": { "PENDING": "待機中", "PROCESSING": "処理中", "COMPLETED": "完了", "FAILED": "失敗", "defaultName": "新しいデータ" },

@@ -497,6 +497,7 @@
       "title": "Users"
     }
   },
+  "QualityValue": { "low": "Low", "medium": "Medium", "high": "High" },
   "Breadcrumb": { "projects": "Projects" },
   "Source": {
     "Status": { "PENDING": "Pending", "PROCESSING": "Processing", "COMPLETED": "Completed", "FAILED": "Failed", "defaultName": "New data" },

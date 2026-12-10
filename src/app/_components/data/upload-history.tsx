@@ -31,7 +31,7 @@ export function UploadHistory({ projectId, uploads }: { projectId: string; uploa
     async function download(entry: UploadHistoryEntry) {
         setBusyKey(entry.key);
         try {
-            const [rows, err] = await getUploadCsvRows({ projectId, key: entry.key });
+            const [rows, err] = await getUploadCsvRows({ projectId, key: entry.key, locale });
             if (err || !rows) {
                 toast({ variant: "destructive", title: t("failed") });
                 return;

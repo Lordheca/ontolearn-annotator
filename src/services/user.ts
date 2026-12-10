@@ -40,7 +40,7 @@ export const fetchUserNames = async (ids: string[]): Promise<Map<string, string>
     }
     const users = await prisma.user.findMany({
         where: { id: { in: ids } },
-        select: { id: true, name: true },
+        select: { id: true, name: true, email: true },
     });
     return toNameMap(users);
 }

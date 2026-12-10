@@ -497,6 +497,7 @@
       "title": "Utilisateurs"
     }
   },
+  "QualityValue": { "low": "Faible", "medium": "Moyenne", "high": "Élevée" },
   "Breadcrumb": { "projects": "Projets" },
   "Source": {
     "Status": { "PENDING": "En attente", "PROCESSING": "En cours", "COMPLETED": "Terminé", "FAILED": "Échec", "defaultName": "Nouvelles données" },

@@ -169,6 +169,7 @@ export function ReadOnlyAreaSelect({ step, stepNumber, imageUrl }: ReadOnlyStepP
 export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadOnlyStepProps) {
   const t = useTranslations("Workflow.history");
   const locale = useLocale();
+  const tq = useTranslations("QualityValue");
   const selectedValue = step.annotation.payload;
 
   const getNestedValue = (obj: any): any => {
@@ -195,7 +196,10 @@ export function ReadOnlyChoice({ step, stepNumber, classes = NO_CLASSES }: ReadO
     displayValue = String(selectedValue);
   }
   
-  displayValue = labelForValue(displayValue, classes, locale);
+  // Quality is stored as low / medium / high: show it translated (F1-11 issue 10).
+  displayValue = displayValue === "low" || displayValue === "medium" || displayValue === "high"
+    ? tq(displayValue)
+    : labelForValue(displayValue, classes, locale);
   return (
     <ReadOnlyStepWrapper step={step} stepNumber={stepNumber}>
       <div className="space-y-2">
