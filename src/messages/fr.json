@@ -691,6 +691,7 @@
     }
   },
   "Annotations": {
+    "fileTypes": { "IMAGE": "Image", "DEEP_ZOOM_IMAGE": "Zoom profond" },
     "history": {
       "title": "Historique des annotations",
       "back": "Retour",

@@ -4,8 +4,22 @@ import { Source, SourceStatus } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { Loader2 } from "lucide-react";
 import { Badge } from "../ui/badge";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ProblemsCell } from "./problems-cell";
+
+// Dates follow the UI language (they were fixed to en-US).
+function DateCell({ date }: { date: Date }) {
+    const locale = useLocale();
+    const formatter = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+    });
+    return <div>{formatter.format(date)}</div>;
+}
 
 // Written by upload.py into Source.statusInfo.labels for an annotated zip.
 type LabelsSummary = {
@@ -107,18 +121,6 @@ export const sourceColumns: ColumnDef<Source>[] = [
     {
         accessorKey: "uploadedAt",
         header: 'uploadedAt',
-        cell: ({ row }) => {
-            const date: Date = row.getValue("uploadedAt");
-            const dateFormatter = new Intl.DateTimeFormat("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                hour: "numeric",
-                minute: "numeric",
-                second: "numeric",
-            });
-
-            return <div>{dateFormatter.format(date)}</div>;
-        },
+        cell: ({ row }) => <DateCell date={row.getValue("uploadedAt") as Date} />,
     },
 ]

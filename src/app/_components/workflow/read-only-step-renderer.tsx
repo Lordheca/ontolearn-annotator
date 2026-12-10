@@ -43,7 +43,7 @@ export function ReadOnlyStepWrapper({
               {t("stepLabelWithName", { number: stepNumber, name: localize(step.stateName, locale) ?? step.stateId })}
             </h3>
             <span className="text-xs text-gray-500">
-              {new Date(step.timestamp).toLocaleTimeString()}
+              {new Date(step.timestamp).toLocaleTimeString(locale)}
             </span>
           </div>
           {children}

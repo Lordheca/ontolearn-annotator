@@ -691,6 +691,7 @@
     }
   },
   "Annotations": {
+    "fileTypes": { "IMAGE": "画像", "DEEP_ZOOM_IMAGE": "高解像度画像" },
     "history": {
       "title": "アノテーション履歴",
       "back": "戻る",

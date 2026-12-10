@@ -10,6 +10,20 @@ import { classLabel, classLabelWithCode } from "@/lib/class-label";
 import type { DataTableMeta } from "./data-table";
 import { ImageActionsDialog } from "./image-actions-dialog";
 
+// Dates follow the UI language (they were fixed to en-US).
+function DateCell({ date }: { date: Date }) {
+    const locale = useLocale();
+    const formatter = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+    });
+    return <div>{formatter.format(date)}</div>;
+}
+
 const empty = <span className="text-gray-400 dark:text-gray-500">-</span>;
 
 function MlSuggestionCell({ file }: { file: RecentDataFile }) {
@@ -48,19 +62,7 @@ export const columns: ColumnDef<RecentDataFile>[] = [
     {
         accessorKey: "uploadedAt",
         header: 'uploadedAt',
-        cell: ({ row }) => {
-            const date: Date = row.getValue("uploadedAt");
-            const dateFormatter = new Intl.DateTimeFormat("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                hour: "numeric",
-                minute: "numeric",
-                second: "numeric",
-            });
-
-            return <div>{dateFormatter.format(date)}</div>;
-        },
+        cell: ({ row }) => <DateCell date={row.getValue("uploadedAt") as Date} />,
     },
     {
         id: "mlSuggestion",

@@ -92,7 +92,7 @@ export default function AoiPreviewModal({
                 {lastAnnotated && (
                   <div className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
-                    <span>{lastAnnotated.toLocaleDateString()}</span>
+                    <span>{lastAnnotated.toLocaleDateString(locale)}</span>
                   </div>
                 )}
                 {annotators.length > 0 && (
@@ -226,7 +226,7 @@ export default function AoiPreviewModal({
                                   <Calendar className="w-3 h-3 text-gray-400 dark:text-gray-500" />
                                   <span className="text-gray-600 dark:text-gray-400">{t("date")}</span>
                                   <span className="font-medium dark:text-gray-200">
-                                    {new Date(ann.createdAt).toLocaleDateString()}
+                                    {new Date(ann.createdAt).toLocaleDateString(locale)}
                                   </span>
                                 </div>
                               )}
@@ -304,7 +304,7 @@ export default function AoiPreviewModal({
                               <span>{ann.userName || authorText(ann.author)}</span>
                               {ann.createdAt && (
                                 <span className="text-gray-400 dark:text-gray-500">
-                                  {new Date(ann.createdAt).toLocaleDateString()}
+                                  {new Date(ann.createdAt).toLocaleDateString(locale)}
                                 </span>
                               )}
                             </div>
