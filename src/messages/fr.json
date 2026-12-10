@@ -497,7 +497,9 @@
       "title": "Utilisateurs"
     }
   },
+  "Breadcrumb": { "projects": "Projets" },
   "Source": {
+    "Status": { "PENDING": "En attente", "PROCESSING": "En cours", "COMPLETED": "Terminé", "FAILED": "Échec", "defaultName": "Nouvelles données" },
     "Table": {
       "empty": "Aucun source disponible.",
       "name": "Nom",

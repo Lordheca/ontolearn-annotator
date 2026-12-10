@@ -138,7 +138,6 @@ export class LoopStateCompiler extends StateCompiler {
         type: 'loop_check',
         name: loopState.repeatWhile?.question || 'Repeat loop?',
         question: loopState.repeatWhile?.question || 'Repeat loop?',
-        description: 'Loop continuation check',
       },
       on: {
         YES: {

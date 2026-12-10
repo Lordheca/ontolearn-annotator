@@ -497,7 +497,9 @@
       "title": "Users"
     }
   },
+  "Breadcrumb": { "projects": "Projects" },
   "Source": {
+    "Status": { "PENDING": "Pending", "PROCESSING": "Processing", "COMPLETED": "Completed", "FAILED": "Failed", "defaultName": "New data" },
     "Table": {
       "empty": "No sources available.",
       "name": "Name",

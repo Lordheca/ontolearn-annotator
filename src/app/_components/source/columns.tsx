@@ -56,36 +56,43 @@ export function LabelsSummaryCell({ statusInfo }: { statusInfo: unknown }) {
     );
 }
 
+// Source names are saved as "New data" at upload: translate that default when shown.
+function SourceName({ name }: { name: string }) {
+    const t = useTranslations("Source.Status");
+    return <>{name === "New data" ? t("defaultName") : name}</>;
+}
+
+function SourceStatusBadge({ status }: { status: SourceStatus }) {
+    const t = useTranslations("Source.Status");
+    switch (status) {
+        case "PENDING":
+            return <Badge variant="outline">{t("PENDING")}</Badge>;
+        case "PROCESSING":
+            return (
+                <Badge variant="outline">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t("PROCESSING")}
+                </Badge>
+            );
+        case "COMPLETED":
+            return <Badge>{t("COMPLETED")}</Badge>;
+        case "FAILED":
+            return <Badge variant="destructive">{t("FAILED")}</Badge>;
+        default:
+            return <Badge variant="secondary">{status}</Badge>;
+    }
+}
+
 export const sourceColumns: ColumnDef<Source>[] = [
     {
         accessorKey: "name",
         header: "name",
+        cell: ({ row }) => <SourceName name={row.original.name} />,
     },
     {
         accessorKey: "status",
         header: "status",
-        cell: ({ row }) => {
-            const status: SourceStatus = row.getValue("status");
-
-            switch (status) {
-                case "PENDING":
-                    return <Badge variant="outline">Pending</Badge>;
-                case "PROCESSING":
-                    return (
-                        <Badge variant="outline">
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Processing
-                        </Badge>
-                    )
-                    break;
-                case "COMPLETED":
-                    return <Badge>Completed</Badge>;
-                case "FAILED":
-                    return <Badge variant="destructive">Failed</Badge>;
-                default:
-                    return <Badge variant="secondary">{status}</Badge>;
-            }
-        },
+        cell: ({ row }) => <SourceStatusBadge status={row.getValue("status")} />,
     },
     {
         accessorKey: "statusInfo",
