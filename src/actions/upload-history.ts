@@ -8,5 +8,5 @@ import { fetchUploadCsvRows } from "@/services/upload-history";
 // so upload times are written in the viewer's time zone.
 export const getUploadCsvRows = authedProcedure
     .createServerAction()
-    .input(z.object({ projectId: z.string().min(1), key: z.string().min(1).max(80) }))
-    .handler(async ({ input }) => fetchUploadCsvRows(input.projectId, input.key));
+    .input(z.object({ projectId: z.string().min(1), key: z.string().min(1).max(80), locale: z.string().min(2).max(10).optional() }))
+    .handler(async ({ input }) => fetchUploadCsvRows(input.projectId, input.key, input.locale));

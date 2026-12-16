@@ -360,14 +360,14 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{df.name}</div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {t("table.added", { date: new Date(df.createdAt).toLocaleDateString() })}
+                            {t("table.added", { date: new Date(df.createdAt).toLocaleDateString(locale) })}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
-                        {df.type}
+                        {df.type === "DEEP_ZOOM_IMAGE" ? t("fileTypes.DEEP_ZOOM_IMAGE") : t("fileTypes.IMAGE")}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -440,10 +440,10 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                       {latestDate ? (
                         <div>
                           <div className="text-sm text-gray-900 dark:text-gray-100">
-                            {latestDate.toLocaleDateString()}
+                            {latestDate.toLocaleDateString(locale)}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {latestDate.toLocaleTimeString()}
+                            {latestDate.toLocaleTimeString(locale)}
                           </div>
                         </div>
                       ) : (

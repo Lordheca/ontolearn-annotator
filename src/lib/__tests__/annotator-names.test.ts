@@ -55,3 +55,14 @@ describe("annotatorsOf", () => {
         ).toEqual(["Miguel", "Elliot", "USER"]);
     });
 });
+
+describe("toNameMap email fallback (F1-11 issue 12)", () => {
+    it("uses the email when the user has no name", () => {
+        const names = toNameMap([
+            { id: "u1", name: null, email: "expert@f1-11.test" },
+            { id: "u2", name: "  ", email: null },
+        ]);
+        expect(names.get("u1")).toBe("expert@f1-11.test");
+        expect(names.has("u2")).toBe(false);
+    });
+});

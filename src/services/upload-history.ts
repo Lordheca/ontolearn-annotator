@@ -1,3 +1,4 @@
+import { classLabelWithCode } from "@/lib/class-label";
 import prisma from "@/lib/prisma";
 import { requireRead } from "@/lib/abac-guards";
 import { summarizeCategories, summarizeFinalCategories, currentCategories } from "@/lib/annotations";
@@ -29,9 +30,8 @@ export async function fetchUploadHistory(projectId: string): Promise<UploadEntry
     })));
 }
 
-const label = (c: { code: string | null; name: string }) => (c.code ? `${c.code} ${c.name}` : c.name);
-
-export async function fetchUploadCsvRows(projectId: string, key: string): Promise<UploadCsvRow[]> {
+// Class names in the viewer's language (F1-11 issue 9).
+export async function fetchUploadCsvRows(projectId: string, key: string, locale = "en"): Promise<UploadCsvRow[]> {
     await requireRead(projectId, "data");
 
     const parsed = parseUploadKey(key);
@@ -72,9 +72,9 @@ export async function fetchUploadCsvRows(projectId: string, key: string): Promis
         return {
             name: file.name,
             uploadedAt: file.createdAt.toISOString(),
-            mlSuggestion: top ? label(top) : "",
+            mlSuggestion: top ? classLabelWithCode(top, locale) : "",
             mlConfidence: top ? top.confidence : null,
-            currentCategory: current.map(label).join(" | "),
+            currentCategory: current.map((c) => classLabelWithCode(c, locale)).join(" | "),
         };
     });
 }

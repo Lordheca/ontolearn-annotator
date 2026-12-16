@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/app/_components/ui/button";
 import { useRouter } from "next/navigation";
 import { Input } from "@/app/_components/ui/input";
@@ -65,6 +65,7 @@ interface Props {
 
 export function ClassTypesClient({ slug, readOnly }: Props) {
   const t = useTranslations("Project.ClassTypes");
+  const locale = useLocale();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -444,7 +445,7 @@ export function ClassTypesClient({ slug, readOnly }: Props) {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    {new Date(classType.createdAt).toLocaleDateString()}
+                    {new Date(classType.createdAt).toLocaleDateString(locale)}
                   </TableCell>
                   <TableCell>
                     {t("usage", { count: classType._count.annotationTypes })}

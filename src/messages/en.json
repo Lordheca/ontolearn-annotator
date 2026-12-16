@@ -497,7 +497,10 @@
       "title": "Users"
     }
   },
+  "QualityValue": { "low": "Low", "medium": "Medium", "high": "High" },
+  "Breadcrumb": { "projects": "Projects" },
   "Source": {
+    "Status": { "PENDING": "Pending", "PROCESSING": "Processing", "COMPLETED": "Completed", "FAILED": "Failed", "defaultName": "New data" },
     "Table": {
       "empty": "No sources available.",
       "name": "Name",
@@ -689,6 +692,7 @@
     }
   },
   "Annotations": {
+    "fileTypes": { "IMAGE": "Image", "DEEP_ZOOM_IMAGE": "Deep zoom" },
     "history": {
       "title": "Annotation history",
       "back": "Back",

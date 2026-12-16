@@ -3,22 +3,22 @@
  * instead of the author type "USER". Annotation.userId has no Prisma relation to User,
  * so the names are loaded with one separate query (fetchUserNames in services/user.ts).
  *
- * A user with no name, or no longer in the database, gets no name: the UI then shows the
- * translated author type ("Annotator").
+ * A user with no name is shown by email (F1-11 issue 12). A user no longer in the database
+ * gets no name: the UI then shows the translated author type ("Annotator").
  */
 
-export type UserNameRow = { id: string; name: string | null };
+export type UserNameRow = { id: string; name: string | null; email?: string | null };
 
 /** Distinct user ids of the annotations, without nulls. */
 export function annotatorIds(annotations: Array<{ userId: string | null }>): string[] {
     return Array.from(new Set(annotations.flatMap((a) => (a.userId ? [a.userId] : []))));
 }
 
-/** userId → name. Users without a name (null or blank) are left out. */
+/** userId → name, or the email when the name is null or blank. Users with neither are left out. */
 export function toNameMap(users: UserNameRow[]): Map<string, string> {
     const names = new Map<string, string>();
     for (const user of users) {
-        const name = user.name?.trim();
+        const name = user.name?.trim() || user.email?.trim();
         if (name) names.set(user.id, name);
     }
     return names;

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -16,11 +17,12 @@ type props = {
 };
 
 export default function ProjectBreadcrumb({ project, page }: props) {
+  const t = useTranslations("Breadcrumb");
   return (
     <Breadcrumb className="mx-auto w-full max-w-6xl gap-2">
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects">{t("projects")}</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         {page ? (
