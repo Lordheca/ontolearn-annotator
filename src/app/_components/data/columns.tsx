@@ -54,10 +54,30 @@ function CurrentCategoryCell({ file }: { file: RecentDataFile }) {
     );
 }
 
+// Thumbnail: the ~1000 px preview JPEG made at upload (?variant=preview), loaded only when
+// its row is on screen. Hidden if it fails to load (e.g. a deep-zoom file has no preview).
+function NameCell({ id, name }: { id: string; name: string }) {
+    return (
+        <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={`/api/files/${id}?variant=preview`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-12 w-12 shrink-0 rounded bg-muted object-cover"
+                onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+            />
+            <span className="break-all">{name}</span>
+        </div>
+    );
+}
+
 export const columns: ColumnDef<RecentDataFile>[] = [
     {
         accessorKey: "name",
         header: 'name',
+        cell: ({ row }) => <NameCell id={row.original.id} name={row.original.name} />,
     },
     {
         accessorKey: "uploadedAt",

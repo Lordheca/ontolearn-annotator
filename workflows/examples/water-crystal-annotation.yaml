@@ -1,6 +1,6 @@
 metadata:
   id: water_crystal_annotation_v1
-  version: 1.3.0
+  version: 1.3.1
   name: Water Crystal Annotation
   description: Scientific workflow for annotating water crystals
   author: NII Research Team
@@ -137,7 +137,7 @@ workflow:
             en: Select sub-category area
             ja: サブカテゴリーの領域を選択
             fr: Sélectionner la zone de la sous-catégorie
-          toolType: rectangle
+          toolType: [rectangle, polygon]
           allowMultiple: false
           imageSource: ${dataSources.images.data[0].url}
           storeAs: subsection.area
