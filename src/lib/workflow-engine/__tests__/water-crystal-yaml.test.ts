@@ -19,8 +19,16 @@ describe('water-crystal-annotation.yaml (F1-05)', () => {
     ...def.workflow.states.flatMap((s: any) => s.steps ?? []),
   ];
 
-  it('parses, version 1.3.0', () => {
-    expect(def.metadata.version).toBe('1.3.0');
+  it('parses, version 1.3.1', () => {
+    expect(def.metadata.version).toBe('1.3.1');
+  });
+
+  it('every area step offers rectangle and polygon (F1-11 issue 15)', () => {
+    const areaSteps = allStates.filter((s) => s.type === 'area_select');
+    expect(areaSteps.map((s) => s.id)).toContain('select_subsection_area');
+    for (const s of areaSteps) {
+      expect(s.toolType, s.id).toEqual(expect.arrayContaining(['rectangle', 'polygon']));
+    }
   });
 
   it('every step name has en and ja', () => {
