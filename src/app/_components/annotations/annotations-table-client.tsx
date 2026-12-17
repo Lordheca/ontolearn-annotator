@@ -354,8 +354,17 @@ export function AnnotationsTableClient({ slug, dataFiles, classes = NO_CLASSES }
                   <tr key={df.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10 bg-gray-100 dark:bg-gray-700 rounded flex items-center justify-center">
-                          <FileImage className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+                        {/* Thumbnail: the preview JPEG, loaded when the row is on screen; the grey box stays if it fails. */}
+                        <div className="flex-shrink-0 h-12 w-12 bg-gray-100 dark:bg-gray-700 rounded overflow-hidden">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`/api/files/${df.id}?variant=preview`}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                            onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+                          />
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{df.name}</div>
